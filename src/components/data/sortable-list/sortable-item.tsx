@@ -1,4 +1,4 @@
-import { GripVertical } from 'lucide-react-native';
+import GripVertical from 'lucide-react-native/icons/grip-vertical';
 import { useContext, type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';

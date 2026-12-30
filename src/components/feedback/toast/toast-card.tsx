@@ -1,12 +1,10 @@
-import {
-  Bell,
-  CircleCheck,
-  CircleX,
-  Info,
-  LoaderCircle,
-  TriangleAlert,
-  X,
-} from 'lucide-react-native';
+import Bell from 'lucide-react-native/icons/bell';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CircleX from 'lucide-react-native/icons/circle-x';
+import Info from 'lucide-react-native/icons/info';
+import LoaderCircle from 'lucide-react-native/icons/loader-circle';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
+import X from 'lucide-react-native/icons/x';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

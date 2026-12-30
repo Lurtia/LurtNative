@@ -1,4 +1,7 @@
-import { ChevronDown, ChevronLeft, Menu, Search } from 'lucide-react-native';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import Menu from 'lucide-react-native/icons/menu';
+import Search from 'lucide-react-native/icons/search';
 import {
   Children,
   createContext,

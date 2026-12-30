@@ -1,4 +1,4 @@
-import { SmilePlus } from 'lucide-react-native';
+import SmilePlus from 'lucide-react-native/icons/face-slightly-smiling-plus';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, Text as RNText, View } from 'react-native';
 

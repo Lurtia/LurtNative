@@ -1,5 +1,6 @@
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { Paperclip, Send } from 'lucide-react-native';
+import Paperclip from 'lucide-react-native/icons/paperclip';
+import Send from 'lucide-react-native/icons/send';
 import {
   useEffect,
   useId,

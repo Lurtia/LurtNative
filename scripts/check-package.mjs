@@ -19,7 +19,17 @@ const documents = ['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md'];
 const expected =
   /^(lib|src)\/.+\.(js|ts|tsx|css|map)$|^(package\.json|README\.md|LICENSE|CHANGELOG\.md)$/;
 
+// An icon from the root of the package brings every icon into the app's bundle.
+const rootIcons = [...packed]
+  .filter((path) => /^lib\/.+\.js$/.test(path))
+  .filter((path) =>
+    /^(import|export)\s[^;]*from 'lucide-react-native';/m.test(
+      readFileSync(join(root, path), 'utf8'),
+    ),
+  );
+
 const problems = [
+  ...rootIcons.map((path) => `imports all of lucide-react-native: ${path}`),
   ...targets
     .map((target) => posix.normalize(target))
     .filter((target) => !packed.has(target))

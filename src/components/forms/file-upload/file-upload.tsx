@@ -1,4 +1,4 @@
-import { Upload } from 'lucide-react-native';
+import Upload from 'lucide-react-native/icons/upload';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View, type ViewProps } from 'react-native';
 import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';

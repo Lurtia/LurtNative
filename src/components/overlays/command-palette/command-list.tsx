@@ -1,4 +1,5 @@
-import { ChevronRight, Search } from 'lucide-react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Search from 'lucide-react-native/icons/search';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 

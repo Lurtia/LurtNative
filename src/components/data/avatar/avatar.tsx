@@ -1,4 +1,5 @@
-import { Image as ImageIcon, User } from 'lucide-react-native';
+import ImageIcon from 'lucide-react-native/icons/image';
+import User from 'lucide-react-native/icons/user';
 import { useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Image, StyleSheet, View, type ImageProps, type ViewProps } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';

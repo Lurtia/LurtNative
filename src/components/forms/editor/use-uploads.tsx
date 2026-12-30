@@ -1,6 +1,9 @@
 // The files an editor is sending, and the rows that show them.
 
-import { Check, FileText, RotateCcw, X } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import FileText from 'lucide-react-native/icons/file-text';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import X from 'lucide-react-native/icons/x';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';

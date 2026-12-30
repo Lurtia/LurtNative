@@ -1,4 +1,4 @@
-import { Calendar as CalendarIcon } from 'lucide-react-native';
+import CalendarIcon from 'lucide-react-native/icons/calendar';
 
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { PickerField, type PickerFieldProps } from '../field/picker-field';

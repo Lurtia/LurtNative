@@ -1,4 +1,6 @@
-import { ChevronDown, Minus, Plus } from 'lucide-react-native';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import Minus from 'lucide-react-native/icons/minus';
+import Plus from 'lucide-react-native/icons/plus';
 import {
   Children,
   createContext,

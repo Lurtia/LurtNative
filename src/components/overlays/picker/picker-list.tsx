@@ -1,4 +1,5 @@
-import { Check, Plus } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Plus from 'lucide-react-native/icons/plus';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 

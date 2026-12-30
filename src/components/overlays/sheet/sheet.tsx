@@ -1,4 +1,4 @@
-import { X } from 'lucide-react-native';
+import X from 'lucide-react-native/icons/x';
 import { createContext, useContext, type ReactElement, type ReactNode } from 'react';
 import { Pressable, View, type PressableProps, type ViewProps } from 'react-native';
 

@@ -1,12 +1,10 @@
-import {
-  CircleCheck,
-  FileText,
-  Image as ImageIcon,
-  RefreshCw,
-  Trash2,
-  Video,
-  X,
-} from 'lucide-react-native';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import FileText from 'lucide-react-native/icons/file-text';
+import ImageIcon from 'lucide-react-native/icons/image';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
+import Trash2 from 'lucide-react-native/icons/trash';
+import Video from 'lucide-react-native/icons/video';
+import X from 'lucide-react-native/icons/x';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';

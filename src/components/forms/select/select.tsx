@@ -1,5 +1,6 @@
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { ChevronDown, Search } from 'lucide-react-native';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import Search from 'lucide-react-native/icons/search';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Keyboard, Platform, TextInput, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';

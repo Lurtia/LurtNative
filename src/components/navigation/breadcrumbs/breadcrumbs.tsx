@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Children, isValidElement, useState, type ReactNode } from 'react';
 import { I18nManager, View, type PressableProps, type ViewProps } from 'react-native';
 import {

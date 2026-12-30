@@ -1,4 +1,6 @@
-import { Image as ImageIcon, Upload, User } from 'lucide-react-native';
+import ImageIcon from 'lucide-react-native/icons/image';
+import Upload from 'lucide-react-native/icons/upload';
+import User from 'lucide-react-native/icons/user';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Image, Pressable, View, type ViewProps } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';

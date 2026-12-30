@@ -1,4 +1,7 @@
-import { Check, Copy, FileText, X } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Copy from 'lucide-react-native/icons/copy';
+import FileText from 'lucide-react-native/icons/file-text';
+import X from 'lucide-react-native/icons/x';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, Text as NativeText, View, type ViewProps } from 'react-native';
 

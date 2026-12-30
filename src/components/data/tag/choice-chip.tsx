@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
 import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { PressableProps } from 'react-native';
 

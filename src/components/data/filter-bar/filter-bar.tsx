@@ -1,4 +1,5 @@
-import { Check, SlidersHorizontal } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type ViewProps } from 'react-native';
 

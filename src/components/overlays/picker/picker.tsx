@@ -1,5 +1,5 @@
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { Search } from 'lucide-react-native';
+import Search from 'lucide-react-native/icons/search';
 import {
   useEffect,
   useEffectEvent,

@@ -1,6 +1,6 @@
 // What Tag and PersonTag share: the pill, its X and how it closes.
 
-import { X } from 'lucide-react-native';
+import X from 'lucide-react-native/icons/x';
 import { useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, type View, type ViewProps } from 'react-native';
 

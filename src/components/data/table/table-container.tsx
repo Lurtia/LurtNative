@@ -1,4 +1,5 @@
-import { Search, TriangleAlert } from 'lucide-react-native';
+import Search from 'lucide-react-native/icons/search';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
 import { useState, type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 

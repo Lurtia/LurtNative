@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react-native';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import type { ReactNode } from 'react';
 import { I18nManager, View, type ViewProps } from 'react-native';
 import { LayoutAnimationConfig, useAnimatedStyle, withTiming } from 'react-native-reanimated';
