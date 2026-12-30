@@ -4,7 +4,33 @@ import { decodeEntities } from './entities';
 
 const marked = new Marked({ gfm: true });
 
-export const parse = (markdown: string): Token[] => marked.lexer(markdown);
+/** How deep quotes, lists and marks may nest: far past any text, and far below what a screen holds. */
+const DEEPEST = 16;
+
+const asText = (raw: string): Token => ({ type: 'text', raw, text: raw });
+
+/** What nests deeper than that becomes the text it was typed as. */
+function flatten(tokens: Token[], depth = 0): Token[] {
+  return tokens.map((token) => {
+    const list = token.type === 'list' ? (token as Tokens.List) : undefined;
+    const inner = 'tokens' in token ? token.tokens : undefined;
+    if (!list && !inner?.length) return token;
+    if (depth >= DEEPEST) return asText(token.raw);
+    if (list) for (const item of list.items) item.tokens = flatten(item.tokens, depth + 1);
+    else return { ...token, tokens: flatten(inner!, depth + 1) } as Token;
+    return token;
+  });
+}
+
+/** The blocks of the text. Whatever it holds, the lexer reads it or it comes back as plain text. */
+export function parse(markdown: string): Token[] {
+  try {
+    return flatten(marked.lexer(markdown));
+  } catch {
+    // Thousands of quotes in quotes are more than the stack takes.
+    return [asText(markdown)];
+  }
+}
 
 /** The items of task lists, in the order they are shown. */
 export function tasksOf(tokens: readonly Token[], found: Tokens.ListItem[] = []) {

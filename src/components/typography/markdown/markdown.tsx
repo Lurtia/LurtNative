@@ -138,7 +138,7 @@ function inline(tokens: readonly Token[], options: Options): ReactNode[] {
       case 'image': {
         // In the middle of other marks an image cannot be a block of its own.
         const { href, title, text } = token as Tokens.Image;
-        const url = safeUrl(href);
+        const url = safeUrl(decodeEntities(href));
         return (
           <MarkdownLink
             key={key}
@@ -187,7 +187,7 @@ function link(token: Tokens.Link, key: number, options: Options) {
 }
 
 function Picture({ token, options }: { token: Tokens.Image; options: Options }) {
-  const url = safeUrl(token.href);
+  const url = safeUrl(decodeEntities(token.href));
   const [failed, setFailed] = useState(false);
   const alt = decodeEntities(token.text);
   if (!url || failed || (options.allowImage && !options.allowImage(url))) {

@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 
 import { decodeEntities } from './entities';
 import { Markdown } from './markdown';
-import { setTask } from './parse';
+import { parse, setTask } from './parse';
 import { safeUrl } from './safe-url';
 
 test('keeps only safe addresses', () => {
@@ -15,6 +15,24 @@ test('keeps only safe addresses', () => {
 
 test('reads character references', () => {
   expect(decodeEntities('a &amp; b &#8364; &#x41; &unknown; & c')).toBe('a & b € A &unknown; & c');
+});
+
+test('reads text that nests without end', async () => {
+  const depth = (tokens: readonly object[]): number =>
+    1 + Math.max(0, ...tokens.map((token) => ('tokens' in token ? depth(token.tokens as []) : 0)));
+  expect(depth(parse(`${'>'.repeat(500)} deep`))).toBeLessThan(20);
+
+  await render(<Markdown>{`${'>'.repeat(9000)} deeper`}</Markdown>);
+  expect(screen.getByText(/deeper$/)).toBeOnTheScreen();
+});
+
+test('reads character references in the address of an image', async () => {
+  await render(
+    <Markdown allowImage={() => false}>{'![Cat](https://x.dev/i?a=1&amp;b=2)'}</Markdown>,
+  );
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  await fireEvent.press(screen.getByRole('link', { name: 'Cat' }));
+  expect(open).toHaveBeenCalledWith('https://x.dev/i?a=1&b=2');
 });
 
 test('ticks the box that was pressed, wherever it is', () => {
