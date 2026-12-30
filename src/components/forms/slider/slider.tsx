@@ -156,7 +156,8 @@ export function Slider<Picked extends SliderValue = number>({
   const spots = [first, second];
   const continuous = (max - min) / step > fewSteps;
   // The drag as it goes; the props may lag behind the finger.
-  const drag = useRef<{ thumb: number; values: number[] } | null>(null);
+  // With both thumbs on one spot, the way the finger goes picks between them.
+  const drag = useRef<{ thumb: number; values: number[]; stacked: boolean } | null>(null);
 
   const targets = values.map((entry) => fraction(entry, scaleOf));
   useEffect(() => {
@@ -180,6 +181,11 @@ export function Slider<Picked extends SliderValue = number>({
     const current = drag.current;
     if (!current) return;
     const to = valueAt(x);
+    if (current.stacked && to.value !== current.values[0]) {
+      current.stacked = false;
+      current.thumb = to.value > current.values[0]! ? 1 : 0;
+      setHeld(current.thumb);
+    }
     const next = moved(current.values, current.thumb, to.value);
     if (follow && continuous) {
       const low = current.thumb > 0 ? fraction(next[0]!, scaleOf) : 0;
@@ -193,7 +199,11 @@ export function Slider<Picked extends SliderValue = number>({
   };
   const start = (x: number) => {
     const to = valueAt(x);
-    drag.current = { thumb: nearest(values, to.value), values };
+    drag.current = {
+      thumb: nearest(values, to.value),
+      values,
+      stacked: range && values[0] === values[1],
+    };
     setHeld(drag.current.thumb);
   };
   const end = () => {
