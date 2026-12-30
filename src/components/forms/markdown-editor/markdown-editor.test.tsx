@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { createRef, type ComponentRef } from 'react';
+import type { TextInput } from 'react-native';
 
 import { Text } from '../../typography/text';
 import { changeOf, rewrite } from './change';
@@ -136,6 +138,25 @@ test('attaches a picked file and puts it into the text', async () => {
   });
 
   expect(value()).toBe('Look\n\n![shot.png](https://cdn.dev/shot.png)\n');
+});
+
+test('leaves the caret alone when typing goes on before it is set', async () => {
+  const ref = createRef<ComponentRef<typeof TextInput>>();
+  await render(<MarkdownEditor ref={ref} label="Description" defaultValue="- one" />);
+  const setSelection = jest.fn();
+  Object.assign(ref.current!, { setSelection });
+
+  await type('- one\n');
+  expect(setSelection).toHaveBeenCalledWith(8, 8);
+  setSelection.mockClear();
+
+  // Two keys in one render: the list goes on, and the next key is typed already.
+  const { onChangeText } = input().props;
+  await act(() => {
+    onChangeText('- one\n- \n');
+    onChangeText('- one\n- \nx');
+  });
+  expect(setSelection).not.toHaveBeenCalled();
 });
 
 test('sends nothing again while read only', async () => {

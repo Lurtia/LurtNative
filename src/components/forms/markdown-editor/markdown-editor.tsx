@@ -308,6 +308,8 @@ export function MarkdownEditor({
     // A correction of the keyboard may change more than the diff says.
     text.current = next;
     selection.current = result.selection;
+    // A caret still waiting to be set belongs to a text that was typed over.
+    wanted.current = null;
     setValue(next);
     refresh(true);
   };
