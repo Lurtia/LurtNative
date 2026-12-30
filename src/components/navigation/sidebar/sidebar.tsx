@@ -541,7 +541,11 @@ export function SidebarNav({ className, children, style, ...props }: SidebarNavP
   const { value } = useSidebarContext('SidebarNav');
   const [standing, setStanding] = useState<string | null>(null);
   const reduced = useReducedMotion();
-  const { place, style: pill, to } = useTravel(standing ?? (value || null), row, reduced);
+  const drawer = useContext(LayoutContext)?.drawer ?? false;
+  // A choice in a drawer also closes it. A pill that slid while the drawer left
+  // would pull against that motion, so there the fills cross-fade in place.
+  const still = reduced || drawer;
+  const { place, style: pill, to } = useTravel(standing ?? (value || null), row, still);
 
   const [nav] = useState(() => ({
     standIn: (key: string) => {
@@ -551,7 +555,7 @@ export function SidebarNav({ className, children, style, ...props }: SidebarNavP
   }));
 
   return (
-    <NavContext value={{ ...nav, place, awaited: to, still: reduced }}>
+    <NavContext value={{ ...nav, place, awaited: to, still }}>
       <ScrollView
         role="navigation"
         aria-label="Main"

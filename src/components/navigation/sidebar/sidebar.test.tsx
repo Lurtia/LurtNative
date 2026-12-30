@@ -160,6 +160,39 @@ test('stays beside the page on a tablet, where the page can work it too', async 
   }
 });
 
+/** Tells every box where it is, as the screen would, so that the pill knows its way. */
+async function layOut() {
+  const boxes = screen.root!.queryAll((node) => typeof node.props.onLayout === 'function');
+  for (const [index, box] of boxes.entries()) {
+    await fireEvent(box, 'layout', {
+      nativeEvent: { layout: { x: 0, y: index * 48, width: 240, height: 44 } },
+    });
+  }
+}
+
+const pill = () => screen.getByTestId('sidebar-pill', { includeHiddenElements: true });
+
+test('slides the highlight to the next item beside a page', async () => {
+  await render(<Screen />);
+  await layOut();
+  await fireEvent.press(item('Home'));
+  await fireEvent.press(item('Projects'));
+  expect(pill()).toHaveStyle({ opacity: 1 });
+  await act(() => jest.runAllTimers());
+  expect(pill()).toHaveStyle({ opacity: 0 });
+});
+
+test('leaves the highlight still in a drawer, which a choice closes', async () => {
+  windowOf(390);
+  await render(<Screen />);
+  await fireEvent.press(item('Open sidebar'));
+  await layOut();
+  await fireEvent.press(item('Home'));
+  await fireEvent.press(item('Open sidebar'));
+  await fireEvent.press(item('Projects'));
+  expect(pill()).toHaveStyle({ opacity: 0 });
+});
+
 describe('links and actions', () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   beforeEach(() => openURL.mockClear());
