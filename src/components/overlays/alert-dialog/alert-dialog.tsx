@@ -103,8 +103,9 @@ export function AlertDialog({
         if (session.current !== asked) return;
         running.current = false;
         if (!openNow.current) return;
+        // Cleared also where it closes: the caller may keep it open.
+        setWorking(false);
         if (close) setOpen(false);
-        else setWorking(false);
       };
       result.then(
         (value) => settle(value !== false),
