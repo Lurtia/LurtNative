@@ -246,6 +246,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
     <View className="h-11 flex-row items-center gap-2 rounded-control bg-surface-inset ps-4 pe-3.5">
       <Search size={16} color={muted} />
       <Input
+        disableFullscreenUI
         aria-label={label}
         placeholder={searchPlaceholder}
         placeholderTextColor={muted}

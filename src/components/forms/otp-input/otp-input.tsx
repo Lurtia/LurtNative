@@ -268,6 +268,7 @@ export function OtpInput({
           />
         )}
         <Input
+          disableFullscreenUI
           ref={input}
           keyboardType={validationType === 'numeric' ? 'number-pad' : 'default'}
           autoCapitalize={validationType === 'numeric' ? 'none' : 'characters'}

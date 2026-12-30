@@ -320,6 +320,7 @@ export function NumberInput({
         />
         <View className="min-w-0 flex-1 self-stretch">
           <Input
+            disableFullscreenUI
             ref={input}
             {...props}
             value={shown}

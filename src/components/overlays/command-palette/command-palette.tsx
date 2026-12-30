@@ -349,6 +349,7 @@ function Panel({
       ) : null}
       <Animated.View layout={chipLayout} style={styles.fill}>
         <TextInput
+          disableFullscreenUI
           ref={input}
           aria-label={step ? `${step.label}, ${hint}` : placeholder}
           aria-busy={loading}

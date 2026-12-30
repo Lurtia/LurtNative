@@ -428,6 +428,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
           header={
             <View className="mb-1 h-11 flex-row items-center rounded-control bg-surface-inset px-4">
               <Input
+                disableFullscreenUI
                 ref={search}
                 {...inputProps}
                 // Uncontrolled: the sheet draws it a frame behind, which would

@@ -271,6 +271,7 @@ function Box({
       >
         <AnimatedView className="h-full" style={faded}>
           <Input
+            disableFullscreenUI
             ref={inputRef}
             aria-label={label}
             aria-disabled={disabled}

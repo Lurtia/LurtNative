@@ -104,6 +104,7 @@ export function TagField({
             </LayoutAnimationConfig>
             <View className={cn('min-w-20 flex-1 justify-center', chipHeights[size])}>
               <Input
+                disableFullscreenUI
                 ref={inputRef}
                 {...inputProps}
                 editable={!disabled && !readOnly}

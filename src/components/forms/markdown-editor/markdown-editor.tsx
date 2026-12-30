@@ -541,6 +541,7 @@ export function MarkdownEditor({
             <Pressable accessible={false} onPress={() => input.current?.focus()}>
               <GrowBox initialHeight={minHeight}>
                 <Input
+                  disableFullscreenUI
                   ref={input}
                   {...props}
                   multiline

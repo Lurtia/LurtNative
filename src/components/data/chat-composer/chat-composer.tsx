@@ -441,6 +441,7 @@ export function ChatComposer({
             className={cn('min-w-0 flex-1', !(attachable && onPickFiles) && 'ms-2.5')}
           >
             <Input
+              disableFullscreenUI
               ref={input}
               {...props}
               multiline
