@@ -13,6 +13,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -42,6 +43,7 @@ import { durations } from '../theme/tokens';
 import { useColor } from '../theme/use-theme';
 import { cn } from './cn';
 import { springs, timing } from './motion';
+import { usePanelStack, useTopPanel, type PanelStack } from './panel-stack';
 import { popupEdge } from './popup-edge';
 import { useViewport, ViewportContext } from './windowed';
 
@@ -131,19 +133,26 @@ function Handle() {
 
 /**
  * Around the whole sheet. Under reduced motion it fades, backdrop and all; what
- * is behind it is out of a screen reader's reach; and the escape gesture closes it.
+ * is behind it, and a sheet under it, are out of a screen reader's reach; and the
+ * escape gesture closes it.
  */
 function Frame({
+  id,
+  stack,
   visibility,
   onClose,
   onSwipedShut,
   children,
 }: {
+  id: string;
+  stack: PanelStack | null;
   visibility: SharedValue<number>;
   onClose: () => void;
   onSwipedShut: () => void;
   children?: ReactNode;
 }) {
+  const top = useTopPanel(stack);
+  const under = Platform.OS === 'android' && top !== undefined && top !== id;
   const fade = useAnimatedStyle(() => ({ opacity: visibility.value }));
   return (
     <SwipedShutContext value={onSwipedShut}>
@@ -152,6 +161,7 @@ function Frame({
         style={[StyleSheet.absoluteFill, fade]}
         pointerEvents="box-none"
         accessibilityViewIsModal
+        importantForAccessibility={under ? 'no-hide-descendants' : 'auto'}
         onAccessibilityEscape={onClose}
       >
         {children}
@@ -184,6 +194,8 @@ export function BottomPanel({
   const viewport = useViewport();
   // The first one, for good: the frame of the sheet is made with it once.
   const [visibility] = useState(useSharedValue(1));
+  const stack = usePanelStack();
+  const id = useId();
   const [swipes, countSwipe] = useReducer((count: number) => count + 1, 0);
   const state = useRef<{
     open: boolean;
@@ -209,6 +221,9 @@ export function BottomPanel({
       visibility.set(reduced ? withTiming(1, timing('slow', 'enter')) : 1);
     }
   }, [reduced, visibility]);
+
+  // On top of the other sheets, and over the page, for as long as it is open.
+  useLayoutEffect(() => (open ? stack?.push(id) : undefined), [open, stack, id]);
 
   const leave = useCallback(() => {
     state.current.stage = 'leaving';
@@ -293,28 +308,42 @@ export function BottomPanel({
 
   const container = useCallback(
     ({ children: sheetBody }: { children?: ReactNode }) => (
-      <Frame visibility={visibility} onClose={close} onSwipedShut={swipedShut}>
+      <Frame
+        id={id}
+        stack={stack}
+        visibility={visibility}
+        onClose={close}
+        onSwipedShut={swipedShut}
+      >
         {sheetBody}
       </Frame>
     ),
-    [visibility, close, swipedShut],
+    [id, stack, visibility, close, swipedShut],
   );
 
   const backdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-        opacity={1}
-        accessibilityLabel="Close"
-        // Under reduced motion the sheet would be gone in one frame, so it is
-        // asked to close, and fades. Index 0 is where it already is.
-        pressBehavior={!dismissible ? 'none' : reduced ? 0 : 'close'}
-        {...(dismissible && reduced && { onPress: close })}
-        accessible={dismissible}
-        style={[props.style, { backgroundColor: overlay }]}
-      />
+      // On Android the back button closes it, as it does a dialog, and a screen
+      // reader reaches nothing but the content.
+      <View
+        style={StyleSheet.absoluteFill}
+        pointerEvents="box-none"
+        importantForAccessibility={Platform.OS === 'android' ? 'no-hide-descendants' : 'auto'}
+      >
+        <BottomSheetBackdrop
+          {...props}
+          appearsOnIndex={0}
+          disappearsOnIndex={-1}
+          opacity={1}
+          accessibilityLabel="Close"
+          // Under reduced motion the sheet would be gone in one frame, so it is
+          // asked to close, and fades. Index 0 is where it already is.
+          pressBehavior={!dismissible ? 'none' : reduced ? 0 : 'close'}
+          {...(dismissible && reduced && { onPress: close })}
+          accessible={dismissible}
+          style={[props.style, { backgroundColor: overlay }]}
+        />
+      </View>
     ),
     [overlay, dismissible, reduced, close],
   );
@@ -338,8 +367,11 @@ export function BottomPanel({
       onAnimate={(_from, to) => started(to)}
       onChange={started}
       onDismiss={dismissed}
-      // It would take the whole panel as one element for a screen reader.
+      // It would take the whole panel as one element for a screen reader, and on
+      // Android as a slider named after it.
       accessible={false}
+      accessibilityRole={null}
+      accessibilityLabel={null}
       stackBehavior="push"
       enablePanDownToClose={dismissible}
       // Only a drag down or up moves the sheet, which leaves one to the side to

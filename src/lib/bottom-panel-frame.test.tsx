@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type * as React from 'react';
 import type * as ReactNative from 'react-native';
-import { StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
 
 import { BottomPanel, type BottomPanelProps } from './bottom-panel';
+import { PanelHost } from './panel-stack';
 
 type Gestures = () => { handleOnEnd: (source: number, event: { velocityY: number }) => void };
 type Backdrop = React.ComponentType<object>;
@@ -188,4 +189,42 @@ test.each([
   await fireEvent.press(screen.getByTestId('let-go'));
 
   expect(mockSheet.end).toHaveBeenCalledTimes(1);
+});
+
+test('is not a slider of its own to a screen reader', async () => {
+  await render(panel(true));
+
+  expect(last().accessibilityRole).toBeNull();
+  expect(last().accessibilityLabel).toBeNull();
+});
+
+test('on Android, only the sheet on top is in reach of a screen reader', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const scene = (first: boolean, second: boolean) => (
+    <PanelHost>
+      <Text>Page</Text>
+      {panel(first)}
+      {panel(second)}
+    </PanelHost>
+  );
+  const reach = () =>
+    screen
+      .getAllByTestId('panel-frame', { includeHiddenElements: true })
+      .map((frame) => frame.props.importantForAccessibility);
+  const page = () =>
+    screen.getByTestId('behind-panels', { includeHiddenElements: true }).props
+      .importantForAccessibility;
+
+  const view = await render(scene(false, false));
+  expect(page()).toBe('auto');
+
+  await view.rerender(scene(true, false));
+  expect(page()).toBe('no-hide-descendants');
+  expect(reach()[0]).toBe('auto');
+
+  await view.rerender(scene(true, true));
+  expect(reach()).toEqual(['no-hide-descendants', 'auto']);
+
+  await view.rerender(scene(false, false));
+  expect(page()).toBe('auto');
 });

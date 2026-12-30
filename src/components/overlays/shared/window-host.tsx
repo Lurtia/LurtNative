@@ -1,8 +1,8 @@
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { PanelHost } from '../../../lib/panel-stack';
 import { PortalHost } from '../../../lib/portal';
 import { ButtonGroupContext } from '../../forms/button-group/button-group-context';
 import { FieldContext } from '../../forms/field/field-context';
@@ -26,7 +26,7 @@ export function WindowHost({ open = true, children }: WindowHostProps) {
       <FieldContext value={null}>
         <ButtonGroupContext value={null}>
           <PortalHost>
-            <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+            <PanelHost>{children}</PanelHost>
           </PortalHost>
         </ButtonGroupContext>
       </FieldContext>
