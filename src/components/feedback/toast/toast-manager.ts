@@ -121,7 +121,7 @@ export function createToastManager(): ToastManager {
     set(toasts.filter((toast) => !gone.includes(toast)));
     gone.forEach((toast) => toast.onClose?.());
     if (gone.some((toast) => toast.onRemove)) {
-      setTimeout(() => gone.forEach((toast) => toast.onRemove?.()), durations.base);
+      setTimeout(() => gone.forEach((toast) => toast.onRemove?.()), durations.slower);
     }
   };
 

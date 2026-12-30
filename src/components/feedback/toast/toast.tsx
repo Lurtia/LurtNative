@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { ReactNode } from 'react';
 import { Keyboard, Platform, useWindowDimensions, type ViewProps } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -43,6 +50,8 @@ export type ToastManagerValue = ToastActions & { toasts: ToastObject[] };
 const ToastContext = createContext<ToastManager | null>(null);
 
 const align = { left: 'items-start', center: 'items-center', right: 'items-end' } as const;
+/** The room between two toasts. */
+const gap = 12;
 
 /** The height of the keyboard, so a stack at the bottom stays above it. */
 function useKeyboardHeight() {
@@ -91,32 +100,50 @@ export function ToastProvider({
   const shown = toasts.slice(0, limit);
   const width = Math.min(340, window.width - 32 - insets.left - insets.right);
 
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const measure = useCallback(
+    (id: string, height: number) =>
+      setHeights((known) => (known[id] === height ? known : { ...known, [id]: height })),
+    [],
+  );
+  // The newest one is nearest to the edge, and each sits past the newer ones.
+  const stack = shown.map((toast, index) => ({
+    toast,
+    offset: shown
+      .slice(0, index)
+      .reduce((sum, newer) => sum + (heights[newer.id] ? heights[newer.id]! + gap : 0), 0),
+  }));
+
   return (
     <ToastContext value={manager}>
       {children}
+      {/* As tall as the screen, so that it does not move when the stack changes. */}
       <AnimatedView
         {...props}
         pointerEvents="box-none"
-        aria-label={label}
-        className={cn('absolute inset-x-0 gap-3', align[side], className)}
+        // Empty, it is nothing for a screen reader to stop at.
+        aria-label={shown.length > 0 ? label : undefined}
+        className={cn('absolute', className)}
         style={[
           {
             zIndex: 1000,
-            paddingLeft: 16 + insets.left,
-            paddingRight: 16 + insets.right,
+            left: 16 + insets.left,
+            right: 16 + insets.right,
+            top: 16 + insets.top,
+            bottom: 16 + Math.max(insets.bottom, keyboard),
           },
-          edge === 'top'
-            ? { top: 16 + insets.top }
-            : { bottom: 16 + Math.max(insets.bottom, keyboard) },
           moveTransition(['bottom'], 'base', reduced),
           style,
         ]}
       >
-        {/* The newest one is nearest to the edge. */}
-        {(edge === 'bottom' ? [...shown].reverse() : shown).map((toast) => (
+        {/* Read and drawn from the top of the screen down. */}
+        {(edge === 'bottom' ? [...stack].reverse() : stack).map(({ toast, offset }) => (
           <ToastCard
             key={toast.id}
             toast={toast}
+            offset={offset}
+            onHeight={measure}
+            alignment={align[side]}
             direction={direction}
             side={side === 'left' ? -1 : side === 'right' ? 1 : 0}
             timeout={timeout}

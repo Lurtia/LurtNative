@@ -20,12 +20,14 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { AnimatedView } from '../../../lib/animated';
-import { bezier, fade, layout, timing } from '../../../lib/motion';
+import { cn } from '../../../lib/cn';
+import { fade, springs, timing } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { Spinner } from '../../../lib/spinner';
 import { durations } from '../../../theme/tokens';
@@ -106,28 +108,31 @@ function Line({ children, title }: { children: ReactNode; title?: boolean }) {
   );
 }
 
-// The curve of a toast coming in: the web library's, not one of the motion tokens.
-const arrive = Easing.bezier(0.4, 0, 0.2, 1);
+// The curve of a toast on the move: the web library's, not one of the motion
+// tokens. It starts from rest and ends at rest.
+const curve = Easing.bezier(0.4, 0, 0.2, 1);
 const glide = cubicBezier(0.4, 0, 0.2, 1);
 // Made here: a gesture runs on the UI thread, which cannot call `timing` itself.
-const fadeAway = timing('base', 'exit');
+const fadeAway = timing('base');
+// The others close the gap a toast leaves while it leaves it.
+const reflow = { duration: durations.slower, easing: curve, reduceMotion: ReduceMotion.System };
 
 function presence(direction: number, reduced: boolean) {
   if (reduced) {
     return {
       entering: FadeIn.duration(durations.quick).reduceMotion(ReduceMotion.Never),
-      exiting: FadeOut.duration(durations.fast).reduceMotion(ReduceMotion.Never),
+      exiting: FadeOut.duration(durations.base).reduceMotion(ReduceMotion.Never),
     };
   }
   return {
     entering: new Keyframe({
       0: { opacity: 0, transform: [{ translateY: direction * 80 }] },
-      100: { opacity: 1, transform: [{ translateY: 0 }], easing: arrive },
+      100: { opacity: 1, transform: [{ translateY: 0 }], easing: curve },
     }).duration(durations.slower),
     exiting: new Keyframe({
       0: { opacity: 1, transform: [{ translateY: 0 }] },
-      100: { opacity: 0, transform: [{ translateY: direction * 12 }], easing: bezier('exit') },
-    }).duration(durations.base),
+      100: { opacity: 0, transform: [{ translateY: direction * 16 }], easing: curve },
+    }).duration(durations.slower),
   };
 }
 
@@ -135,6 +140,11 @@ export interface ToastCardProps {
   toast: ToastObject;
   /** `1` for a stack at the bottom, `-1` for one at the top. */
   direction: 1 | -1;
+  /** How far from the edge it sits, past the ones nearer to it. */
+  offset: number;
+  onHeight: (id: string, height: number) => void;
+  /** Which side of the box it is in. */
+  alignment: string;
   /** The side it can be swiped to: `0` is either. */
   side: -1 | 0 | 1;
   /** How long it stays when it does not say. */
@@ -147,6 +157,9 @@ export interface ToastCardProps {
 export function ToastCard({
   toast,
   direction,
+  offset,
+  onHeight,
+  alignment,
   side,
   timeout,
   closeLabel,
@@ -159,6 +172,10 @@ export function ToastCard({
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const gone = useSharedValue(1);
+  const from = useSharedValue(offset);
+  useEffect(() => {
+    from.value = withTiming(offset, reflow);
+  }, [offset, from]);
 
   const duration = toast.timeout ?? timeout;
   const stays = type === 'loading' || duration === 0;
@@ -198,7 +215,8 @@ export function ToastCard({
     },
     onDeactivate: (event) => {
       'worklet';
-      const config = { duration: durations.base, reduceMotion: ReduceMotion.System };
+      const across = { ...springs.close, velocity: event.velocityX };
+      const along = { ...springs.close, velocity: event.velocityY };
       const far =
         !event.canceled &&
         (Math.abs(x.value) > 48 ||
@@ -206,18 +224,22 @@ export function ToastCard({
           (x.value !== 0 && Math.abs(event.velocityX) > 500) ||
           (y.value !== 0 && Math.abs(event.velocityY) > 500));
       if (!far) {
-        x.value = withTiming(0, config);
-        y.value = withTiming(0, config);
+        x.value = withSpring(0, across);
+        y.value = withSpring(0, along);
         return;
       }
-      if (x.value !== 0) x.value = withTiming(Math.sign(x.value) * (width + 32), config);
-      else y.value = withTiming(direction * 120, config);
+      // It goes on the way the finger sent it, and fades as it goes.
+      if (x.value !== 0) x.value = withSpring(Math.sign(x.value) * (width + 32), across);
+      else y.value = withSpring(direction * 120, along);
       gone.value = withTiming(0, fadeAway, () => {
         scheduleOnRN(dismiss);
       });
     },
   });
 
+  const placed = useAnimatedStyle(() =>
+    direction === 1 ? { bottom: from.value } : { top: from.value },
+  );
   const dragged = useAnimatedStyle(() => ({
     opacity: gone.value,
     transform: [{ translateX: x.value }, { translateY: y.value }],
@@ -227,21 +249,25 @@ export function ToastCard({
   const label = actionProps?.children;
 
   return (
+    // Each one is placed on its own, so that one leaving moves none of the others
+    // until they glide into its room.
     <AnimatedView
+      pointerEvents="box-none"
       entering={motion.entering}
       exiting={motion.exiting}
-      layout={layout('base')}
-      style={{ width }}
+      className={cn('absolute inset-x-0', alignment)}
+      style={placed}
     >
       <GestureDetector gesture={swipe}>
         <Animated.View
-          style={dragged}
+          style={[{ width }, dragged]}
           onTouchStart={() => setTouched(true)}
           onTouchEnd={() => setTouched(false)}
           onTouchCancel={() => setTouched(false)}
         >
           <AnimatedView
             testID="toast"
+            onLayout={(event) => onHeight(id, event.nativeEvent.layout.height)}
             onAccessibilityEscape={dismiss}
             className="flex-row items-center gap-3 rounded-xl bg-surface-raised py-3 pe-3.5 ps-4 shadow-soft-4"
             style={{
