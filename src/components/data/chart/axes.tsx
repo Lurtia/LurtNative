@@ -16,15 +16,13 @@ export const AXIS_HEIGHT = 24;
 
 export function TickText({ children, hidden }: { children: string; hidden?: boolean }) {
   return (
-    <AnimatedView
-      key={children}
-      entering={motion.entering}
-      exiting={motion.exiting}
-      style={[{ opacity: hidden ? 0 : 1 }, stateTransition(['opacity'])]}
-    >
-      <Text size="2xs" tone="muted" numberOfLines={1} maxFontSizeMultiplier={1.2}>
-        {children}
-      </Text>
+    // Two views: a layout animation would overwrite an opacity on its own view.
+    <AnimatedView key={children} entering={motion.entering} exiting={motion.exiting}>
+      <AnimatedView style={[{ opacity: hidden ? 0 : 1 }, stateTransition(['opacity'])]}>
+        <Text size="2xs" tone="muted" numberOfLines={1} maxFontSizeMultiplier={1.2}>
+          {children}
+        </Text>
+      </AnimatedView>
     </AnimatedView>
   );
 }
