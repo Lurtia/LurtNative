@@ -13,6 +13,13 @@ test('is a button named by its text, and runs on press', async () => {
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
+test('draws a label put together from parts as one text', async () => {
+  const count = 3;
+  await render(<Button>Save {count} files</Button>);
+
+  expect(screen.getByText('Save 3 files')).toBeOnTheScreen();
+});
+
 test('ignores presses while disabled', async () => {
   const onPress = jest.fn();
   await render(

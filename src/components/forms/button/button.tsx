@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, type ComponentRef } from 'react';
+import { Children, type ReactNode, type Ref, type ComponentRef } from 'react';
 import type { PressableProps, View } from 'react-native';
 
 import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/animated';
@@ -98,7 +98,10 @@ export function Button({
   const ink = useColor(look.ink);
   const slop = touchSlop(sizing.height);
   useAnnouncement(loading, loadingLabel);
-  const isText = typeof children === 'string' || typeof children === 'number';
+  // Text put together from several parts, such as `Save {count}`, is one label.
+  const parts = Children.toArray(children);
+  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
+  const label = isText ? parts.join('') : '';
 
   return (
     <AnimatedPressable
@@ -133,17 +136,17 @@ export function Button({
           )}
         </AnimatedView>
       ) : null}
-      {isText ? (
+      {!isText ? (
+        children
+      ) : label !== '' ? (
         <AnimatedText
           layout={layout('quick')}
           className={cn('shrink text-center', sizing.text, inkClass[look.ink])}
           style={[{ includeFontPadding: false }, stateTransition(['color'], pressed)]}
         >
-          {children}
+          {label}
         </AnimatedText>
-      ) : (
-        children
-      )}
+      ) : null}
       {present(rightIcon) ? (
         <AnimatedView
           entering={iconMotion.entering}
