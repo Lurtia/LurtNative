@@ -31,6 +31,7 @@ import { Indicator } from '../internal/indicator';
 import { appear, InkIcon, WeightText } from '../internal/ink';
 import { useIndicator, type Box } from '../internal/use-indicator';
 import { useSelection } from '../internal/use-selection';
+import { ActionIcon } from './action-icon';
 
 /** A row of tiles, a compact dock of icons, or a quiet line. */
 export type BottomNavigationVariant = 'tiles' | 'dock' | 'line';
@@ -382,8 +383,6 @@ export function BottomNavigationItem({
   );
 }
 
-const swap = fade('quick', 'fast');
-
 export interface BottomNavigationActionProps extends Omit<
   PressableProps,
   'children' | 'style' | 'disabled'
@@ -400,7 +399,7 @@ export interface BottomNavigationActionProps extends Omit<
 
 /**
  * The one main action beside the bar. When its name changes, as from one screen
- * to the next, the old icon fades into the new one.
+ * to the next, the old icon scales out and the new one scales in.
  */
 export function BottomNavigationAction({
   className,
@@ -442,16 +441,7 @@ export function BottomNavigationAction({
       style={stateTransition(['backgroundColor'], pressed)}
     >
       <View className="size-6">
-        <LayoutAnimationConfig skipEntering>
-          <AnimatedView
-            key={ariaLabel}
-            entering={swap.entering}
-            exiting={swap.exiting}
-            className="absolute"
-          >
-            {renderIcon(children, { size: 24, color })}
-          </AnimatedView>
-        </LayoutAnimationConfig>
+        <ActionIcon name={ariaLabel}>{renderIcon(children, { size: 24, color })}</ActionIcon>
       </View>
     </AnimatedPressable>
   );

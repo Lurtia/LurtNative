@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Folder, House, Plus } from 'lucide-react-native';
+import { Camera, Folder, House, Plus } from 'lucide-react-native';
 import { useState } from 'react';
+import * as Reanimated from 'react-native-reanimated';
 
 import {
   BottomNavigation,
@@ -137,4 +138,30 @@ test('selects no other destination while none was the current one', async () => 
   await view.rerender(<Example value="settings" onValueChange={onValueChange} />);
   await nextFrame();
   expect(onValueChange).not.toHaveBeenCalled();
+});
+
+const action = (name: string) => (
+  <BottomNavigationAction aria-label={name}>
+    {name === 'New task' ? <Plus testID="plus" /> : <Camera testID="camera" />}
+  </BottomNavigationAction>
+);
+const icon = (id: string) => screen.queryByTestId(id, { includeHiddenElements: true });
+
+test('lets the old icon of the action leave before the new one comes', async () => {
+  const done: (() => void)[] = [];
+  const spy = jest.spyOn(Reanimated, 'withTiming').mockImplementation((to, _config, callback) => {
+    if (callback) done.push(() => callback(true));
+    return to;
+  });
+  const view = await render(<Example action={action('New task')} />);
+
+  await view.rerender(<Example action={action('Take a photo')} />);
+  expect(screen.getByRole('button', { name: 'Take a photo' })).toBeOnTheScreen();
+  expect(icon('plus')).toBeOnTheScreen();
+  expect(icon('camera')).not.toBeOnTheScreen();
+
+  await act(() => done.forEach((finish) => finish()));
+  expect(icon('camera')).toBeOnTheScreen();
+  expect(icon('plus')).not.toBeOnTheScreen();
+  spy.mockRestore();
 });
