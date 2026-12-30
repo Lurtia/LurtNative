@@ -103,6 +103,12 @@ export function WheelColumn({
   // Where the wheel rests, to tell a move of ours from one of the finger.
   const resting = useRef(at);
   const [start] = useState(() => ({ x: 0, y: at * row }));
+  // Counts the values offered, so that one that was not taken is turned back from.
+  const [offered, setOffered] = useState(0);
+  const offer = (next: number) => {
+    setOffered((count) => count + 1);
+    onChange(next);
+  };
 
   const goTo = (index: number, animated: boolean) => {
     resting.current = index;
@@ -112,7 +118,7 @@ export function WheelColumn({
   useEffect(() => {
     if (found < 0) return;
     if (resting.current % count !== found) goTo(middle + found, true);
-  }, [found, count, middle]);
+  }, [found, count, middle, offered]);
 
   const settle = (y: number) => {
     const index = Math.max(0, Math.min(count * copies - 1, Math.round(y / row)));
@@ -139,7 +145,7 @@ export function WheelColumn({
         goTo(middle + (index % count), false);
       }
     }
-    if (item.value !== value) onChange(item.value);
+    if (item.value !== value) offer(item.value);
   };
 
   const onScroll = useAnimatedScrollHandler({
@@ -180,7 +186,7 @@ export function WheelColumn({
             !disabled && {
               onPress: () => {
                 goTo(index, true);
-                if (item.value !== value) onChange(item.value);
+                if (item.value !== value) offer(item.value);
               },
             })}
         />

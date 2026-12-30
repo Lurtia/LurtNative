@@ -1,11 +1,19 @@
-import { useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { Platform, TextInput, View, type ViewProps } from 'react-native';
+import { AccessibilityInfo, Platform, TextInput, View, type ViewProps } from 'react-native';
+import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
-import { stateTransition } from '../../../lib/motion';
+import { stateTransition, timing } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { textStyles } from '../../../theme/tokens';
@@ -31,6 +39,10 @@ import {
 import { WheelColon, WheelColumn } from './time-wheel';
 
 const SheetInput = withUniwind(BottomSheetTextInput) as unknown as typeof TextInput;
+
+/** Every minute of an hour, for a time that is typed. */
+const everyMinute = minuteList(1);
+const halfDay = 12 * 60;
 
 export type TimePickerType = 'wheel' | 'typed' | 'slots';
 
@@ -90,15 +102,29 @@ interface PanelProps {
 function Period({
   minutes,
   onChange,
+  limits,
   labels,
   disabled,
 }: {
   minutes: number;
   onChange: (minutes: number) => void;
+  limits: TimeLimits;
   labels: TimeLabels;
   disabled: boolean;
 }) {
-  const late = minutes >= 12 * 60;
+  const late = minutes >= halfDay;
+  // The time closest to this one in the morning or after it; `null` if that half has none.
+  const within = (pm: boolean) => {
+    const half: TimeLimits = {
+      ...limits,
+      isTimeDisabled: (time) => time >= '12:00' !== pm || (limits.isTimeDisabled?.(time) ?? false),
+    };
+    const near = nearestAllowed((minutes % halfDay) + (pm ? halfDay : 0), half, everyMinute);
+    return isAllowed(near, half) ? near : null;
+  };
+  const am = within(false);
+  const pm = within(true);
+
   return (
     <ToggleGroup
       aria-label={labels.period}
@@ -108,11 +134,16 @@ function Period({
       value={[late ? 'pm' : 'am']}
       onValueChange={(next) => {
         const to = next[0];
-        if (to && (to === 'pm') !== late) onChange(minutes + (late ? -12 : 12) * 60);
+        const at = to === 'pm' ? pm : am;
+        if (to && (to === 'pm') !== late && at !== null) onChange(at);
       }}
     >
-      <Toggle value="am">AM</Toggle>
-      <Toggle value="pm">PM</Toggle>
+      <Toggle value="am" disabled={am === null}>
+        AM
+      </Toggle>
+      <Toggle value="pm" disabled={pm === null}>
+        PM
+      </Toggle>
     </ToggleGroup>
   );
 }
@@ -191,6 +222,7 @@ function Wheel({ value, onChange, limits, step, cycle, labels, disabled, readOnl
 function Box({
   label,
   part,
+  highest,
   disabled,
   readOnly,
   onType,
@@ -200,9 +232,12 @@ function Box({
   label: string;
   /** The two digits shown; empty while nothing is picked. */
   part: string;
+  /** The highest digit that two digits can start with. */
+  highest: number;
   disabled: boolean;
   readOnly: boolean;
-  onType: (digits: string) => void;
+  /** `done`: no more digits are coming. Answers whether the time was taken. */
+  onType: (digits: string, done: boolean) => boolean;
   onDone: () => void;
   inputRef: RefObject<ComponentRef<typeof TextInput> | null>;
 }) {
@@ -212,6 +247,18 @@ function Box({
   const Input = inSheet && Platform.OS !== 'web' ? SheetInput : TextInput;
   const ink = useColor(disabled ? 'disabled-text' : focused ? 'accent' : 'text');
   const faint = useColor('text-subtle');
+  // A digit that was not taken and still waits for the one after it.
+  const waiting = useRef<string | null>(null);
+  // Digits that did not come from the typing here fade in.
+  const own = useRef(part);
+  const opacity = useSharedValue(1);
+  const faded = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  useEffect(() => {
+    if (own.current === part) return;
+    own.current = part;
+    opacity.set(0.2);
+    opacity.set(withTiming(1, timing('quick')));
+  }, [part, opacity]);
 
   return (
     <View className="items-center gap-1.5">
@@ -222,39 +269,49 @@ function Box({
         )}
         style={stateTransition(['backgroundColor'])}
       >
-        <Input
-          ref={inputRef}
-          aria-label={label}
-          aria-disabled={disabled}
-          editable={!disabled && !readOnly}
-          keyboardType="number-pad"
-          selectTextOnFocus
-          textAlign="center"
-          value={draft ?? part}
-          placeholder="––"
-          placeholderTextColor={faint}
-          onFocus={() => setFocused(true)}
-          onBlur={() => {
-            setFocused(false);
-            setDraft(null);
-          }}
-          onChangeText={(typed) => {
-            const digits = typed.replace(/\D/g, '').slice(-2);
-            setDraft(digits);
-            if (digits !== '') onType(digits);
-            if (digits.length === 2) {
+        <AnimatedView className="h-full" style={faded}>
+          <Input
+            ref={inputRef}
+            aria-label={label}
+            aria-disabled={disabled}
+            editable={!disabled && !readOnly}
+            keyboardType="number-pad"
+            selectTextOnFocus
+            textAlign="center"
+            value={draft ?? part}
+            placeholder="––"
+            placeholderTextColor={faint}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              setFocused(false);
               setDraft(null);
-              onDone();
-            }
-          }}
-          className="h-full p-0 font-sans-semibold web:outline-none"
-          style={{
-            fontSize: textStyles['display-xs'].fontSize,
-            color: ink,
-            includeFontPadding: false,
-            fontVariant: ['tabular-nums'],
-          }}
-        />
+              const left = waiting.current;
+              waiting.current = null;
+              if (left !== null) onType(left, true);
+            }}
+            onChangeText={(typed) => {
+              const digits = typed.replace(/\D/g, '').slice(-2);
+              waiting.current = null;
+              setDraft(digits);
+              if (digits === '') return;
+              // Such as a 9 for the hour: nothing can follow it.
+              const done = digits.length === 2 || Number(digits) > highest;
+              own.current = two(Number(digits));
+              if (!onType(digits, done) && !done) waiting.current = digits;
+              if (done) {
+                setDraft(null);
+                onDone();
+              }
+            }}
+            className="h-full p-0 font-sans-semibold web:outline-none"
+            style={{
+              fontSize: textStyles['display-xs'].fontSize,
+              color: ink,
+              includeFontPadding: false,
+              fontVariant: ['tabular-nums'],
+            }}
+          />
+        </AnimatedView>
       </AnimatedView>
       <Text size="xs" tone={disabled ? 'disabled' : 'muted'} aria-hidden>
         {label}
@@ -336,12 +393,30 @@ function Typed({
   const minute = value === null ? null : value % 60;
   const late = (hour ?? 0) >= 12;
 
-  const typeHour = (digits: string) => {
-    const typed = Number(digits);
-    const next = h12 ? (Math.min(typed, 12) % 12) + (late ? 12 : 0) : Math.min(typed, 23);
-    onChange(next * 60 + (minute ?? 0));
+  // A typed time is taken if it may be picked; once the typing is over, the
+  // closest one that may be is taken in its place.
+  const take = (wanted: number, done: boolean) => {
+    let next = wanted;
+    if (!isAllowed(next, limits)) {
+      if (!done) return false;
+      // On a 12-hour clock the other half of the day may have what was typed.
+      const other = (wanted + halfDay) % (2 * halfDay);
+      next = h12 && isAllowed(other, limits) ? other : nearestAllowed(wanted, limits, everyMinute);
+      if (!isAllowed(next, limits)) return false;
+      AccessibilityInfo.announceForAccessibility(formatTime(next, cycle));
+    }
+    onChange(next);
+    return true;
   };
-  const typeMinute = (digits: string) => onChange((hour ?? 0) * 60 + Math.min(Number(digits), 59));
+  const typeHour = (digits: string, done: boolean) => {
+    const typed = Number(digits);
+    // A lone zero of a 12-hour clock is only the start of 01 to 09.
+    if (h12 && typed === 0 && digits.length === 1) return true;
+    const next = h12 ? (Math.min(typed, 12) % 12) + (late ? 12 : 0) : Math.min(typed, 23);
+    return take(next * 60 + (minute ?? 0), done);
+  };
+  const typeMinute = (digits: string, done: boolean) =>
+    take((hour ?? 0) * 60 + Math.min(Number(digits), 59), done);
 
   return (
     <View className="items-center gap-4">
@@ -350,6 +425,7 @@ function Typed({
           label={labels.hour}
           part={hour === null ? '' : h12 ? two(((hour + 11) % 12) + 1) : two(hour)}
           inputRef={hourInput}
+          highest={h12 ? 1 : 2}
           disabled={disabled}
           readOnly={readOnly}
           onType={typeHour}
@@ -362,6 +438,7 @@ function Typed({
           label={labels.minute}
           part={minute === null ? '' : two(minute)}
           inputRef={minuteInput}
+          highest={5}
           disabled={disabled}
           readOnly={readOnly}
           onType={typeMinute}
@@ -372,6 +449,7 @@ function Typed({
         <Period
           minutes={value ?? 0}
           onChange={onChange}
+          limits={limits}
           labels={labels}
           disabled={disabled || readOnly}
         />

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { ScrollView, TextInput } from 'react-native';
 
 import { placePopup } from '../../../test/popup';
 import { TimeField } from './time-field';
@@ -69,4 +70,118 @@ test('writes the picked slot in the field and closes', async () => {
 
   expect(field().props.accessibilityValue).toEqual({ text: '2:30 PM' });
   expect(field().props.accessibilityState.expanded).toBe(false);
+});
+
+const type = (name: string, text: string) =>
+  fireEvent.changeText(screen.getByLabelText(name), text);
+
+test('goes on after a digit that no hour or minute starts with', async () => {
+  const onValueChange = jest.fn();
+  await render(<TimePicker type="typed" hourCycle="h12" onValueChange={onValueChange} />);
+  const focus = jest.spyOn(TextInput.prototype, 'focus');
+  focus.mockClear();
+
+  await type('Hour', '9');
+
+  expect(onValueChange).toHaveBeenLastCalledWith('09:00');
+  // To the minutes.
+  expect(focus.mock.instances.at(-1)).toHaveProperty('props.aria-label', 'Minute');
+  await type('Minute', '4');
+  await type('Minute', '45');
+  expect(onValueChange).toHaveBeenLastCalledWith('09:45');
+  focus.mockRestore();
+});
+
+test('takes the closest time in place of a typed one outside its limits', async () => {
+  const onValueChange = jest.fn();
+  await render(
+    <TimePicker
+      type="typed"
+      hourCycle="h23"
+      min="09:15"
+      max="17:30"
+      defaultValue="10:45"
+      onValueChange={onValueChange}
+    />,
+  );
+
+  await type('Hour', '23');
+  expect(onValueChange.mock.calls).toEqual([['17:30']]);
+
+  await type('Hour', '1');
+  await fireEvent(screen.getByLabelText('Hour'), 'blur');
+  expect(onValueChange.mock.calls).toEqual([['17:30'], ['09:15']]);
+});
+
+test('does not take a typed time that is refused', async () => {
+  const onValueChange = jest.fn();
+  await render(
+    <TimePicker
+      type="typed"
+      hourCycle="h23"
+      isTimeDisabled={(time) => time === '12:00'}
+      defaultValue="10:00"
+      onValueChange={onValueChange}
+    />,
+  );
+
+  await type('Hour', '12');
+
+  expect(onValueChange).not.toHaveBeenCalledWith('12:00');
+  expect(onValueChange).toHaveBeenLastCalledWith('12:01');
+});
+
+test('reads an hour of a 12-hour clock in the half of the day that has it', async () => {
+  const onValueChange = jest.fn();
+  await render(
+    <TimePicker
+      type="typed"
+      hourCycle="h12"
+      min="09:00"
+      max="17:00"
+      defaultValue="10:00"
+      onValueChange={onValueChange}
+    />,
+  );
+
+  await type('Hour', '3');
+
+  expect(onValueChange.mock.calls).toEqual([['15:00']]);
+});
+
+test('keeps AM and PM inside the limits', async () => {
+  const onValueChange = jest.fn();
+  await render(
+    <TimePicker
+      type="typed"
+      hourCycle="h12"
+      min="09:00"
+      max="17:00"
+      defaultValue="10:00"
+      onValueChange={onValueChange}
+    />,
+  );
+
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'PM' }));
+  expect(onValueChange.mock.calls).toEqual([['17:00']]);
+});
+
+test('has no PM where the afternoon is closed', async () => {
+  await render(<TimePicker type="typed" hourCycle="h12" max="11:00" defaultValue="10:00" />);
+
+  expect(screen.getByRole('togglebutton', { name: 'PM' })).toBeDisabled();
+});
+
+test('turns a wheel back from a value the app does not take', async () => {
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
+  await render(<TimePicker hourCycle="h23" value="14:30" />);
+  scrollTo.mockClear();
+
+  // The row under the hour: 15.
+  await fireEvent.press(screen.getAllByText('15', hidden)[2]!);
+
+  const offsets = scrollTo.mock.calls.map(([to]) => (to as { y: number }).y);
+  expect(offsets).toHaveLength(2);
+  expect(offsets[1]).not.toBe(offsets[0]);
+  scrollTo.mockRestore();
 });
