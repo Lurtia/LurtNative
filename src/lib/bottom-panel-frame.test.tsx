@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type * as React from 'react';
 import type * as ReactNative from 'react-native';
-import { Platform, StyleSheet, Text } from 'react-native';
+import { useEffect } from 'react';
+import { Dimensions, Keyboard, Platform, StyleSheet, Text } from 'react-native';
 
 import { BottomPanel, type BottomPanelProps } from './bottom-panel';
 import { PanelHost } from './panel-stack';
@@ -227,4 +228,37 @@ test('on Android, only the sheet on top is in reach of a screen reader', async (
 
   await view.rerender(scene(false, false));
   expect(page()).toBe('auto');
+});
+
+// The two below make up for what the sheet itself gets wrong after a rotation.
+
+test('keeps the sheet to the area that is left of its insets as they change', async () => {
+  await render(panel(true, { floating: true }));
+
+  await fireEvent(screen.getByTestId('panel-frame'), 'layout', {
+    nativeEvent: { layout: { height: 402 } },
+  });
+
+  // Less the 12px under a floating one.
+  expect(mockSheet.layout.state.containerHeight).toBe(390);
+});
+
+test('takes the keyboard for as tall as it is on the screen as it now stands', async () => {
+  const listen = jest.spyOn(Keyboard, 'addListener');
+  jest
+    .spyOn(require('react-native-reanimated'), 'useAnimatedReaction')
+    .mockImplementation((...args: unknown[]) => {
+      const [prepare, react] = args as [() => unknown, (value: unknown) => void];
+      useEffect(() => react(prepare()));
+    });
+  // In landscape, in a sheet that came up in portrait.
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({ width: 874, height: 402, scale: 3, fontScale: 1 });
+  await render(panel(true));
+  const [, shown] = listen.mock.calls.find(([name]) => name === 'keyboardWillShow')!;
+
+  await act(async () => shown({ endCoordinates: { screenY: 178 } } as never));
+
+  expect(mockSheet.keyboard.set).toHaveBeenLastCalledWith({ status: 1, height: 224 });
 });

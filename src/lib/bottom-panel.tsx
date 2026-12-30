@@ -2,6 +2,7 @@ import {
   BottomSheetBackdrop,
   BottomSheetModal,
   BottomSheetScrollView,
+  KEYBOARD_STATUS,
   useBottomSheetInternal,
   useGestureEventsHandlersDefault,
   type BottomSheetBackdropProps,
@@ -23,6 +24,7 @@ import {
 } from 'react';
 import {
   BackHandler,
+  Dimensions,
   Keyboard,
   Platform,
   StyleSheet,
@@ -30,6 +32,7 @@ import {
   View,
 } from 'react-native';
 import Animated, {
+  useAnimatedReaction,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -50,6 +53,57 @@ import { useViewport, ViewportContext } from './windowed';
 /** From this width the sheet keeps to the middle instead of spanning the screen. */
 const wide = 640;
 const widest = 560;
+
+/** How tall the area is that the sheet comes up in. */
+const AreaContext = createContext<number | undefined>(undefined);
+
+/**
+ * Keeps the sheet to the area that is left of its insets. It works that out only
+ * as the area changes height, and after a rotation the new insets arrive later:
+ * the sheet would sit too low, or end short of the bottom with its footer cut off.
+ */
+function FitInsets({ top, bottom }: { top: number; bottom: number }) {
+  const area = useContext(AreaContext);
+  const layout = useBottomSheetInternal(true)?.animatedLayoutState;
+  useEffect(() => {
+    if (area === undefined) return;
+    layout?.modify((state) => {
+      'worklet';
+      state.containerHeight = area - top - bottom;
+      return state;
+    });
+  }, [area, top, bottom, layout]);
+  return null;
+}
+
+/**
+ * Keeps right how much of the screen the keyboard takes. The sheet measures that
+ * from the height the screen had as it mounted: after a rotation it would take
+ * the keyboard for one taller than the screen, and lift the content out of sight.
+ */
+function FitKeyboard() {
+  const keyboard = useBottomSheetInternal(true)?.animatedKeyboardState;
+  const [taken, setTaken] = useState<number>();
+
+  useEffect(() => {
+    const shown = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      ({ endCoordinates }) => setTaken(Dimensions.get('screen').height - endCoordinates.screenY),
+    );
+    return () => shown.remove();
+  }, []);
+
+  useAnimatedReaction(
+    () => keyboard?.get(),
+    (state) => {
+      if (!taken || state?.status !== KEYBOARD_STATUS.SHOWN) return;
+      if (Math.abs(state.height - taken) < 1) return;
+      keyboard?.set({ ...state, height: taken });
+    },
+    [taken, keyboard],
+  );
+  return null;
+}
 
 /** Closes a sheet that was swiped away, under reduced motion. */
 const SwipedShutContext = createContext<(() => void) | null>(null);
@@ -151,6 +205,7 @@ function Frame({
   onSwipedShut: () => void;
   children?: ReactNode;
 }) {
+  const [area, setArea] = useState<number>();
   const top = useTopPanel(stack);
   const under = Platform.OS === 'android' && top !== undefined && top !== id;
   const fade = useAnimatedStyle(() => ({ opacity: visibility.value }));
@@ -161,10 +216,11 @@ function Frame({
         style={[StyleSheet.absoluteFill, fade]}
         pointerEvents="box-none"
         accessibilityViewIsModal
+        onLayout={(event) => setArea(event.nativeEvent.layout.height)}
         importantForAccessibility={under ? 'no-hide-descendants' : 'auto'}
         onAccessibilityEscape={onClose}
       >
-        {children}
+        <AreaContext value={area}>{children}</AreaContext>
       </Animated.View>
     </SwipedShutContext>
   );
@@ -361,6 +417,8 @@ export function BottomPanel({
     return [share ? Math.min(room, (window.height * Number(share[1])) / 100) : height];
   }, [height, room, window.height]);
 
+  const bottomInset = floating ? insets.bottom + 12 : 0;
+
   return (
     <BottomSheetModal
       ref={sheet}
@@ -387,7 +445,7 @@ export function BottomPanel({
       // A tall sheet that rises for the keyboard stops under the status bar.
       topInset={insets.top}
       detached={floating}
-      bottomInset={floating ? insets.bottom + 12 : 0}
+      bottomInset={bottomInset}
       backdropComponent={backdrop}
       backgroundComponent={background}
       containerComponent={container}
@@ -411,6 +469,8 @@ export function BottomPanel({
         <View className={contentClassName}>
           <ViewportContext value={viewport}>{children}</ViewportContext>
         </View>
+        <FitInsets top={insets.top} bottom={bottomInset} />
+        <FitKeyboard />
       </BottomSheetScrollView>
     </BottomSheetModal>
   );
