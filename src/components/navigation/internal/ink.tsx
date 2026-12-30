@@ -40,6 +40,7 @@ export function InkIcon({
   activeColor,
   active,
   duration,
+  transition,
 }: {
   icon: ReactNode;
   size: number;
@@ -48,7 +49,10 @@ export function InkIcon({
   active: boolean;
   /** The one of the indicator it keeps step with. */
   duration?: Duration;
+  /** A timing of its own for the cross-fade, in place of the one above. */
+  transition?: object;
 }) {
+  const move = transition ?? inkTransition(active, ['opacity'], duration);
   const rest = useColor(color);
   const on = useColor(activeColor);
   return (
@@ -59,15 +63,10 @@ export function InkIcon({
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
-      <AnimatedView
-        style={[{ opacity: active ? 0 : 1 }, inkTransition(active, ['opacity'], duration)]}
-      >
+      <AnimatedView style={[{ opacity: active ? 0 : 1 }, move]}>
         {renderIcon(icon, { size, color: rest })}
       </AnimatedView>
-      <AnimatedView
-        className="absolute"
-        style={[{ opacity: active ? 1 : 0 }, inkTransition(active, ['opacity'], duration)]}
-      >
+      <AnimatedView className="absolute" style={[{ opacity: active ? 1 : 0 }, move]}>
         {renderIcon(icon, { size, color: on })}
       </AnimatedView>
     </View>
