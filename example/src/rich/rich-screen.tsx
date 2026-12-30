@@ -7,6 +7,7 @@ import {
   ClipboardProvider,
   CodeBlock,
   EmojiPicker,
+  fade,
   Heading,
   IconButton,
   LineChart,
@@ -28,6 +29,7 @@ import { useFonts } from 'expo-font';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const revenue = [
@@ -175,14 +177,18 @@ function Emoji() {
   );
 }
 
+const message = fade();
+
 function Composer() {
   const [sent, setSent] = useState<string[]>([]);
   return (
     <View className="gap-2">
       {sent.map((text, index) => (
-        <View key={index} className="self-end rounded-lg bg-accent-soft px-3 py-2">
-          <Text size="md">{text}</Text>
-        </View>
+        <Animated.View key={index} entering={message.entering}>
+          <View className="self-end rounded-lg bg-accent-soft px-3 py-2">
+            <Text size="md">{text}</Text>
+          </View>
+        </Animated.View>
       ))}
       <ChatComposer
         placeholder="Message"
