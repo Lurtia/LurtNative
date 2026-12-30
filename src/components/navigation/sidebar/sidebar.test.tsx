@@ -27,6 +27,8 @@ jest.mock('react-native-gesture-handler', () => ({
 const windowOf = (width: number) =>
   jest.mocked(useWindowDimensions).mockReturnValue({ width, height: 800, scale: 2, fontScale: 1 });
 
+// The groups wait a frame before they move; no test should run into one.
+jest.useFakeTimers();
 beforeEach(() => windowOf(1024));
 
 function Example(props: SidebarProps) {
