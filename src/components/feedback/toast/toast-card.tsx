@@ -109,6 +109,8 @@ function Line({ children, title }: { children: ReactNode; title?: boolean }) {
 // The curve of a toast coming in: the web library's, not one of the motion tokens.
 const arrive = Easing.bezier(0.4, 0, 0.2, 1);
 const glide = cubicBezier(0.4, 0, 0.2, 1);
+// Made here: a gesture runs on the UI thread, which cannot call `timing` itself.
+const fadeAway = timing('base', 'exit');
 
 function presence(direction: number, reduced: boolean) {
   if (reduced) {
@@ -210,7 +212,7 @@ export function ToastCard({
       }
       if (x.value !== 0) x.value = withTiming(Math.sign(x.value) * (width + 32), config);
       else y.value = withTiming(direction * 120, config);
-      gone.value = withTiming(0, timing('base', 'exit'), () => {
+      gone.value = withTiming(0, fadeAway, () => {
         scheduleOnRN(dismiss);
       });
     },
