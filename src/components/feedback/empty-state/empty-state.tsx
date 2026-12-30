@@ -1,4 +1,6 @@
-import { Folder, Search, TriangleAlert } from 'lucide-react-native';
+import Folder from 'lucide-react-native/icons/folder';
+import Search from 'lucide-react-native/icons/search';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
 import { type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 

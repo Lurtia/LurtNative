@@ -1,5 +1,11 @@
 import { createContext, useContext, type ReactNode, type Ref, type ComponentRef } from 'react';
-import { View, type PressableProps, type TextProps, type ViewProps } from 'react-native';
+import {
+  View,
+  type PressableProps,
+  type Text as NativeText,
+  type TextProps,
+  type ViewProps,
+} from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedPressable } from '../../../lib/animated';
@@ -123,8 +129,10 @@ export function Card({
   );
 }
 
+type CardTextProps = TextProps & { className?: string; ref?: Ref<ComponentRef<typeof NativeText>> };
+
 /** The heading of a card. */
-export function CardTitle({ className, ...props }: TextProps & { className?: string }) {
+export function CardTitle({ className, ...props }: CardTextProps) {
   const inButton = useContext(InButtonContext);
   return (
     <Heading
@@ -137,12 +145,15 @@ export function CardTitle({ className, ...props }: TextProps & { className?: str
 }
 
 /** Muted text under the title. */
-export function CardDescription({ className, ...props }: TextProps & { className?: string }) {
+export function CardDescription({ className, ...props }: CardTextProps) {
   return <Text size="md" tone="muted" className={className} {...props} />;
 }
 
 /** The action row. Put buttons in it, but not in an interactive card. */
-export function CardActions({ className, ...props }: ViewProps & { className?: string }) {
+export function CardActions({
+  className,
+  ...props
+}: ViewProps & { className?: string; ref?: Ref<ComponentRef<typeof View>> }) {
   return (
     <View {...props} className={cn('flex-row flex-wrap items-center gap-2 pt-2', className)} />
   );

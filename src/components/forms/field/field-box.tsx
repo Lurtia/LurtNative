@@ -1,10 +1,16 @@
 import { type ReactNode, type Ref, type ComponentRef } from 'react';
-import type { PressableProps, View } from 'react-native';
+import { Platform, type PressableProps, type View } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { stateTransition } from '../../../lib/motion';
 import { fieldSizes, type FieldSize } from './field-styles';
+
+/**
+ * The role of a field that opens a list. iOS has no trait for a combobox, and
+ * without one VoiceOver does not tell it apart from text.
+ */
+export const pickerRole = Platform.OS === 'ios' ? 'button' : 'combobox';
 
 export interface FieldBoxProps extends Omit<PressableProps, 'children' | 'style'> {
   size: FieldSize;

@@ -47,6 +47,26 @@ test('confirms and closes', async () => {
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
 });
 
+test('can be left again when its caller keeps it open after a confirmed promise', async () => {
+  const onOpenChange = jest.fn();
+  await render(
+    <AlertDialog open onOpenChange={onOpenChange}>
+      <AlertDialogContent
+        title="Delete the file?"
+        confirmLabel="Delete"
+        onConfirm={() => Promise.resolve()}
+      />
+    </AlertDialog>,
+  );
+
+  await press('Delete');
+  await act(async () => {});
+
+  expect(screen.getByRole('button', { name: 'Delete' })).not.toBeBusy();
+  await press('Cancel');
+  expect(onOpenChange).toHaveBeenCalledTimes(2);
+});
+
 test('stays open when onConfirm says false', async () => {
   const onOpenChange = jest.fn();
   await render(<Example onOpenChange={onOpenChange} onConfirm={() => false} />);

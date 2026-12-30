@@ -110,3 +110,13 @@ test('shows an image that is not allowed as a link', async () => {
   expect(screen.getByRole('image', { name: 'kept' })).toBeOnTheScreen();
   expect(screen.getByRole('link', { name: 'tracker' })).toBeOnTheScreen();
 });
+
+test('tries the next image after one failed in the same place', async () => {
+  const view = await render(<Markdown>{'![Cat](https://x.dev/broken.png)'}</Markdown>);
+  await fireEvent(screen.getByRole('image', { name: 'Cat' }), 'error', {});
+  expect(screen.getByRole('link', { name: 'Cat' })).toBeOnTheScreen();
+
+  await view.rerender(<Markdown>{'![Cat](https://x.dev/cat.png)'}</Markdown>);
+
+  expect(screen.getByRole('image', { name: 'Cat' })).toBeOnTheScreen();
+});

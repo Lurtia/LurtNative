@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { durations } from '../../../theme/tokens';
 import { Breadcrumb, Breadcrumbs } from './breadcrumbs';
@@ -97,4 +98,22 @@ test('waits for no change of size under reduced motion', async () => {
   await view.rerender(<Path pages={['Home', 'Files']} />);
 
   expect(entering).toHaveBeenLastCalledWith(0);
+});
+
+test('draws a label put together from text and values or elements', async () => {
+  const id = 42;
+  await render(
+    <Breadcrumbs>
+      <Breadcrumb key="order" onPress={() => {}}>
+        Order {id}
+      </Breadcrumb>
+      <Breadcrumb key="items">
+        Items <Text>3</Text>
+      </Breadcrumb>
+    </Breadcrumbs>,
+  );
+
+  expect(screen.getByRole('link', { name: 'Order 42' })).toBeOnTheScreen();
+  expect(screen.getByText('Items ')).toBeOnTheScreen();
+  expect(screen.getByText('3')).toBeOnTheScreen();
 });

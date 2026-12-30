@@ -1,4 +1,5 @@
-import { Search, X } from 'lucide-react-native';
+import Search from 'lucide-react-native/icons/search';
+import X from 'lucide-react-native/icons/x';
 import {
   useEffect,
   useEffectEvent,
@@ -348,6 +349,7 @@ function Panel({
       ) : null}
       <Animated.View layout={chipLayout} style={styles.fill}>
         <TextInput
+          disableFullscreenUI
           ref={input}
           aria-label={step ? `${step.label}, ${hint}` : placeholder}
           aria-busy={loading}

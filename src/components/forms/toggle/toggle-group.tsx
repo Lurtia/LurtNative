@@ -1,3 +1,4 @@
+import { type ComponentRef, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { cn } from '../../../lib/cn';
@@ -9,6 +10,7 @@ export type ToggleGroupType = 'joined' | 'separate';
 export type ToggleGroupSize = 'sm' | 'md' | 'lg';
 
 export interface ToggleGroupProps extends ViewProps {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** `joined` puts them on one track; `separate` outlines each. @default 'joined' */
   type?: ToggleGroupType;

@@ -1,4 +1,4 @@
-import { createContext } from 'react';
+import { createContext, type ComponentRef, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { cn } from '../../../lib/cn';
@@ -13,6 +13,7 @@ export const RadioGroupContext = createContext<{
 } | null>(null);
 
 export interface RadioGroupProps extends ViewProps {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** The value of the picked radio. */
   value?: string | null;

@@ -1,6 +1,7 @@
-import { Plus, X } from 'lucide-react-native';
+import Plus from 'lucide-react-native/icons/plus';
+import X from 'lucide-react-native/icons/x';
 import { type ComponentRef, type ReactNode, type Ref } from 'react';
-import { Pressable, type PressableProps, type View } from 'react-native';
+import { Pressable, type PressableProps, type View, type ViewProps } from 'react-native';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
@@ -31,6 +32,7 @@ export interface FilterChipProps extends Omit<PressableProps, 'children' | 'disa
   className?: string;
   /** The button of the chip. */
   ref?: Ref<ComponentRef<typeof View>>;
+  style?: ViewProps['style'];
 }
 
 const swap = fade('quick', 'fast');
@@ -39,7 +41,8 @@ const next = fade('quick', 'fast').entering.delay(durations.fast);
 
 /**
  * One filter: a button that adds or edits it, and once it has a `value`, an X
- * that removes it. The other props and `ref` go to the button.
+ * that removes it. `className` and `style` go to the chip, the other props and
+ * `ref` to the button.
  */
 export function FilterChip({
   label,
@@ -49,6 +52,7 @@ export function FilterChip({
   icon,
   disabled = false,
   className,
+  style,
   onPressIn,
   onPressOut,
   ...props
@@ -64,13 +68,13 @@ export function FilterChip({
     <AnimatedView
       layout={layout('base')}
       className={cn(
-        'h-9 max-w-full flex-row items-center rounded-control',
+        'min-h-9 max-w-full flex-row items-center rounded-control',
         active ? 'bg-accent-soft' : 'bg-surface-raised shadow-soft-2',
         pressed && (active ? 'bg-accent-soft-hover' : 'bg-surface-hover'),
         disabled && 'bg-disabled-bg shadow-none',
         className,
       )}
-      style={stateTransition(['backgroundColor'], pressed)}
+      style={[stateTransition(['backgroundColor'], pressed), style]}
     >
       <Pressable
         accessibilityRole="button"
@@ -81,7 +85,7 @@ export function FilterChip({
         {...handlers}
         disabled={disabled}
         className={cn(
-          'h-full shrink flex-row items-center gap-1.5 ps-3',
+          'shrink flex-row items-center gap-1.5 self-stretch py-1 ps-3',
           removable ? 'pe-0' : 'pe-3',
         )}
       >

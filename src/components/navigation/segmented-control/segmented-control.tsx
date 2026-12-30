@@ -1,11 +1,12 @@
 import {
-  Children,
   createContext,
   useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
   useState,
+  type ComponentRef,
+  type Ref,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import {
@@ -19,6 +20,7 @@ import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
+import { textRuns } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { fade, layout, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
@@ -70,6 +72,7 @@ export interface SegmentedControlProps extends Omit<ViewProps, 'children'> {
   disabled?: boolean;
   /** `Segment`s. Name the control with `aria-label`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -163,6 +166,8 @@ export interface SegmentProps extends Omit<PressableProps, 'children' | 'style' 
   /** @default false */
   disabled?: boolean;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** An option of a `SegmentedControl`. */
@@ -207,8 +212,6 @@ export function Segment({
       : touched
         ? 'text-text'
         : 'text-text-muted';
-  const parts = Children.toArray(children);
-  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
 
   return (
     <AnimatedView
@@ -255,16 +258,19 @@ export function Segment({
             active={active}
           />
         ) : null}
-        {!isText ? (
-          children
-        ) : parts.length > 0 ? (
-          <AnimatedText
-            className={cn('shrink text-center', sizing.text, inkClass)}
-            style={[{ includeFontPadding: false }, inkTransition(active)]}
-          >
-            {parts.join('')}
-          </AnimatedText>
-        ) : null}
+        {textRuns(children).map((run, index) =>
+          typeof run === 'string' ? (
+            <AnimatedText
+              key={`text-${index}`}
+              className={cn('shrink text-center', sizing.text, inkClass)}
+              style={[{ includeFontPadding: false }, inkTransition(active)]}
+            >
+              {run}
+            </AnimatedText>
+          ) : (
+            run
+          ),
+        )}
       </Pressable>
     </AnimatedView>
   );

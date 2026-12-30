@@ -6,7 +6,7 @@ export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' 
 // As wide as its label, but never wider than its container. Every variant has a
 // border, transparent unless outlined, so that all are one size.
 export const badgeVariants = cva(
-  'h-6 max-w-full shrink-0 flex-row items-center gap-1.5 self-start overflow-hidden rounded-control border',
+  'min-h-6 max-w-full shrink-0 flex-row items-center gap-1.5 self-start overflow-hidden rounded-control border py-px',
   {
     variants: {
       // The Figma "Style" property; `style` is taken in React.

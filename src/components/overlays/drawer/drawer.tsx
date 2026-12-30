@@ -1,4 +1,4 @@
-import { X } from 'lucide-react-native';
+import X from 'lucide-react-native/icons/x';
 import type { ReactNode } from 'react';
 import { ScrollView, View, type ViewProps } from 'react-native';
 
@@ -157,13 +157,14 @@ export function DrawerContent({
         handle={handle}
         label={readText(title)}
         className={className}
+        panelProps={props}
         header={
-          <View {...props} className="flex-row items-center gap-2">
+          <View className="flex-row items-center gap-2">
             <Crossfade swapKey={textKey(title)} className="min-w-0 flex-1">
               <Heading level="h4">{title}</Heading>
             </Crossfade>
             {closeButton ? (
-              <IconButton variant="ghost-neutral" aria-label={closeLabel} onPress={close}>
+              <IconButton variant="ghost" aria-label={closeLabel} onPress={close}>
                 <X />
               </IconButton>
             ) : null}

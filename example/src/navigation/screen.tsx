@@ -16,25 +16,29 @@ export function Screen({
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{
-        paddingTop: insets.top + 8,
-        paddingBottom: insets.bottom + 32,
-        paddingLeft: insets.left + 16,
-        paddingRight: insets.right + 16,
-      }}
-    >
-      <View className="w-full max-w-2xl gap-4 self-center">
-        <View className="flex-row items-center gap-3">
-          <IconButton variant="secondary" aria-label="Back" onPress={onBack}>
-            <ArrowLeft />
-          </IconButton>
-          <Heading level="h3">{title}</Heading>
+    <View className="flex-1" style={{ paddingTop: insets.top }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          paddingTop: 8,
+          paddingBottom: insets.bottom + 32,
+          paddingLeft: insets.left + 16,
+          paddingRight: insets.right + 16,
+        }}
+      >
+        <View className="w-full max-w-2xl gap-4 self-center">
+          <View className="flex-row items-center gap-3">
+            <IconButton variant="secondary" aria-label="Back" onPress={onBack}>
+              <ArrowLeft />
+            </IconButton>
+            <Heading level="h3" className="min-w-0 flex-1">
+              {title}
+            </Heading>
+          </View>
+          {children}
         </View>
-        {children}
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 

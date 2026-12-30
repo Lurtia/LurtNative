@@ -5,10 +5,13 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useState,
   type ReactElement,
   type ReactNode,
+  type ComponentRef,
+  type Ref,
 } from 'react';
 import {
   Pressable,
@@ -24,6 +27,7 @@ import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition, usePresenceMotion } from '../../../lib/motion';
+import { plainText, textRuns } from '../../../lib/plain-text';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
@@ -61,10 +65,6 @@ const marker = ({ x, y, width }: Box): Box => ({
   height: 4,
 });
 
-/** The value of a destination: its own, else its label. */
-const keyOf = (value: string | undefined, label: ReactNode) =>
-  value ?? (typeof label === 'string' ? label : '');
-
 export interface BottomNavigationProps extends Omit<ViewProps, 'children'> {
   className?: string;
   /** @default 'tiles' */
@@ -80,6 +80,7 @@ export interface BottomNavigationProps extends Omit<ViewProps, 'children'> {
   action?: ReactNode;
   /** `BottomNavigationItem`s, three to five of them. Give each a `key`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -253,10 +254,16 @@ export interface BottomNavigationItemProps extends Omit<
   icon: ReactNode;
   /** The label, which is also the accessible name. The dock does not show it. */
   children?: ReactNode;
-  /** Matches the bar's `value`. @default the label */
+  /**
+   * Matches the bar's `value`. Set it where the label changes, such as one with a
+   * count in it.
+   * @default the label if it is one string, else `aria-label`
+   */
   value?: string;
   /** @default false */
   disabled?: boolean;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A destination of a `BottomNavigation`. */
@@ -282,7 +289,10 @@ export function BottomNavigationItem({
     onHoverIn,
     onHoverOut,
   });
-  const key = keyOf(value, children);
+  const id = useId();
+  // A label put together from parts, such as `Inbox {count}`, changes with them,
+  // so it cannot tell the destination apart. Neither can no label at all.
+  const key = value ?? (typeof children === 'string' ? children : (ariaLabel ?? id));
   const active = bar.value === key;
   const touched = (pressed || hovered) && !active && !disabled;
   const { touch, join, variant } = bar;
@@ -298,7 +308,26 @@ export function BottomNavigationItem({
   const ink = disabled ? 'disabled-text' : line ? 'text-subtle' : touched ? 'text' : 'text-muted';
   const activeInk = line ? 'text' : 'on-accent';
   const size = variant === 'tiles' ? 20 : 22;
-  const text = typeof children === 'string' ? children : undefined;
+  const text = plainText(children);
+  const label = (content: string) => (
+    <WeightText
+      active={active}
+      duration="slow"
+      // The items share the width of a phone, so larger text would be cut off.
+      maxFontSizeMultiplier={1.2}
+      className={cn(
+        'text-body-2xs-medium leading-[13px]',
+        line ? 'text-text-subtle' : touched ? 'text-text' : 'text-text-muted',
+        disabled && 'text-disabled-text',
+      )}
+      activeClassName={cn(
+        'text-body-2xs-semibold leading-[13px]',
+        line ? 'text-text' : 'text-on-accent',
+      )}
+    >
+      {content}
+    </WeightText>
+  );
 
   return (
     <AnimatedView
@@ -357,25 +386,19 @@ export function BottomNavigationItem({
           active={active}
           duration="slow"
         />
-        {dock ? null : text === undefined ? (
-          children
+        {dock ? null : text !== undefined ? (
+          <View className="max-w-full px-0.5">{label(text)}</View>
         ) : (
-          <View className="max-w-full px-0.5">
-            <WeightText
-              active={active}
-              duration="slow"
-              className={cn(
-                'text-body-2xs-medium leading-[13px]',
-                line ? 'text-text-subtle' : touched ? 'text-text' : 'text-text-muted',
-                disabled && 'text-disabled-text',
-              )}
-              activeClassName={cn(
-                'text-body-2xs-semibold leading-[13px]',
-                line ? 'text-text' : 'text-on-accent',
-              )}
-            >
-              {text}
-            </WeightText>
+          <View className="max-w-full flex-row items-center justify-center gap-1 px-0.5">
+            {textRuns(children).map((run, index) =>
+              typeof run === 'string' ? (
+                <View key={`text-${index}`} className="shrink">
+                  {label(run)}
+                </View>
+              ) : (
+                run
+              ),
+            )}
           </View>
         )}
       </Pressable>
@@ -395,6 +418,8 @@ export interface BottomNavigationActionProps extends Omit<
   children: ReactNode;
   /** @default false */
   disabled?: boolean;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -438,7 +463,7 @@ export function BottomNavigationAction({
           : cn('shadow-soft-5', pressed || hovered ? 'bg-text-muted' : 'bg-text'),
         className,
       )}
-      style={stateTransition(['backgroundColor'], pressed)}
+      style={[stateTransition(['backgroundColor'], pressed), props.style]}
     >
       <View className="size-6">
         <ActionIcon name={ariaLabel}>{renderIcon(children, { size: 24, color })}</ActionIcon>

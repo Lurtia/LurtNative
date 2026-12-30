@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import type { ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
 
 import { Carousel } from './carousel';
@@ -69,4 +69,29 @@ test('counts in a gallery and picks by thumbnail', async () => {
   expect(screen.getByText('1 / 3', { includeHiddenElements: true })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Go to slide 2' }));
   expect(screen.getByText('2 / 3', { includeHiddenElements: true })).toBeTruthy();
+});
+
+test('keeps the contents of the slides as the one shown changes in peek', async () => {
+  const gone = jest.fn();
+  function Probe() {
+    useEffect(() => gone, []);
+    return <Text>Probe</Text>;
+  }
+  const carousel = (value: number) => (
+    <Carousel type="peek" value={value}>
+      {['One', 'Two', 'Three'].map((name) => (
+        <CarouselSlide key={name}>
+          <Probe />
+        </CarouselSlide>
+      ))}
+    </Carousel>
+  );
+  const view = await render(carousel(0));
+  await fireEvent(screen.getByTestId('carousel-viewport'), 'layout', {
+    nativeEvent: { layout: { width: 320, height: 220 } },
+  });
+
+  await view.rerender(carousel(1));
+
+  expect(gone).not.toHaveBeenCalled();
 });

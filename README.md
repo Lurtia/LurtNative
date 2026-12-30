@@ -80,7 +80,8 @@ In an Expo app:
 ```sh
 npx expo install @lurtia/lurt-native uniwind tailwindcss @gorhom/bottom-sheet \
   react-native-gesture-handler react-native-reanimated react-native-worklets \
-  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter
+  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter \
+  @expo-google-fonts/jetbrains-mono
 ```
 
 In an app without Expo:
@@ -148,14 +149,15 @@ With TypeScript, declare the CSS import once. The `className` types come from `u
 declare module '*.css';
 ```
 
-**3. Fonts.** The theme asks for Inter under one family name per weight: `Inter-Regular`, `Inter-Medium` and `Inter-SemiBold`. An Expo app loads them with `useFonts`, as in the next step. Without Expo, copy the files into the app under those names and link them:
+**3. Fonts.** The theme asks for Inter under one family name per weight, `Inter-Regular`, `Inter-Medium` and `Inter-SemiBold`, and for `JetBrainsMono-Regular` for code. `font-normal`, `font-medium` and `font-semibold` pick the Inter faces, as `weight` on `Text` does. `font-bold` takes SemiBold, the heaviest of them, until `--font-sans-bold` in an `@theme` block names another. An Expo app loads the fonts with `useFonts`, as in the next step. Without Expo, copy the files into the app under those names and link them:
 
 ```sh
-npm install -D @expo-google-fonts/inter
+npm install -D @expo-google-fonts/inter @expo-google-fonts/jetbrains-mono
 mkdir -p assets/fonts
 cp node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf assets/fonts/Inter-Regular.ttf
 cp node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf assets/fonts/Inter-Medium.ttf
 cp node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf assets/fonts/Inter-SemiBold.ttf
+cp node_modules/@expo-google-fonts/jetbrains-mono/400Regular/JetBrainsMono_400Regular.ttf assets/fonts/JetBrainsMono-Regular.ttf
 ```
 
 ```js
@@ -171,7 +173,11 @@ npx react-native-asset
 
 ```tsx
 // App.tsx
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+// Each face from its own path: the root of these packages brings all of them.
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
 import { Button, LurtProvider, SafeArea, useToastManager } from '@lurtia/lurt-native';
 import { useFonts } from 'expo-font';
 import { View } from 'react-native';
@@ -188,6 +194,7 @@ export default function App() {
     'Inter-Regular': Inter_400Regular,
     'Inter-Medium': Inter_500Medium,
     'Inter-SemiBold': Inter_600SemiBold,
+    'JetBrainsMono-Regular': JetBrainsMono_400Regular,
   });
   if (!loaded) return null;
 
@@ -203,7 +210,22 @@ export default function App() {
 }
 ```
 
-Without Expo, leave out `useFonts` and its two imports: the linked fonts are there from the start.
+Without Expo, leave out `useFonts` and the font imports: the linked fonts are there from the start.
+
+## Testing with Jest
+
+The components draw with native modules and ship ES modules, which Jest does not load as they are. `withLurt` adds what it takes to the app's own config: mocks of Reanimated, Worklets, Gesture Handler, the safe area and the bottom sheet, the transforms and the module paths.
+
+```js
+// jest.config.js
+const withLurt = require('@lurtia/lurt-native/jest');
+
+module.exports = withLurt({ preset: 'jest-expo' }); // without Expo: '@react-native/jest-preset'
+```
+
+A sheet is rendered only while it is open, and theme colours are those of the default theme.
+
+A sheet, and the list of a `Combobox` or a `TagsInput`, is drawn by the provider and not where it is written, so it sees only the contexts from around `LurtProvider`. Put your own providers, such as those of a store or of translations, above it. `ClipboardProvider` and `FilePickerProvider` reach into a sheet from wherever they are. Where a context has to stay around one screen, such as the navigation of that screen, put `<WindowHost toasts={false}>` around it, under the provider: its sheets and lists then come up within that screen.
 
 ## Picking files
 
@@ -247,6 +269,12 @@ State works controlled or uncontrolled, as on the web: `value` / `defaultValue` 
 </Sheet>
 ```
 
+### Style, size and large text
+
+The components take `className`, `style` and `ref`. `style` and `ref` go on the outermost view, and on the text input itself where there is one to type in. A control has a minimum height rather than a fixed one, so that it can grow with the system's text size: set `min-h-*` to change it. `buttonVariants`, `iconButtonVariants` and `choiceChipVariants` give the classes of those boxes, without their text.
+
+Text follows the system's size. Where there is no room to grow, as in `BottomNavigation`, `Sidebar`, `Pagination`, the month title of a calendar or the label of a `FloatingActionButton`, it stops at 1.2 to 1.4 times.
+
 ### Sheets on phones
 
 A `Select` opens under its field, or above it when there is no room below. To bring the options up from the bottom edge on a phone instead, as in the web library, give it `sheetOnPhones`, or set it for the whole app and let a single one say otherwise:
@@ -274,7 +302,7 @@ import * as Clipboard from 'expo-clipboard';
 
 `ChatComposer`, `MarkdownEditor` and `RichTextEditor` take `onPickFiles`, which opens a picker and answers with a list of `PickedFile` (`uri`, `name`, `size`, `mimeType`). `expoFilePicker().files` of `@lurtia/lurt-native/expo-pickers` is one: the file browser. Without it there is no attach button. Without a clipboard writer there is no copy button.
 
-`CodeBlock` draws code in `JetBrainsMono-Regular`; load it the same way as Inter, from `@expo-google-fonts/jetbrains-mono`.
+`CodeBlock` and the code of `Markdown` are drawn in `JetBrainsMono-Regular`, one of the fonts of the set up.
 
 ### Markdown and the editors
 
@@ -312,15 +340,22 @@ android {
 - no `/` menu, and no `commands`;
 - no tables: one in the value is kept as a code block;
 - no rules: `---` stays as text;
-- lists have one level, a quote holds lines of text only, and a code block loses its language.
+- lists have one level, a quote holds lines of text only, and a code block loses its language;
+- a code block, table or quote in a list comes out of it, after its item, and a numbered list starts over below it.
 
 Use `MarkdownEditor` for documents that must come back exactly as they were written.
 
 ### Themes
 
-Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')` changes it. To change a colour, redefine its variable after the import, in both themes:
+Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')` changes it. To change a colour, redefine its variable after the imports, in both themes. For the accent, import `accent.css` too: the hover and pressed states, soft fills, selected rows, focus rings, accent text and the first chart colour are then mixed from `--color-accent`, so that is the one variable to set.
 
 ```css
+/* global.css */
+@import 'tailwindcss';
+@import 'uniwind';
+@import '@lurtia/lurt-native/theme.css';
+@import '@lurtia/lurt-native/accent.css';
+
 @layer theme {
   :root {
     @variant light {
@@ -332,6 +367,17 @@ Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')
   }
 }
 ```
+
+Text on an accent fill is `--color-on-accent`, white on light and nearly black on dark. Unlike the web library, nothing here checks contrast: set that variable, or `--color-accent-text`, where your accent does not read. Without `accent.css` every shade keeps its hand-picked value and is a variable of its own.
+
+The status colours have no such stylesheet. To change one, redefine all of its variables, each a `--color-...`:
+
+| Colour  | Variables                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| danger  | `danger`, `on-danger`, `danger-hover`, `danger-pressed`, `danger-soft`, `danger-field`, `alert-danger`, `progress-danger`, `shadow-focus-danger` |
+| success | `success`, `on-success`, `success-soft`, `alert-success`, `progress-success`                                                                     |
+| warning | `warning`, `warning-soft`, `alert-warning`, `progress-warning`                                                                                   |
+| info    | `info`, `info-soft`, `alert-info`                                                                                                                |
 
 `useColor('accent')` returns a theme colour as a value, for icons, SVG and native props.
 
@@ -348,6 +394,10 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 ## Differences from the web library
 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
+- These web components are not here: `Tooltip`, `HoverCard`, `ContextMenu`, `NavigationMenu`, `SplitButton`, `DockedDrawer`, `ResizeHandle`, `TabLinks`, `KeyboardKey`, `Form`, `Dropzone`, `FileRowList`, `TimeSlot` (give a `TimePicker` its `slots`), `Presence` and `useIndicator`.
+- `onValueChange`, `onCheckedChange`, `onOpenChange` and the like get the new value only: there is no `eventDetails`, so no `cancel()`. To turn a change down, control the value and leave it as it is.
+- `render`, which most web components take, is only on `Text`, `Heading`, `Stack`, `Grid`, `Container`, `CollapsibleTrigger` and the triggers and close buttons of the overlays.
+- `BarChart` and `LineChart` have no `categoryLabel`, `keepMounted` is only on `TabsPanel` and `CollapsiblePanel`, and `headingLevel` only on `Markdown`.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
 - `FileUpload` and `PictureField` pick from the camera, the photo library or the files instead of taking drops, and their value is a `PickedFile` (`uri`, `name`, `size`, `mimeType`) rather than a `File`.
@@ -355,7 +405,7 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - The field of a date or time picker is not typed into, and there are no date presets.
 - `EditableTitle` saves on the done key or on leaving it; there is no Escape to put the old title back.
 - The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
-- `Table` turns each row into a card on a window under 640px; `layout="table"` keeps the columns, scrolled sideways. The web `NativeTable` is not here.
+- `Table` turns each row into a card on a window under 640px; `layout="table"` keeps the columns, scrolled sideways. The web `NativeTable` is not here. What a screen reader says about sorting is set with `sortByLabel` and `sortStateLabels`.
 - `FilterBar` opens the options of a chip in a sheet on phones; from 640 wide, in a menu by the chip.
 - `Reactions` does not show who reacted in a tooltip; it reads the names to screen readers. Its own picker is a short set of emoji, and `renderPicker` takes yours.
 - `VirtualList` and `Carousel` have no keyboard controls, and the thumb of a `ScrollArea` cannot be dragged.
@@ -379,6 +429,8 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - In `RichTextEditor`, a bold or slanted word that ends in punctuation and touches the next letter, such as `**Note:**text`, is not read back as bold or slanted: Markdown needs a space there. `Markdown` shows the marks as typed.
 - In `MarkdownEditor`, keys typed within a few milliseconds of a return can get in before the list mark that was to follow. Nothing typed is lost.
 
+**Screen readers.** On iOS the field of a `RichTextEditor` is read with its name and its text, but not as a text field: the native view hides the part that would say so.
+
 **Keyboard.** On Android, `KeyboardAvoidingContainer` leaves part of a footer covered for about a frame while the keyboard comes up. On iOS it does not follow a keyboard that is dragged away.
 
 **What was not tested.** The components have automated tests and were tried by hand on an iPhone and on iOS simulators and Android emulators. They were never tried on a physical Android phone, on a physical tablet, or with VoiceOver or TalkBack: roles, labels and states are set, but only tests have read them.
@@ -393,11 +445,10 @@ The web library is written for Tailwind CSS v4, with its tokens as CSS variables
 
 Installed with the package:
 
-| Package                                              | Why                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| `@rn-primitives/checkbox`, `@rn-primitives/switch`   | Headless behaviour and accessibility, in the manner of Radix |
-| `class-variance-authority`, `clsx`, `tailwind-merge` | Variants and class merging, as in the web library            |
-| `lucide-react-native`                                | The icons of the web library                                 |
+| Package                                              | Why                                               |
+| ---------------------------------------------------- | ------------------------------------------------- |
+| `class-variance-authority`, `clsx`, `tailwind-merge` | Variants and class merging, as in the web library |
+| `lucide-react-native`                                | The icons of the web library                      |
 
 Provided by the app:
 

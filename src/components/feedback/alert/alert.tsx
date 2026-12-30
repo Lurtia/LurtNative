@@ -1,4 +1,8 @@
-import { CircleCheck, CircleX, Info, TriangleAlert, X } from 'lucide-react-native';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CircleX from 'lucide-react-native/icons/circle-x';
+import Info from 'lucide-react-native/icons/info';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
+import X from 'lucide-react-native/icons/x';
 import { useState, type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 

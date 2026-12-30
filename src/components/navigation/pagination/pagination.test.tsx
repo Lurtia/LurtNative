@@ -42,3 +42,20 @@ test('can be turned off', async () => {
   expect(onPageChange).not.toHaveBeenCalled();
   expect(arrow('Next page')).toBeDisabled();
 });
+
+test('stays on the last page once the pages it was on are gone', async () => {
+  const onPageChange = jest.fn();
+  const view = await render(<Pagination count={20} defaultPage={15} onPageChange={onPageChange} />);
+  const current = (page: number) => screen.getByRole('button', { name: `Page ${page}` });
+
+  // None at all while the pages load: nothing is given up.
+  await view.rerender(<Pagination count={0} defaultPage={15} onPageChange={onPageChange} />);
+  await view.rerender(<Pagination count={20} defaultPage={15} onPageChange={onPageChange} />);
+  expect(current(15)).toBeSelected();
+  expect(onPageChange).not.toHaveBeenCalled();
+
+  await view.rerender(<Pagination count={4} defaultPage={15} onPageChange={onPageChange} />);
+  expect(onPageChange).toHaveBeenCalledWith(4);
+  await view.rerender(<Pagination count={20} defaultPage={15} onPageChange={onPageChange} />);
+  expect(current(4)).toBeSelected();
+});

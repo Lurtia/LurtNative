@@ -1,4 +1,5 @@
-import { Image as ImageIcon, User } from 'lucide-react-native';
+import ImageIcon from 'lucide-react-native/icons/image';
+import User from 'lucide-react-native/icons/user';
 import { useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Image, StyleSheet, View, type ImageProps, type ViewProps } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -53,10 +54,12 @@ const swap = fade('quick', 'fast');
 function Picture({
   uri,
   onLoad,
+  onError,
   imageProps,
 }: {
   uri: string;
   onLoad: (uri: string) => void;
+  onError: () => void;
   imageProps?: Omit<ImageProps, 'source'> | undefined;
 }) {
   const opacity = useSharedValue(0);
@@ -77,6 +80,10 @@ function Picture({
             imageProps?.onLoad?.(event);
             opacity.set(withTiming(1, timing('base', 'enter')));
             onLoad(uri);
+          }}
+          onError={(event) => {
+            imageProps?.onError?.(event);
+            onError();
           }}
         />
       </AnimatedView>
@@ -145,7 +152,16 @@ export function Avatar({
         )}
       </AnimatedView>
       {pictures.map((uri) => (
-        <Picture key={uri} uri={uri} onLoad={setLoaded} imageProps={imageProps} />
+        <Picture
+          key={uri}
+          uri={uri}
+          onLoad={setLoaded}
+          // One that fails takes the picture before it away: it is of someone else.
+          onError={() => {
+            if (uri === src) setLoaded(undefined);
+          }}
+          imageProps={imageProps}
+        />
       ))}
       {/* In a group each circle is cut out of the one under it. */}
       {group ? (

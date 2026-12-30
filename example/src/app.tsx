@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { Uniwind } from 'uniwind';
 
 import '../global.css';
@@ -15,6 +16,7 @@ import { useShowcaseParams } from './params';
 import { RichScreen } from './rich/rich-screen';
 import { Showcase } from './showcase';
 import { Storybook } from './storybook';
+import { Transition } from './transition';
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -61,24 +63,42 @@ export default function App() {
     <LurtProvider toast={{ position: 'bottom-center' }}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <View className="flex-1 bg-bg">
-        {!fontsLoaded ? null : storybook ? (
-          <Storybook onClose={() => setStorybook(false)} />
-        ) : rich ? (
-          <RichScreen section={params.section} onClose={() => setRich(false)} />
-        ) : data ? (
-          <DataScreen section={params.section} onClose={() => setData(false)} />
-        ) : forms ? (
-          <FormsScreen params={params} onBack={() => setForms(false)} />
-        ) : (
-          <NavigationHost open={params.open}>
-            <Showcase
-              params={params}
-              onData={() => setData(true)}
-              onForms={() => setForms(true)}
-              onStorybook={() => setStorybook(true)}
-              onRich={() => setRich(true)}
-            />
-          </NavigationHost>
+        {!fontsLoaded ? null : (
+          <LayoutAnimationConfig skipEntering>
+            <Transition
+              name={
+                storybook
+                  ? 'storybook'
+                  : rich
+                    ? 'rich'
+                    : data
+                      ? 'data'
+                      : forms
+                        ? 'forms'
+                        : 'showcase'
+              }
+            >
+              {storybook ? (
+                <Storybook onClose={() => setStorybook(false)} />
+              ) : rich ? (
+                <RichScreen section={params.section} onClose={() => setRich(false)} />
+              ) : data ? (
+                <DataScreen section={params.section} onClose={() => setData(false)} />
+              ) : forms ? (
+                <FormsScreen params={params} onBack={() => setForms(false)} />
+              ) : (
+                <NavigationHost open={params.open}>
+                  <Showcase
+                    params={params}
+                    onData={() => setData(true)}
+                    onForms={() => setForms(true)}
+                    onStorybook={() => setStorybook(true)}
+                    onRich={() => setRich(true)}
+                  />
+                </NavigationHost>
+              )}
+            </Transition>
+          </LayoutAnimationConfig>
         )}
       </View>
     </LurtProvider>

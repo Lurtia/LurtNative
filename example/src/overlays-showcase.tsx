@@ -42,7 +42,7 @@ import {
 } from '@lurtia/lurt-native';
 import { Copy, FilePlus, Folder, Moon, Pencil, Settings, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { useDemo } from './demo-state';
 
@@ -53,8 +53,9 @@ const labels = [
   { value: 'design', label: 'Design', unavailable: 'Ask the design team' },
 ];
 
-const commands = [
-  { value: 'new', label: 'New document', icon: <FilePlus />, shortcut: '⌘N' },
+// Keyboard shortcuts are of use where there is a keyboard, so not on a phone.
+const commandsFor = (keys: boolean) => [
+  { value: 'new', label: 'New document', icon: <FilePlus />, ...(keys && { shortcut: '⌘N' }) },
   { value: 'copy', label: 'Duplicate', icon: <Copy /> },
   {
     label: 'Settings',
@@ -70,6 +71,8 @@ const commands = [
     ],
   },
 ];
+const commands = commandsFor(false);
+const commandsWithKeys = commandsFor(true);
 
 const steps = [
   {
@@ -191,6 +194,7 @@ export function OverlaysShowcase({ open: requested }: { open?: string }) {
   const [palette, setPalette] = useDemo(requested, 'command');
   const [step, setStep] = useDemo(requested, 'command-step');
   const [path, setPath] = useState<string[]>([]);
+  const wide = useWindowDimensions().width >= 700;
   // Goes into a step on its own, as a press on `Change theme` would.
   useEffect(() => {
     if (!step) return;
@@ -259,7 +263,7 @@ export function OverlaysShowcase({ open: requested }: { open?: string }) {
             </ActionSheetContent>
           </ActionSheet>
           <CommandPalette
-            commands={commands}
+            commands={wide ? commandsWithKeys : commands}
             steps={steps}
             open={palette || step}
             onOpenChange={(next) => {

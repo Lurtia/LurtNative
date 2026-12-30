@@ -1,4 +1,4 @@
-import { createContext } from 'react';
+import { createContext, useEffect } from 'react';
 
 export type CheckboxGroupLayout = 'vertical' | 'horizontal' | 'tiles' | 'nested';
 
@@ -10,9 +10,25 @@ export interface CheckboxGroupContextValue {
   layout: CheckboxGroupLayout;
   disabled: boolean;
   invalid: boolean;
+  /** The values of the boxes that are disabled on their own, which `parent` leaves alone. */
+  locked: readonly string[];
+  /** Adds one of those, and answers with what takes it away. */
+  lock: (value: string) => () => void;
 }
 
 export const CheckboxGroupContext = createContext<CheckboxGroupContextValue | null>(null);
+
+/** Tells the group of a box that its value is not to be changed. */
+export function useLockedValue(
+  group: CheckboxGroupContextValue | null,
+  value: string | undefined,
+  locked: boolean,
+) {
+  const lock = group?.lock;
+  useEffect(() => {
+    if (locked && value !== undefined) return lock?.(value);
+  }, [lock, value, locked]);
+}
 
 /** What a checkbox of a group shows, and what a press on it does. */
 export function groupChoice(
@@ -26,8 +42,11 @@ export function groupChoice(
       checked: all,
       indeterminate: !all && picked > 0,
       toggle: () => {
-        const others = group.value.filter((entry) => !group.allValues.includes(entry));
-        group.onValueChange(all ? others : [...others, ...group.allValues]);
+        // What is disabled stays as it is.
+        const open = group.allValues.filter((entry) => !group.locked.includes(entry));
+        const full = open.every((entry) => group.value.includes(entry));
+        const others = group.value.filter((entry) => !open.includes(entry));
+        group.onValueChange(full ? others : [...others, ...open]);
       },
     };
   }

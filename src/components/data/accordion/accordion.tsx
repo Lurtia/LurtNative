@@ -1,4 +1,6 @@
-import { ChevronDown, Minus, Plus } from 'lucide-react-native';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import Minus from 'lucide-react-native/icons/minus';
+import Plus from 'lucide-react-native/icons/plus';
 import {
   Children,
   createContext,
@@ -143,6 +145,7 @@ export interface AccordionItemProps extends Omit<ViewProps, 'children'> {
   disabled?: boolean;
   /** The answer, shown while the item is open. */
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const swap = fade('quick', 'fast');

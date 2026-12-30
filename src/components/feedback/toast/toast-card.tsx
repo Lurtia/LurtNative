@@ -1,12 +1,10 @@
-import {
-  Bell,
-  CircleCheck,
-  CircleX,
-  Info,
-  LoaderCircle,
-  TriangleAlert,
-  X,
-} from 'lucide-react-native';
+import Bell from 'lucide-react-native/icons/bell';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CircleX from 'lucide-react-native/icons/circle-x';
+import Info from 'lucide-react-native/icons/info';
+import LoaderCircle from 'lucide-react-native/icons/loader-circle';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
+import X from 'lucide-react-native/icons/x';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -16,6 +14,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   Keyframe,
+  LayoutAnimationConfig,
   ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
@@ -28,6 +27,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, springs, timing } from '../../../lib/motion';
+import { popupEdge } from '../../../lib/popup-edge';
 import { present } from '../../../lib/present';
 import { Spinner } from '../../../lib/spinner';
 import { durations } from '../../../theme/tokens';
@@ -55,6 +55,8 @@ function toneOf(type: string | undefined): Tone {
 }
 
 const swap = fade('quick', 'fast');
+// The old words are gone before the new ones show, or they lie on each other.
+const arrive = fade('quick', 'fast').entering.delay(durations.fast);
 
 function ToneIcon({ tone }: { tone: Tone }) {
   const [Icon, token] = tones[tone];
@@ -89,7 +91,7 @@ function Line({ children, title }: { children: ReactNode; title?: boolean }) {
   return (
     <AnimatedView
       key={typeof children === 'string' ? children : 'node'}
-      entering={swap.entering}
+      entering={arrive}
       exiting={swap.exiting}
     >
       {typeof children === 'string' || typeof children === 'number' ? (
@@ -296,41 +298,49 @@ export function ToastCard({
             testID="toast"
             onLayout={(event) => onHeight(id, event.nativeEvent.layout.height)}
             onAccessibilityEscape={dismiss}
-            className="flex-row items-center gap-3 rounded-xl bg-surface-raised py-3 pe-3.5 ps-4 shadow-soft-4"
+            className={cn(
+              'flex-row items-center gap-3 rounded-xl bg-surface-raised py-3 pe-3.5 ps-4 shadow-soft-4',
+              popupEdge,
+            )}
             style={{
               transitionProperty: ['height'],
               transitionDuration: reduced ? 0 : durations.base,
               transitionTimingFunction: glide,
             }}
           >
-            <ToneIcon tone={toneOf(type)} />
-            <View className="min-w-0 flex-1 gap-0.5">
-              {present(title) ? <Line title>{title}</Line> : null}
-              {present(description) ? <Line>{description}</Line> : null}
-            </View>
-            {present(label) && actionProps ? (
-              <AnimatedView entering={swap.entering} exiting={swap.exiting}>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  {...actionProps}
-                  onPress={(event) => {
-                    actionProps.onPress?.(event);
-                    actionProps.onClick?.(event);
-                    if (!event?.defaultPrevented) dismiss();
-                  }}
-                >
-                  {label}
-                </Button>
-              </AnimatedView>
-            ) : null}
-            {data?.close === false ? null : (
-              <AnimatedView entering={swap.entering} exiting={swap.exiting}>
-                <IconButton variant="ghost-neutral" aria-label={closeLabel} onPress={dismiss}>
-                  <X />
-                </IconButton>
-              </AnimatedView>
-            )}
+            {/* Its parts cross-fade within a toast that stays. One that leaves does
+                so whole: theirs, being shorter, would cut its own off. */}
+            <LayoutAnimationConfig skipExiting>
+              <ToneIcon tone={toneOf(type)} />
+              {/* Kept in the native tree, or the skipping would not find its lines. */}
+              <View collapsable={false} className="min-w-0 flex-1 gap-0.5">
+                {present(title) ? <Line title>{title}</Line> : null}
+                {present(description) ? <Line>{description}</Line> : null}
+              </View>
+              {present(label) && actionProps ? (
+                <AnimatedView entering={swap.entering} exiting={swap.exiting}>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    {...actionProps}
+                    onPress={(event) => {
+                      actionProps.onPress?.(event);
+                      actionProps.onClick?.(event);
+                      if (!event?.defaultPrevented) dismiss();
+                    }}
+                  >
+                    {label}
+                  </Button>
+                </AnimatedView>
+              ) : null}
+              {data?.close === false ? null : (
+                <AnimatedView entering={swap.entering} exiting={swap.exiting}>
+                  <IconButton variant="ghost-neutral" aria-label={closeLabel} onPress={dismiss}>
+                    <X />
+                  </IconButton>
+                </AnimatedView>
+              )}
+            </LayoutAnimationConfig>
           </AnimatedView>
         </Animated.View>
       </GestureDetector>

@@ -10,19 +10,20 @@ import {
 } from 'react-native-enriched-html';
 
 import { AnimatedView } from '../../../lib/animated';
-import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import type { PickFiles } from '../../../lib/files';
 import { GrowBox } from '../../../lib/grow-box';
-import { fade, stateTransition } from '../../../lib/motion';
+import { stateTransition } from '../../../lib/motion';
 import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { useOneAtATime } from '../../../lib/use-one-at-a-time';
 import { textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { icons } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
-import { uploadedFile } from '../editor/markdown-syntax';
+import { fileMarkdown, uploadedFile } from '../editor/markdown-syntax';
 import { SuggestionMenu } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import type { Trigger } from '../editor/triggers';
@@ -30,7 +31,7 @@ import type { EditorMention, EditorUpload } from '../editor/types';
 import { useSuggestions } from '../editor/use-suggestions';
 import { UploadList, useUploads } from '../editor/use-uploads';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
-import { htmlToMarkdown, markdownToHtml, unknownImage, type Images } from './convert';
+import { htmlToMarkdown, markdownToHtml, plainText, unknownImage, type Images } from './convert';
 import { LinkForm } from './link-form';
 
 export interface RichTextEditorProps extends Pick<FieldProps, 'label' | 'helper' | 'error'> {
@@ -101,7 +102,6 @@ const lineHeight = textStyles['body-md'].lineHeight;
 const around = 20;
 /** The widest an attached image is put in. */
 const imageWidth = 280;
-const appear = fade('quick', 'fast');
 
 /** Markdown typed at the start of a line is formatted as it is typed. */
 const shortcuts: TextShortcut[] = [
@@ -188,7 +188,8 @@ export function RichTextEditor({
   const editable = !disabled && !readOnly;
   const [focused, setFocused] = useState(false);
   // Before anybody has been in the text, the caret at its end says nothing.
-  const [visited, setVisited] = useState(false);
+  const [shownVisited, setShownVisited] = useState(false);
+  const visited = useRef(false);
 
   // The sizes and alt texts of the images, which only one side of each holds.
   const [images] = useState<Images>(() => new Map());
@@ -257,6 +258,13 @@ export function RichTextEditor({
     text: string;
   }>();
 
+  // The keyboard that comes with a field holds up the frames of what is moving,
+  // so the address is asked for once the form is in its place.
+  const [settled, setSettled] = useState(false);
+  if (!linking && settled) setSettled(false);
+  // The same on the way out: back to the text once the form has closed.
+  const returning = useRef(false);
+
   // What is typed after an `@`, as the view reports it.
   const [trigger, setTrigger] = useState<Trigger | null>(null);
   const asked = useRef(0);
@@ -278,6 +286,14 @@ export function RichTextEditor({
     onPickCommand: () => {},
   });
 
+  /** Adds a paragraph under the text, for what has no caret to go to. */
+  const append = (markdown: string) => {
+    const next = [known.current.trimEnd(), markdown].filter(Boolean).join('\n\n');
+    const html = markdownToHtml(next, images);
+    input.current?.setValue(html);
+    changed(html);
+  };
+
   const uploads = useUploads({
     onUpload: editable ? onUpload : undefined,
     accept,
@@ -287,28 +303,35 @@ export function RichTextEditor({
       if (image) {
         void sizeOf(result.url).then((size) => {
           images.set(result.url, { alt: name, ...size });
+          if (!visited.current) return append(fileMarkdown(result, file));
+          // After what is selected, not in its place.
+          const { start, end } = selection.current;
+          if (start !== end) input.current?.setSelection(end, end);
           input.current?.setImage(result.url, size.width, size.height);
         });
       } else {
-        const { start, end } = selection.current;
-        input.current?.setLink(start, end, name, result.url);
+        if (!visited.current) return append(fileMarkdown(result, file));
+        const { end } = selection.current;
+        input.current?.setLink(end, end, name, result.url);
       }
     },
   });
 
   const takesFiles = Boolean(onUpload && onPickFiles) && editable;
+  const oneAtATime = useOneAtATime();
   const pickFiles = async () => {
     if (!takesFiles) return;
-    const files = await onPickFiles!({ accept, multiple: true });
+    const files = await oneAtATime(() => onPickFiles!({ accept, multiple: true }));
     if (files?.length) uploads.add(files);
   };
 
+  const closeLink = () => {
+    returning.current = true;
+    setLinking(undefined);
+  };
   const openLink = () => {
-    if (linking) {
-      setLinking(undefined);
-      input.current?.focus();
-      return;
-    }
+    if (linking) return closeLink();
+    returning.current = false;
     const link = under.current;
     const on = state?.link.isActive && link.url !== '';
     const { url, ...at } = on ? link : { url: '', ...selection.current };
@@ -319,14 +342,12 @@ export function RichTextEditor({
     const { start, end, text: said } = linking;
     // Nothing selected: the address is its own text.
     input.current?.setLink(start, end, said || href, href);
-    setLinking(undefined);
-    input.current?.focus();
+    closeLink();
   };
   const removeLink = () => {
     if (!linking) return;
     input.current?.removeLink(linking.start, linking.end);
-    setLinking(undefined);
-    input.current?.focus();
+    closeLink();
   };
 
   const item = (key: Format | 'mention' | 'attach'): ToolbarItem => {
@@ -336,9 +357,11 @@ export function RichTextEditor({
       label: key === 'heading2' ? labels.heading : labels[key],
       icon: icons[key],
       pressed:
-        key === 'mention' || key === 'attach' ? undefined : visited && Boolean(style?.isActive),
+        key === 'mention' || key === 'attach'
+          ? undefined
+          : shownVisited && Boolean(style?.isActive),
       // Where the caret is says nothing until someone has put it there.
-      disabled: visited && style?.isBlocking,
+      disabled: shownVisited && style?.isBlocking,
     };
   };
   const groups: ToolbarItem[][] = [
@@ -406,6 +429,7 @@ export function RichTextEditor({
 
   const invalid = present(error);
   const name = ariaLabel ?? readText(label);
+  const spoken = useMemo(() => plainText(value) || placeholder, [value, placeholder]);
   const minHeight = minRows * lineHeight + around;
   const maxHeight = maxRows * lineHeight + around;
 
@@ -437,18 +461,25 @@ export function RichTextEditor({
             className="px-1.5 pt-1.5"
           />
         ) : null}
-        <AutoHeight>
-          {linking && editable ? (
-            <AnimatedView entering={appear.entering} exiting={appear.exiting}>
-              <LinkForm
-                href={linking.href}
-                labels={labels}
-                onApply={applyLink}
-                onRemove={removeLink}
-              />
-            </AnimatedView>
+        <Collapse
+          open={Boolean(linking) && editable}
+          onOpened={() => setSettled(true)}
+          onClosed={() => {
+            if (returning.current) input.current?.focus();
+            returning.current = false;
+          }}
+        >
+          {linking ? (
+            <LinkForm
+              key={`${linking.start} ${linking.href}`}
+              focused={settled}
+              href={linking.href}
+              labels={labels}
+              onApply={applyLink}
+              onRemove={removeLink}
+            />
           ) : null}
-        </AutoHeight>
+        </Collapse>
         <GrowBox initialHeight={minHeight}>
           <EnrichedTextInput
             ref={input}
@@ -463,8 +494,11 @@ export function RichTextEditor({
             mentionIndicators={indicators}
             htmlStyle={htmlStyle}
             textShortcuts={shortcuts}
-            aria-label={name}
-            aria-disabled={disabled}
+            // A native view of its own: React Native's `aria-*` names do not reach it,
+            // and on iOS it hides its text from a screen reader, which is told it here.
+            accessibilityLabel={name}
+            accessibilityState={{ disabled }}
+            accessibilityValue={{ text: spoken }}
             accessibilityHint={fieldHint({ helper, error })}
             style={{
               fontFamily: 'Inter-Regular',
@@ -495,7 +529,8 @@ export function RichTextEditor({
             onEndMention={() => setTrigger(null)}
             onFocus={(event) => {
               setFocused(true);
-              setVisited(true);
+              visited.current = true;
+              setShownVisited(true);
               onFocus?.(event);
             }}
             onBlur={(event) => {

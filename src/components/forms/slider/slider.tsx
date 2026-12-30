@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { I18nManager, View, type ViewProps } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
+import { I18nManager, View, type ViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
   useAnimatedStyle,
@@ -25,6 +25,10 @@ export type SliderValue = number | readonly number[];
 
 export interface SliderProps<Picked extends SliderValue = number>
   extends Omit<ViewProps, 'children'>, Pick<FieldProps, 'label' | 'helper' | 'error'> {
+  /** Goes on the outermost element. */
+  style?: StyleProp<ViewStyle>;
+  /** The track and what is over it. */
+  ref?: Ref<ComponentRef<typeof View>>;
   /** Goes on the outermost element. */
   className?: string;
   /** A number, or `[from, to]` for a range. */
@@ -111,6 +115,7 @@ function Thumb({
 /** Picks a number, or a range, by dragging along a track. */
 export function Slider<Picked extends SliderValue = number>({
   className,
+  style,
   label,
   helper,
   error,
@@ -156,7 +161,8 @@ export function Slider<Picked extends SliderValue = number>({
   const spots = [first, second];
   const continuous = (max - min) / step > fewSteps;
   // The drag as it goes; the props may lag behind the finger.
-  const drag = useRef<{ thumb: number; values: number[] } | null>(null);
+  // With both thumbs on one spot, the way the finger goes picks between them.
+  const drag = useRef<{ thumb: number; values: number[]; stacked: boolean } | null>(null);
 
   const targets = values.map((entry) => fraction(entry, scaleOf));
   useEffect(() => {
@@ -180,6 +186,11 @@ export function Slider<Picked extends SliderValue = number>({
     const current = drag.current;
     if (!current) return;
     const to = valueAt(x);
+    if (current.stacked && to.value !== current.values[0]) {
+      current.stacked = false;
+      current.thumb = to.value > current.values[0]! ? 1 : 0;
+      setHeld(current.thumb);
+    }
     const next = moved(current.values, current.thumb, to.value);
     if (follow && continuous) {
       const low = current.thumb > 0 ? fraction(next[0]!, scaleOf) : 0;
@@ -193,7 +204,11 @@ export function Slider<Picked extends SliderValue = number>({
   };
   const start = (x: number) => {
     const to = valueAt(x);
-    drag.current = { thumb: nearest(values, to.value), values };
+    drag.current = {
+      thumb: nearest(values, to.value),
+      values,
+      stacked: range && values[0] === values[1],
+    };
     setHeld(drag.current.thumb);
   };
   const end = () => {
@@ -250,7 +265,13 @@ export function Slider<Picked extends SliderValue = number>({
   });
 
   return (
-    <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
+    <FieldFrame
+      className={className}
+      style={style}
+      helper={helper}
+      error={error}
+      disabled={disabled}
+    >
       <View testID={testID} {...props}>
         {present(label) || showValue ? (
           <View

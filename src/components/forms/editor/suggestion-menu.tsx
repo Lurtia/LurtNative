@@ -1,7 +1,8 @@
-import { X } from 'lucide-react-native';
+import X from 'lucide-react-native/icons/x';
 import {
   isValidElement,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ComponentRef,
@@ -123,6 +124,10 @@ export function SuggestionMenu({
   const list = useRef<ComponentRef<typeof View>>(null);
   const tall = useRef(0);
   const reveal = useContext(RevealContext);
+  // Opened again, all of it is new.
+  useEffect(() => {
+    if (!open) tall.current = 0;
+  }, [open]);
 
   return (
     <AutoHeight>

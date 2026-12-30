@@ -108,4 +108,12 @@ describe('round trip', () => {
   it('flattens nested lists', () => {
     expect(roundTrip('- one\n  - two')).toBe('- one\n- two');
   });
+
+  it('takes a block out of a list, after its item, and keeps its lines', () => {
+    expect(roundTrip('- item\n\n  ```\n  line1\n  line2\n  ```\n- next')).toBe(
+      '- item\n\n```\nline1\nline2\n```\n\n- next',
+    );
+    expect(roundTrip('- ```\n  only\n  ```')).toBe('```\nonly\n```');
+    expect(roundTrip('> - item\n>\n>   ```\n>   line1\n>   line2\n>   ```')).toContain('line1`');
+  });
 });

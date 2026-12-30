@@ -5,6 +5,7 @@ import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, layout } from '../../../lib/motion';
+import { drawRuns } from '../../../lib/plain-text';
 
 /** The Figma "Type" property. */
 export type DividerVariant = 'full' | 'inset' | 'label' | 'vertical';
@@ -69,7 +70,7 @@ export function Divider({ variant, children, className, ...props }: DividerProps
             entering={words.entering}
             exiting={words.exiting}
             layout={layout('base')}
-            className="min-h-5 shrink justify-center px-3"
+            className={cn('min-h-5 shrink justify-center px-3', !isText && 'flex-row items-center')}
           >
             {isText ? (
               <AnimatedText
@@ -79,7 +80,15 @@ export function Divider({ variant, children, className, ...props }: DividerProps
                 {label}
               </AnimatedText>
             ) : (
-              children
+              drawRuns(children, (run, key) => (
+                <AnimatedText
+                  key={key}
+                  className="text-center text-label-xs text-text-muted"
+                  style={{ includeFontPadding: false }}
+                >
+                  {run}
+                </AnimatedText>
+              ))
             )}
           </AnimatedView>
         ) : null}

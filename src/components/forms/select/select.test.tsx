@@ -12,7 +12,7 @@ const colors = [
 
 // Behind the open sheet, which is modal, so out of a screen reader's reach.
 const hidden = { includeHiddenElements: true };
-const field = () => screen.getByRole('combobox', { name: 'Colour', ...hidden });
+const field = () => screen.getByRole('button', { name: 'Colour', ...hidden });
 
 // The test renderer lays nothing out, so a popover is told where its field is.
 let fieldTop = 100;
@@ -208,5 +208,5 @@ test('takes its name from the text in a label that is not plain text', async () 
       options={colors}
     />,
   );
-  expect(screen.getByRole('combobox', { name: 'Colour (optional)' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Colour (optional)' })).toBeOnTheScreen();
 });

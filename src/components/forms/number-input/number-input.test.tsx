@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 
 import { NumberInput } from './number-input';
 
@@ -73,4 +74,46 @@ test('commits once when a held button reaches the limit', async () => {
   expect(screen.getByLabelText('Guests')).toHaveDisplayValue('3');
   expect(onValueCommitted.mock.calls).toEqual([[3]]);
   jest.useRealTimers();
+});
+
+test('goes on from the value a parent answers with', async () => {
+  const onValueCommitted = jest.fn();
+  function Capped() {
+    const [value, setValue] = useState<number | null>(10);
+    return (
+      <NumberInput
+        aria-label="Guests"
+        value={value}
+        onValueChange={(next) => setValue(next === null ? null : Math.min(next, 10))}
+        onValueCommitted={onValueCommitted}
+      />
+    );
+  }
+  await render(<Capped />);
+
+  await fireEvent.press(increase());
+  await fireEvent.press(decrease());
+
+  expect(screen.getByLabelText('Guests')).toHaveDisplayValue('9');
+  expect(onValueCommitted.mock.calls).toEqual([[10], [9]]);
+});
+
+test('commits a press that takes the field away', async () => {
+  const onValueCommitted = jest.fn();
+  function Row() {
+    const [count, setCount] = useState(1);
+    return count === 0 ? null : (
+      <NumberInput
+        aria-label="Guests"
+        value={count}
+        onValueChange={(next) => setCount(next ?? 0)}
+        onValueCommitted={onValueCommitted}
+      />
+    );
+  }
+  await render(<Row />);
+
+  await fireEvent.press(decrease());
+
+  expect(onValueCommitted.mock.calls).toEqual([[0]]);
 });

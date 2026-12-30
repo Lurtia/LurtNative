@@ -32,7 +32,7 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-    files: ['src/test/**', '**/*.test.ts', '**/*.test.tsx'],
+    files: ['jest/**', 'src/test/**', '**/*.test.ts', '**/*.test.tsx'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
     languageOptions: { globals: globals.jest },
   },

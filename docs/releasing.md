@@ -49,6 +49,12 @@ The workflow does nothing until `@lurtia/lurt-native` is on npm, because npm can
    gh release create v0.1.0 --title v0.1.0 --notes "The first release. See CHANGELOG.md."
    ```
 
+## Branch protection
+
+The ruleset of `main` and `dev` should require a pull request and these checks of the [CI workflow](../.github/workflows/ci.yml), so that nothing red can be merged and published: `check`, `bundle`, `consumer (55)` and `consumer (58)`. A change to the matrix of `consumer` changes the names.
+
+The workflows name each action by the commit of a release, with its version in a comment: a tag can be moved. Move both when updating one.
+
 ## Why not automatically
 
 The organisation does not allow GitHub Actions to create pull requests, so the workflow leaves opening the release pull request to a maintainer. If **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** is ever turned on, remove `skip-github-pull-request` from the workflow: it then opens and updates the pull request on every push to `main`. CI on it would wait for **Approve workflows to run**.

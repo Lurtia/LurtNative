@@ -3,7 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 /** Puts text on the clipboard, such as `Clipboard.setStringAsync` of `expo-clipboard`. */
 export type WriteText = (text: string) => void | PromiseLike<unknown>;
 
-const ClipboardContext = createContext<WriteText | undefined>(undefined);
+export const ClipboardContext = createContext<WriteText | undefined>(undefined);
 
 /**
  * Tells what copy buttons write with. React Native has no clipboard of its own,

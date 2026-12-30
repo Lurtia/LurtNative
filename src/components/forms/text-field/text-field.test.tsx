@@ -54,3 +54,9 @@ test('is busy while loading, and says so', async () => {
   expect(screen.getByTestId('loading-line')).toBeOnTheScreen();
   expect(announce).toHaveBeenCalledWith('Loading');
 });
+
+test('leaves the screen in view while typed in on Android held sideways', async () => {
+  await render(<TextField label="Name" />);
+
+  expect(screen.getByLabelText('Name').props.disableFullscreenUI).toBe(true);
+});

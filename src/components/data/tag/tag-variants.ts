@@ -18,9 +18,18 @@ export const tagVariants = cva(
         danger: 'bg-danger-soft',
         info: 'bg-info-soft',
       },
-      size: { sm: 'h-6 px-1.5', md: 'h-7 px-2', lg: 'h-8 px-2.5' },
+      size: { sm: 'min-h-6 px-1.5 py-px', md: 'min-h-7 px-2 py-px', lg: 'min-h-8 px-2.5 py-px' },
     },
     defaultVariants: { tone: 'neutral', size: 'sm' },
+  },
+);
+
+/** The classes of a `ChoiceChip` that is off, for another element that should look like one. */
+export const choiceChipVariants = cva(
+  'max-w-full flex-row items-center justify-center self-start overflow-hidden rounded-control bg-row px-3.5 py-1',
+  {
+    variants: { size: { sm: 'min-h-7', md: 'min-h-8' } },
+    defaultVariants: { size: 'sm' },
   },
 );
 

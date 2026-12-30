@@ -70,3 +70,31 @@ test('does not move while disabled', async () => {
 
   expect(onValueChange).not.toHaveBeenCalled();
 });
+
+test.each([
+  [0, 110, [0, 50]],
+  [100, 110, [50, 100]],
+  [50, 180, [50, 85]],
+  [50, 30, [10, 50]],
+])('parts thumbs stacked at %i the way the finger drags', async (at, x, expected) => {
+  const onValueCommitted = jest.fn();
+  await draw(
+    <Slider
+      aria-label="Price"
+      defaultValue={[at, at] as number[]}
+      onValueCommitted={onValueCommitted}
+    />,
+  );
+  await layout();
+
+  // Down on the thumbs, then across.
+  const from = 10 + at * 2;
+  await act(async () =>
+    fireGestureHandler(getByGestureTestId('slider-pan'), [
+      { x: from, translationX: 0 },
+      { x, translationX: x - from },
+    ]),
+  );
+
+  expect(onValueCommitted).toHaveBeenCalledWith(expected);
+});

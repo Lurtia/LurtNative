@@ -1,8 +1,8 @@
-import { useContext, type ReactNode } from 'react';
+import { Children, useContext, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { Pressable, View, type ViewProps } from 'react-native';
 
 import { cn } from '../../../lib/cn';
-import { plainText } from '../../../lib/plain-text';
+import { drawRuns, plainText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { Text } from '../../typography/text';
 import { equalColumn } from './columns';
@@ -14,6 +14,7 @@ export interface TableCellProps extends ViewProps {
   /** `'end'` for row actions and numbers. @default 'start' */
   align?: 'start' | 'end';
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** What makes a box of a row a button to a screen reader; a finger presses the row. */
@@ -32,18 +33,27 @@ export function TableCell({ align, className, style, children, ...props }: Table
   const { index, place, press } = useContext(TableCellContext);
   const head = columns[index];
   const text = plainText(children);
+  const draw = (words: string, key?: string) => (
+    <Text
+      key={key}
+      size="sm"
+      weight={place === 'title' ? 'medium' : 'regular'}
+      tone={place === 'title' || variant === 'simple' ? 'default' : 'muted'}
+      className="shrink"
+    >
+      {words}
+    </Text>
+  );
+  const mixed = Children.toArray(children).some(
+    (part) => typeof part === 'string' || typeof part === 'number',
+  );
   const content =
-    text === undefined ? (
-      children
+    text !== undefined ? (
+      draw(text)
+    ) : mixed ? (
+      <View className="shrink flex-row flex-wrap items-center">{drawRuns(children, draw)}</View>
     ) : (
-      <Text
-        size="sm"
-        weight={place === 'title' ? 'medium' : 'regular'}
-        tone={place === 'title' || variant === 'simple' ? 'default' : 'muted'}
-        className="shrink"
-      >
-        {text}
-      </Text>
+      children
     );
   const named = text !== undefined && head?.text ? `${head.text}: ${text}` : undefined;
   const end = (align ?? head?.align) === 'end';
@@ -105,7 +115,7 @@ export function TableHead({
   children,
   ...props
 }: TableHeadProps) {
-  const { sort, setSort, styles } = useContext(TableContext)!;
+  const { sort, setSort, styles, sortLabels } = useContext(TableContext)!;
   const { index } = useContext(TableCellContext);
   const size = [styles[index] ?? equalColumn, style];
   const text = plainText(children);
@@ -130,8 +140,8 @@ export function TableHead({
   ) : (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Sort by ${text ?? column}`}
-      accessibilityValue={{ text: direction === 'none' ? 'Not sorted' : direction }}
+      accessibilityLabel={sortLabels.sortBy(text ?? column)}
+      accessibilityValue={{ text: sortLabels.state[direction] }}
       {...props}
       onPress={() => setSort(nextSort(sort, column))}
       className={cn('min-h-11 rounded-md active:bg-row-hover', box)}
@@ -151,6 +161,7 @@ export interface TablePersonProps extends Omit<ViewProps, 'children'> {
   name: ReactNode;
   /** The second line: an email, a handle. */
   description?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The content of a person cell: avatar, name and a second line. */

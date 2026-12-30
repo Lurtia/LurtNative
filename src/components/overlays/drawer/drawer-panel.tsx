@@ -1,7 +1,7 @@
 // The panel that slides in from the left, the right or the top, and is swiped
 // back the way it came. The one from the bottom edge is a sheet.
-import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useReducer, useState, type ReactNode } from 'react';
+import { StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -49,6 +49,8 @@ export interface DrawerPanelProps {
   handle: boolean;
   label: string | undefined;
   className?: string;
+  /** What else the panel is given, such as `style` or `testID`. */
+  panelProps?: Omit<ViewProps, 'children'>;
   /** The title row. */
   header: ReactNode;
   /** The buttons under what scrolls. */
@@ -65,6 +67,7 @@ export function DrawerPanel({
   handle,
   label,
   className,
+  panelProps,
   header,
   footer,
   children,
@@ -101,7 +104,21 @@ export function DrawerPanel({
     return () => cancelAnimationFrame(frame);
   }, [open, reduced, progress, drag]);
 
+  // A swipe asks to close it, and the caller may say no. Then it comes back.
+  const [swipes, countSwipe] = useReducer((count: number) => count + 1, 0);
+  const swipedAway = () => {
+    onClose();
+    countSwipe();
+  };
+  useEffect(() => {
+    if (swipes === 0 || !open) return;
+    drag.set(reduced ? withTiming(0, timing('base', 'enter')) : withSpring(0, springs.open));
+    // Not for `open`: one that closes goes on the way it was swiped.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [swipes]);
+
   const swipe = Gesture.Pan()
+    .withTestId('drawer-swipe')
     .enabled(dismissible && open)
     .onUpdate((event) => {
       'worklet';
@@ -118,7 +135,7 @@ export function DrawerPanel({
       }
       // It goes on the way the finger sent it.
       drag.set(withSpring(size, { ...springs.close, velocity }));
-      scheduleOnRN(onClose);
+      scheduleOnRN(swipedAway);
     });
   // It takes a swipe along the way the panel goes, and leaves one across it.
   if (vertical) swipe.activeOffsetY([-12, 12]).failOffsetX([-12, 12]);
@@ -160,21 +177,28 @@ export function DrawerPanel({
               testID="drawer"
               role="dialog"
               aria-label={label}
-              onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+              {...panelProps}
+              onLayout={(event) => {
+                panelProps?.onLayout?.(event);
+                setHeight(event.nativeEvent.layout.height);
+              }}
               className={cn(
                 'shrink gap-3 bg-surface-raised p-5 shadow-soft-6',
                 !vertical && 'flex-1',
                 floating ? 'rounded-xl' : corners[side],
                 className,
               )}
-              style={{
-                paddingTop: 20 + inset('top'),
-                // A keyboard already keeps it off the bottom.
-                paddingBottom:
-                  vertical && handle ? 12 : 20 + (vertical || keyboard ? 0 : inset('bottom')),
-                paddingLeft: 20 + (side === 'right' ? 0 : inset('left')),
-                paddingRight: 20 + (side === 'left' ? 0 : inset('right')),
-              }}
+              style={[
+                {
+                  paddingTop: 20 + inset('top'),
+                  // A keyboard already keeps it off the bottom.
+                  paddingBottom:
+                    vertical && handle ? 12 : 20 + (vertical || keyboard ? 0 : inset('bottom')),
+                  paddingLeft: 20 + (side === 'right' ? 0 : inset('left')),
+                  paddingRight: 20 + (side === 'left' ? 0 : inset('right')),
+                },
+                panelProps?.style,
+              ]}
             >
               {header}
               {children}

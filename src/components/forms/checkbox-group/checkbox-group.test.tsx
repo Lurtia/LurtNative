@@ -66,3 +66,25 @@ test('announces its error', async () => {
 
   expect(screen.getByRole('alert')).toHaveTextContent('Pick at least one');
 });
+
+test('leaves disabled boxes as they are when the parent is pressed', async () => {
+  const onValueChange = jest.fn();
+  await render(
+    <CheckboxGroup
+      layout="nested"
+      allValues={['a', 'b', 'c']}
+      defaultValue={['b']}
+      onValueChange={onValueChange}
+    >
+      <Checkbox parent label="All" />
+      <Checkbox value="a" label="A" />
+      <Checkbox value="b" label="B" disabled />
+      <Checkbox value="c" label="C" disabled />
+    </CheckboxGroup>,
+  );
+
+  await fireEvent.press(box('All'));
+  expect(onValueChange).toHaveBeenLastCalledWith(['b', 'a']);
+  await fireEvent.press(box('All'));
+  expect(onValueChange).toHaveBeenLastCalledWith(['b']);
+});

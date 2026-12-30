@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { FileRow } from './file-row';
 import { FileUpload } from './file-upload';
 import type { PickedFile } from '../../../lib/files';
 import { formatFileSize, sortFiles } from './files';
@@ -92,4 +93,17 @@ test('asks where the file comes from when there is more than one place', async (
 
   expect(await screen.findByRole('button', { name: 'Take photo' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Photo library' })).toBeOnTheScreen();
+});
+
+test('writes sizes and progress the way it is told to', async () => {
+  const formatSize = (bytes: number) => `${bytes} B`;
+  const view = await render(
+    <FileRow name="a.pdf" size={200} progress={50} formatSize={formatSize} />,
+  );
+  expect(screen.getByText('50% · 100 B of 200 B')).toBeOnTheScreen();
+
+  await view.rerender(
+    <FileRow name="a.pdf" size={200} progress={50} formatProgress={(done) => `${done} z 100`} />,
+  );
+  expect(screen.getByText('50 z 100')).toBeOnTheScreen();
 });

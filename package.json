@@ -25,9 +25,10 @@
   "type": "module",
   "packageManager": "pnpm@10.17.1",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.11"
   },
   "files": [
+    "jest",
     "lib",
     "src",
     "!src/**/*.stories.tsx",
@@ -59,7 +60,10 @@
       "types": "./lib/expo-pickers.d.ts",
       "default": "./lib/expo-pickers.js"
     },
+    "./jest": "./jest/index.cjs",
+    "./jest/setup": "./jest/setup.cjs",
     "./theme.css": "./src/styles/theme.css",
+    "./accent.css": "./src/styles/accent.css",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -77,8 +81,6 @@
     "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build && pnpm check:package"
   },
   "dependencies": {
-    "@rn-primitives/checkbox": "~1.5.2",
-    "@rn-primitives/switch": "~1.5.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react-native": "^1.97.0",

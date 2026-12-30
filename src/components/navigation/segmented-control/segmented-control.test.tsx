@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { List } from 'lucide-react-native';
+import { Text } from 'react-native';
 
 import { Segment, SegmentedControl, type SegmentedControlProps } from './segmented-control';
 
@@ -51,4 +52,19 @@ test('disables every segment at once', async () => {
   expect(radio('Week')).toBeDisabled();
   await fireEvent.press(radio('Week'));
   expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test('draws a label put together from text and elements', async () => {
+  await render(
+    <SegmentedControl aria-label="Folders" defaultValue="inbox">
+      <Segment value="inbox">
+        Inbox <Text>3</Text>
+      </Segment>
+      <Segment value="sent">Sent {12}</Segment>
+    </SegmentedControl>,
+  );
+
+  expect(screen.getByText('Inbox ')).toBeOnTheScreen();
+  expect(screen.getByText('3')).toBeOnTheScreen();
+  expect(radio('Sent 12')).toBeOnTheScreen();
 });

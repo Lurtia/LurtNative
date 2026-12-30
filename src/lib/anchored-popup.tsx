@@ -15,7 +15,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { durations, easings } from '../theme/tokens';
 import { AnimatedView } from './animated';
 import { cn } from './cn';
+import { popupEdge } from './popup-edge';
 import { useKeyboardHeight } from './use-keyboard-height';
+import { useViewport, ViewportContext } from './windowed';
 
 /** Between the popup and what it opens from. */
 const sideOffset = 8;
@@ -65,10 +67,15 @@ function onScreen(
   view?.measureInWindow(done);
 }
 
-function transition(open: boolean, reduced: boolean) {
+function transition(open: boolean, placed: boolean, reduced: boolean) {
   const curve = easings[open ? 'enter' : 'exit'] as unknown as [number, number, number, number];
   return {
-    transitionProperty: reduced ? ['opacity'] : ['opacity', 'transform'],
+    // Once in its place, it moves and resizes to where it goes next.
+    transitionProperty: reduced
+      ? ['opacity']
+      : placed
+        ? ['opacity', 'transform', 'top', 'height']
+        : ['opacity', 'transform'],
     transitionDuration: open ? durations.quick : durations.fast,
     transitionTimingFunction: cubicBezier(...curve),
   } as object;
@@ -92,6 +99,12 @@ function Panel({
   const [natural, setNatural] = useState<number | null>(null);
   const [chosen, setChosen] = useState<Side | null>(null);
   const [placed, setPlaced] = useState(false);
+  const viewport = useViewport();
+  // What scrolls, the view it scrolls in, and what the panel holds besides that.
+  const [content, setContent] = useState<number | null>(null);
+  const [view, setView] = useState<number | null>(null);
+  const [rest, setRest] = useState<number | null>(null);
+  if (rest === null && natural !== null && view !== null) setRest(Math.max(0, natural - view));
 
   const measure = useCallback(
     (width: number, height: number) => {
@@ -136,7 +149,24 @@ function Panel({
     // The keyboard may take the room it had.
     const other: Side = side === 'bottom' ? 'top' : 'bottom';
     if (room[side] < Math.min(natural ?? 0, cramped) && room[other] > room[side]) side = other;
-    const limit = chosen === null ? Math.max(room.bottom, room.top) : room[side];
+
+    // As high as it would like to be, once what it holds has been measured.
+    const full = rest === null || content === null ? null : Math.min(maxHeight, rest + content);
+    // What has no search, such as a wheel under its boxes, is moved rather than
+    // cut by the keyboard: to the other side, or over what it opens from.
+    let over = false;
+    const whole = full ?? natural;
+    if (!header && keyboard > 0 && chosen !== null && whole !== null && room[side] < whole) {
+      const across: Side = side === 'bottom' ? 'top' : 'bottom';
+      if (room[across] >= whole) side = across;
+      else over = true;
+    }
+    const space = over
+      ? floor - insets.top - margin
+      : chosen === null
+        ? Math.max(room.bottom, room.top)
+        : room[side];
+    const height = full === null || chosen === null ? null : Math.max(0, Math.min(full, space));
 
     const widest = screen.width - insets.left - insets.right - margin * 2;
     const width = Math.min(ownWidth ?? Math.max(at.width, narrowest), widest);
@@ -145,6 +175,16 @@ function Panel({
       Math.max(at.x + (at.width - width) / 2, insets.left + margin),
       screen.width - insets.right - margin - width,
     );
+    const below = at.y + at.height + sideOffset;
+    const above = Math.min(at.y - sideOffset, floor);
+    const position =
+      height === null
+        ? over
+          ? { bottom: screen.height - floor }
+          : side === 'bottom'
+            ? { top: below }
+            : { bottom: screen.height - above }
+        : { top: over ? floor - height : side === 'bottom' ? below : above - height, height };
     const shown = open && placed;
     const away = side === 'bottom' ? -4 : 4;
 
@@ -156,16 +196,15 @@ function Panel({
         }}
         className={cn(
           'absolute rounded-xl bg-surface-raised p-surface shadow-elevation-4',
+          popupEdge,
           className,
         )}
         style={[
-          side === 'bottom'
-            ? { top: at.y + at.height + sideOffset }
-            : { bottom: screen.height - Math.min(at.y - sideOffset, floor) },
+          position,
           {
             left,
             width,
-            maxHeight: Math.max(0, Math.min(maxHeight, limit)),
+            maxHeight: Math.max(0, Math.min(maxHeight, space)),
             transformOrigin: side === 'bottom' ? 'top' : 'bottom',
             opacity: shown ? 1 : 0,
             transform: [
@@ -173,12 +212,25 @@ function Panel({
               { scale: shown || reduced ? 1 : 0.96 },
             ],
           },
-          transition(open, reduced),
+          transition(open, placed, reduced),
         ]}
       >
         {header}
-        <ScrollView keyboardShouldPersistTaps="handled" bounces={false} className="shrink">
-          {children}
+        <ScrollView
+          testID="popup-scroll"
+          keyboardShouldPersistTaps="handled"
+          bounces={false}
+          className="shrink"
+          onLayout={(event) => {
+            const measured = event.nativeEvent.layout.height;
+            setView((before) => before ?? measured);
+            viewport.onLayout(event);
+          }}
+          onContentSizeChange={(_width, measured) => setContent(measured)}
+          onScroll={viewport.onScroll}
+          scrollEventThrottle={16}
+        >
+          <ViewportContext value={viewport}>{children}</ViewportContext>
         </ScrollView>
       </AnimatedView>
     );

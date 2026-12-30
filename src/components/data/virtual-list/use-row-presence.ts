@@ -23,8 +23,8 @@ interface State<Item> {
   round: number;
   /** The last change was one of order. */
   reordered: boolean;
-  /** Grows when the whole list was replaced. */
-  replaced: number;
+  /** Another list altogether, which waits for this one to fade out. */
+  next?: readonly Item[] | undefined;
 }
 
 function rowsOf<Item>(items: readonly Item[], keyOf: (item: Item, index: number) => string) {
@@ -35,6 +35,14 @@ function rowsOf<Item>(items: readonly Item[], keyOf: (item: Item, index: number)
     fresh: false,
     leaving: false,
   }));
+}
+
+/** At how many places the rows that stay no longer follow one another as they did. */
+function breaks(before: readonly { key: string }[], after: readonly { key: string }[]) {
+  const places = new Map(before.map((row, at) => [row.key, at]));
+  return after.filter(
+    (row, at) => at > 0 && places.get(row.key) !== places.get(after[at - 1]!.key)! + 1,
+  ).length;
 }
 
 /**
@@ -51,20 +59,30 @@ export function useRowPresence<Item>(
     rows: rowsOf(items, keyOf),
     round: 0,
     reordered: false,
-    replaced: 0,
   }));
 
-  if (state.items !== items) {
+  if (state.next && state.items === items) {
+    // Back to what is shown before it was gone.
+    setState({ ...state, next: undefined });
+  } else if (state.items !== items && state.next !== items) {
     const next = rowsOf(items, keyOf);
     const present = state.rows.filter((row) => !row.leaving);
     const before = new Map(present.map((row) => [row.key, row]));
     const keys = new Set(next.map((row) => row.key));
     const added = next.filter((row) => !before.has(row.key)).length;
     const removed = present.filter((row) => !keys.has(row.key)).length;
-    const replaced = before.size > 0 && added + removed > most;
+    // A new order of many rows, such as a sort, leaves as little to follow as new rows do.
+    const shuffled = () =>
+      breaks(
+        present.filter((row) => keys.has(row.key)),
+        next.filter((row) => before.has(row.key)),
+      );
+    const replaced = before.size > 0 && (added + removed > most || shuffled() > most);
     const reordered = !added && !removed && next.some((row, at) => present[at]?.key !== row.key);
 
-    if (!replaced) {
+    if (replaced) {
+      setState({ ...state, next: items });
+    } else {
       for (const row of next) row.fresh = before.get(row.key)?.fresh ?? !before.has(row.key);
       // What left stays after the neighbour it followed.
       state.rows.forEach((row, at) => {
@@ -74,15 +92,14 @@ export function useRowPresence<Item>(
         next.splice(to, 0, { ...row, fresh: false, leaving: true });
         keys.add(row.key);
       });
+      const moved = added > 0 || removed > 0 || reordered;
+      setState({
+        items,
+        rows: next,
+        round: moved ? state.round + 1 : state.round,
+        reordered: moved ? reordered : state.reordered,
+      });
     }
-    const moved = !replaced && (added > 0 || removed > 0 || reordered);
-    setState({
-      items,
-      rows: next,
-      round: moved ? state.round + 1 : state.round,
-      reordered: moved ? reordered : state.reordered,
-      replaced: replaced ? state.replaced + 1 : state.replaced,
-    });
   }
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -109,5 +126,25 @@ export function useRowPresence<Item>(
     }));
   }, []);
 
-  return { rows: state.rows, replaced: state.replaced, reordered: state.reordered, exited };
+  /** The old list is out of sight: the one that waited takes its place. */
+  const swap = () => {
+    setState((current) =>
+      current.next
+        ? {
+            items: current.next,
+            rows: rowsOf(current.next, keyOf),
+            round: current.round,
+            reordered: false,
+          }
+        : current,
+    );
+  };
+
+  return {
+    rows: state.rows,
+    reordered: state.reordered,
+    swapping: state.next !== undefined,
+    exited,
+    swap,
+  };
 }

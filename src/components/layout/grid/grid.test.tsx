@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { columnsAt, Grid } from './grid';
 
@@ -21,4 +21,14 @@ test('shows its items', async () => {
   );
   expect(screen.getByText('One')).toBeOnTheScreen();
   expect(screen.getByText('Two')).toBeOnTheScreen();
+});
+
+test('keeps the style a Pressable takes as a function', async () => {
+  await render(
+    <Grid>
+      <Pressable key="a" testID="cell" style={() => ({ opacity: 0.5 })} />
+    </Grid>,
+  );
+
+  expect(screen.getByTestId('cell')).toHaveStyle({ opacity: 0.5, flexGrow: 1 });
 });

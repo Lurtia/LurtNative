@@ -1,5 +1,5 @@
-import type { ReactElement, ReactNode } from 'react';
-import type { ViewProps } from 'react-native';
+import type { ReactElement, ReactNode, ComponentRef, Ref } from 'react';
+import type { ViewProps, View } from 'react-native';
 import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -33,6 +33,7 @@ export interface StackProps extends ViewProps {
   wrap?: boolean;
   /** Another element to draw the stack as, such as a `ScrollView`'s content. */
   render?: ReactElement;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const alignments: Record<StackAlign, string> = {
@@ -83,6 +84,7 @@ export function Stack({
 export interface StackItemProps extends ViewProps {
   className?: string;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**

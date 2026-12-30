@@ -144,6 +144,7 @@ export function OtpInput({
   'aria-label': ariaLabel,
   accessibilityLabel,
   accessibilityHint,
+  style,
   ...props
 }: OtpInputProps) {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -174,6 +175,7 @@ export function OtpInput({
   return (
     <FieldFrame
       className={cn('items-start', className)}
+      style={style}
       label={label}
       helper={helper}
       error={error}
@@ -268,6 +270,7 @@ export function OtpInput({
           />
         )}
         <Input
+          disableFullscreenUI
           ref={input}
           keyboardType={validationType === 'numeric' ? 'number-pad' : 'default'}
           autoCapitalize={validationType === 'numeric' ? 'none' : 'characters'}

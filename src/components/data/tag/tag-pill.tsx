@@ -1,14 +1,14 @@
 // What Tag and PersonTag share: the pill, its X and how it closes.
 
-import { X } from 'lucide-react-native';
+import X from 'lucide-react-native/icons/x';
 import { useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { Pressable, type View, type ViewProps } from 'react-native';
+import { Pressable, View, type ViewProps } from 'react-native';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { Collapse } from '../../../lib/collapse';
 import { fade, layout, stateTransition } from '../../../lib/motion';
-import { plainText } from '../../../lib/plain-text';
+import { drawRuns, plainText, readText } from '../../../lib/plain-text';
 import { useColor } from '../../../theme/use-theme';
 import { TagGroupContext } from './tag-group-context';
 import { tagInks, tagSizes, tagVariants, type TagSize, type TagTone } from './tag-variants';
@@ -68,7 +68,7 @@ export function TagPill({
   const sizing = tagSizes[size];
   const color = useColor(disabled ? 'disabled-text' : pressed ? inks.pressedToken : inks.token);
   const text = plainText(children);
-  const name = text ?? '';
+  const name = text ?? readText(children) ?? '';
 
   const remove = () => {
     if (open === undefined) {
@@ -107,7 +107,21 @@ export function TagPill({
             {name}
           </AnimatedText>
         ) : (
-          children
+          <View className="flex-row items-center">
+            {drawRuns(children, (run, key) => (
+              <AnimatedText
+                key={key}
+                numberOfLines={1}
+                className={cn(
+                  sizing.text,
+                  disabled ? 'text-disabled-text' : pressed ? inks.pressedText : inks.text,
+                )}
+                style={{ includeFontPadding: false }}
+              >
+                {run}
+              </AnimatedText>
+            ))}
+          </View>
         )}
       </AnimatedView>
       {removable ? (

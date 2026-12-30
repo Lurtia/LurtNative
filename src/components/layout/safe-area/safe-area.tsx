@@ -1,4 +1,5 @@
-import type { ViewProps } from 'react-native';
+import { type ComponentRef, type Ref } from 'react';
+import type { ViewProps, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +16,7 @@ export interface SafeAreaProps extends ViewProps {
    * indicator. @default all four
    */
   edges?: readonly SafeAreaEdge[];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const every: readonly SafeAreaEdge[] = ['top', 'bottom', 'left', 'right'];

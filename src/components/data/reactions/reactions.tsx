@@ -1,4 +1,4 @@
-import { SmilePlus } from 'lucide-react-native';
+import SmilePlus from 'lucide-react-native/icons/face-slightly-smiling-plus';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, Text as RNText, View } from 'react-native';
 
@@ -135,7 +135,7 @@ const swap = fade('quick', 'fast');
 // The new count waits for the old one to leave.
 const turn = fade('quick', 'fast').entering.delay(durations.instant);
 
-const pill = 'h-6.5 flex-row items-center rounded-control';
+const pill = 'min-h-6.5 flex-row items-center rounded-control';
 
 function Pill({
   emoji,
@@ -322,7 +322,7 @@ export function Reactions({
                     aria-label={name}
                     onPress={() => pick(emoji)}
                     // Just under a sixth: six whole sixths can round to more than the row.
-                    className="h-12 w-[16.6%] items-center justify-center rounded-control active:bg-row"
+                    className="min-h-12 w-[16.6%] items-center justify-center rounded-control active:bg-row"
                   >
                     <RNText className="text-[26px]">{emoji}</RNText>
                   </Pressable>

@@ -59,12 +59,13 @@ test('picks a value in its select', async () => {
     />,
   );
 
-  await fireEvent.press(screen.getByRole('combobox', { name: 'Currency' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Currency' }));
   await placePopup();
   await fireEvent.press(screen.getByRole('radio', { name: 'PLN' }));
 
   expect(onValueChange).toHaveBeenCalledWith('pln');
   expect(
-    screen.getByRole('combobox', { includeHiddenElements: true }).props.accessibilityValue,
+    screen.getByRole('button', { name: 'Currency', includeHiddenElements: true }).props
+      .accessibilityValue,
   ).toEqual({ text: 'PLN' });
 });

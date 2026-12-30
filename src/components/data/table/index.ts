@@ -30,6 +30,7 @@ export type {
   TableDensity,
   TableLayout,
   TableSort,
+  TableSortLabels,
   TableVariant,
 } from './table-context';
 export {

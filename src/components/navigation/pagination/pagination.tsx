@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useEffect, useState, type ReactNode } from 'react';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { useEffect, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { I18nManager, View, type PressableProps, type ViewProps } from 'react-native';
 import {
   FadeIn,
@@ -32,6 +33,8 @@ export interface PaginationItemProps extends Omit<PressableProps, 'children' | '
   /** Width and height. @default 36 */
   size?: number;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** One round item of a pager: a page number or an arrow. */
@@ -58,7 +61,11 @@ export function PaginationItem({
       disabled={disabled}
       accessibilityState={{ selected: current, disabled: Boolean(disabled) }}
       className={cn('items-center justify-center overflow-hidden rounded-control', className)}
-      style={[{ width: size, height: size }, moveTransition(['width', 'height'], 'base', false)]}
+      style={[
+        { width: size, height: size },
+        moveTransition(['width', 'height'], 'base', false),
+        props.style,
+      ]}
     >
       <AnimatedView
         aria-hidden
@@ -75,6 +82,7 @@ export function PaginationItem({
         </View>
       ) : typeof children === 'string' || typeof children === 'number' ? (
         <AnimatedText
+          maxFontSizeMultiplier={maxScale}
           className={cn('text-label-md', current ? 'text-on-accent' : 'text-text')}
           style={{ includeFontPadding: false }}
         >
@@ -95,7 +103,10 @@ export interface PaginationProps extends Omit<ViewProps, 'children'> {
   page?: number;
   /** The page first shown, when uncontrolled. @default 1 */
   defaultPage?: number;
-  /** Called with the page the user picks. */
+  /**
+   * Called with the page the user picks, and, when uncontrolled, with the last
+   * page once `count` no longer reaches the one shown.
+   */
   onPageChange?: (page: number) => void;
   /** Pages shown on each side of the current one. @default 1 */
   siblingCount?: number;
@@ -107,9 +118,13 @@ export interface PaginationProps extends Omit<ViewProps, 'children'> {
   nextLabel?: string;
   /** The name of a page's button. @default (page) => `Page ${page}` */
   getPageLabel?: (page: number) => string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const gapSize = 4;
+
+// The squares have one size, which the fill that slides between them relies on.
+const maxScale = 1.4;
 
 /** A finite whole number, whatever a calculation handed in. */
 const whole = (value: number, fallback: number) =>
@@ -150,10 +165,16 @@ export function Pagination({
   const clamp = (value: number) => Math.min(total, Math.max(1, whole(value, 1)));
   const [picked, setPicked] = useControllableState(
     page === undefined ? undefined : clamp(page),
-    clamp(defaultPage),
+    whole(defaultPage, 1),
     onPageChange,
   );
   const current = clamp(picked);
+  // The pages ran out from under an uncontrolled pager: the last one is the page
+  // now, also should they come back. No pages at all is data still on its way.
+  const beyond = page === undefined && count >= 1 && picked > total;
+  useEffect(() => {
+    if (beyond) setPicked(total);
+  }, [beyond, total, setPicked]);
   const items = paginationRange(current, total, Math.max(0, whole(siblingCount, 1)));
   const at = items.indexOf(current);
 
@@ -167,6 +188,8 @@ export function Pagination({
       ? wanted
       : Math.max(0, Math.min(wanted, Math.floor((room - gapSize * (slots - 1)) / slots)));
   const step = size + gapSize;
+  // The longest number stays inside its square.
+  const fit = Math.max(1, Math.min(maxScale, size / (String(total).length * 9 + 2)));
 
   // What the slots said last, to know which way the numbers are moving and which
   // of them are on their way out.
@@ -288,6 +311,7 @@ export function Pagination({
                 >
                   <AnimatedView entering={enter} className="flex-1 items-center justify-center">
                     <AnimatedText
+                      maxFontSizeMultiplier={fit}
                       className={cn(
                         'text-label-md',
                         disabled && typeof value === 'number'
