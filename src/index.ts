@@ -8,6 +8,7 @@ export {
   type CardProps,
 } from './components/data/card';
 export * from './components/data/chart';
+export * from './components/data/chat-composer';
 export * from './components/data/emoji-picker';
 export * from './components/feedback/toast';
 export {
@@ -31,3 +32,4 @@ export { cn } from './lib/cn';
 export { bezier, fade, layout, movement, timing, type Duration, type Ease } from './lib/motion';
 export * from './theme/tokens';
 export { useColor, useThemeName } from './theme/use-theme';
+export type { PickedFile, PickFiles, PickFilesRequest } from './lib/files';
