@@ -3,9 +3,10 @@ import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
+import { clip } from '../../../lib/clip';
 import { fade, moveTransition } from '../../../lib/motion';
 import { durations } from '../../../theme/tokens';
-import { clip, shadowRoom } from './collapse';
+import { shadowRoom } from './collapse';
 
 // Room around the content that is not clipped, so that shadows are whole.
 const bleeding = { margin: -shadowRoom.around, marginBottom: -shadowRoom.below } as const;

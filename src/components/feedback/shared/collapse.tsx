@@ -3,13 +3,8 @@ import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
+import { clip } from '../../../lib/clip';
 import { durations } from '../../../theme/tokens';
-
-/**
- * It clips as `hidden` does, but does not limit what its content may measure:
- * under `hidden`, text in a closed box would measure nothing and stay closed.
- */
-export const clip = { overflow: 'scroll' } as const;
 
 /** What the soft shadow of a card needs around it to fade out unclipped: it falls downwards. */
 export const shadowRoom = { around: 24, below: 44 } as const;

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from './animated';
+import { clip } from './clip';
 import { moveTransition } from './motion';
 
 /**
@@ -16,8 +17,8 @@ export function AutoHeight({ children }: { children: ReactNode }) {
 
   return (
     <AnimatedView
-      className="w-full overflow-hidden"
-      style={measured ? [{ height }, moveTransition(['height'], 'base', reduced)] : undefined}
+      className="w-full"
+      style={[clip, measured && [{ height }, moveTransition(['height'], 'base', reduced)]]}
     >
       {/* It does not shrink to the height set on its parent, so it measures itself. */}
       <View className="shrink-0" onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
