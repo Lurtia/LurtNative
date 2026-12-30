@@ -4,3 +4,4 @@ export * from './bottom-navigation';
 export * from './sidebar';
 export * from './breadcrumbs';
 export * from './pagination';
+export * from './app-bar';
