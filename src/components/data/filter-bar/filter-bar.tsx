@@ -1,5 +1,5 @@
 import { Check, SlidersHorizontal } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -9,6 +9,16 @@ import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
 import { Button } from '../../forms/button';
 import { CheckboxBox } from '../../forms/checkbox/checkbox-box';
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from '../../overlays/menu';
 import { Sheet, SheetContent } from '../../overlays/sheet';
 import { Text } from '../../typography/text';
 import { FilterChip } from './filter-chip';
@@ -62,9 +72,9 @@ export interface FilterBarProps extends Omit<ViewProps, 'children'> {
   formatValue?: (labels: string[], field: FilterField) => string;
   /** A first chip that opens a panel with every field. @default true */
   panel?: boolean;
-  /** The name of that chip and the title of its panel. @default 'Filters' */
+  /** The name of that chip and of its panel. @default 'Filters' */
   panelLabel?: string;
-  /** The button that closes a panel. @default 'Done' */
+  /** The button that closes the sheet of a phone. @default 'Done' */
   doneLabel?: string;
   /**
    * Chips go on to the next line instead of scrolling sideways.
@@ -129,9 +139,9 @@ function Option({
 }
 
 /**
- * A row of filter chips, one for each field. A chip opens a panel with its
- * options; an active one says what is set and has an X. "Clear all" joins the
- * row while anything is set.
+ * A row of filter chips, one for each field. A chip opens its options, in a
+ * sheet on a phone and in a menu by the chip from 640 wide; an active one says
+ * what is set and has an X. "Clear all" joins the row while anything is set.
  */
 export function FilterBar({
   className,
@@ -154,7 +164,15 @@ export function FilterBar({
   const [open, setOpen] = useState(false);
   // What the panel shows: a field, or all of them. Kept while it closes.
   const [shown, setShown] = useState<string>();
+  // The chips, by field, for the menu to open by. The first has no field.
+  const chipsOf = useRef(new Map<string | undefined, ComponentRef<typeof View>>());
+  const anchor = useRef<ComponentRef<typeof View>>(null);
+  const keep = (field?: string) => (chip: ComponentRef<typeof View> | null) => {
+    if (chip) chipsOf.current.set(field, chip);
+    else chipsOf.current.delete(field);
+  };
   const show = (field?: string) => {
+    anchor.current = chipsOf.current.get(field) ?? null;
     setShown(field);
     setOpen(true);
   };
@@ -180,6 +198,16 @@ export function FilterBar({
     ];
   };
 
+  const toggle = (field: FilterField, option: string) => {
+    const selected = values[field.id] ?? [];
+    set(
+      field.id,
+      selected.includes(option)
+        ? selected.filter((chosen) => chosen !== option)
+        : [...selected, option],
+    );
+  };
+
   const options = (field: FilterField) => {
     const multiple = field.multiple ?? true;
     const selected = values[field.id] ?? [];
@@ -198,22 +226,54 @@ export function FilterBar({
               if (shown !== undefined) setOpen(false);
               return;
             }
-            set(
-              field.id,
-              checked
-                ? selected.filter((chosen) => chosen !== option.value)
-                : [...selected, option.value],
-            );
+            toggle(field, option.value);
           }}
         />
       );
     });
   };
 
+  const items = (field: FilterField) => {
+    const selected = values[field.id] ?? [];
+    const row = ({ value: option, label, count, disabled: off }: FilterOption) => ({
+      disabled: off,
+      children: label,
+      ...(count !== undefined && { shortcut: String(count), 'aria-label': `${label}, ${count}` }),
+      value: option,
+    });
+    if (field.multiple ?? true) {
+      return field.options.map((option) => {
+        const { value: id, ...props } = row(option);
+        return (
+          <MenuCheckboxItem
+            key={id}
+            {...props}
+            checked={selected.includes(id)}
+            onCheckedChange={() => toggle(field, id)}
+          />
+        );
+      });
+    }
+    return (
+      <MenuRadioGroup
+        aria-label={field.label}
+        value={selected[0] ?? null}
+        onValueChange={(option) => set(field.id, [option])}
+      >
+        {field.options.map((option) => (
+          // One choice is all there is to make.
+          <MenuRadioItem key={option.value} {...row(option)} closeOnClick={shown !== undefined} />
+        ))}
+      </MenuRadioGroup>
+    );
+  };
+
   const chips: ReactNode = (
     <>
       {panel ? (
         <FilterChip
+          ref={keep()}
+          aria-expanded={open && shown === undefined}
           label={panelLabel}
           {...(active > 0 && { value: String(active) })}
           icon={<SlidersHorizontal />}
@@ -226,6 +286,8 @@ export function FilterBar({
         return (
           <FilterChip
             key={field.id}
+            ref={keep(field.id)}
+            aria-expanded={open && shown === field.id}
             label={field.label}
             {...(labels.length > 0 && { value: formatValue(labels, field) })}
             removeLabel={removeLabel(field.label)}
@@ -252,6 +314,8 @@ export function FilterBar({
 
   const field = fields.find((other) => other.id === shown);
   const wraps = wrap ?? window.width >= 600;
+  // Where a menu is one too, rather than a sheet.
+  const floats = window.width >= 640;
 
   return (
     <View
@@ -274,50 +338,72 @@ export function FilterBar({
           {chips}
         </ScrollView>
       )}
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          title={field?.label ?? panelLabel}
-          footer={
-            <>
-              {shown === undefined ? (
-                <Button
-                  variant="ghost"
-                  size="lg"
-                  disabled={active === 0}
-                  onPress={() => commit({})}
-                >
+      {floats ? (
+        <Menu open={open} onOpenChange={setOpen}>
+          <MenuContent anchor={anchor} aria-label={field?.label ?? panelLabel}>
+            {field ? (
+              items(field)
+            ) : (
+              <>
+                {fields.map((other) => (
+                  <MenuGroup key={other.id} label={other.label}>
+                    {items(other)}
+                  </MenuGroup>
+                ))}
+                <MenuSeparator />
+                <MenuItem disabled={active === 0} closeOnClick={false} onPress={() => commit({})}>
                   {clearLabel}
-                </Button>
-              ) : null}
-              <Button size="lg" onPress={() => setOpen(false)}>
-                {doneLabel}
-              </Button>
-            </>
-          }
-        >
-          {field
-            ? options(field)
-            : fields.map((other) => (
-                <View
-                  key={other.id}
-                  role={(other.multiple ?? true) ? 'group' : 'radiogroup'}
-                  aria-label={other.label}
-                  className="gap-1 pb-2"
-                >
-                  <Text
-                    accessibilityRole="header"
-                    size="sm"
-                    weight="semibold"
-                    tone="muted"
-                    className="px-3 pt-1"
+                </MenuItem>
+              </>
+            )}
+          </MenuContent>
+        </Menu>
+      ) : (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent
+            title={field?.label ?? panelLabel}
+            footer={
+              <>
+                {shown === undefined ? (
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    disabled={active === 0}
+                    onPress={() => commit({})}
                   >
-                    {other.label}
-                  </Text>
-                  {options(other)}
-                </View>
-              ))}
-        </SheetContent>
-      </Sheet>
+                    {clearLabel}
+                  </Button>
+                ) : null}
+                <Button size="lg" onPress={() => setOpen(false)}>
+                  {doneLabel}
+                </Button>
+              </>
+            }
+          >
+            {field
+              ? options(field)
+              : fields.map((other) => (
+                  <View
+                    key={other.id}
+                    role={(other.multiple ?? true) ? 'group' : 'radiogroup'}
+                    aria-label={other.label}
+                    className="gap-1 pb-2"
+                  >
+                    <Text
+                      accessibilityRole="header"
+                      size="sm"
+                      weight="semibold"
+                      tone="muted"
+                      className="px-3 pt-1"
+                    >
+                      {other.label}
+                    </Text>
+                    {options(other)}
+                  </View>
+                ))}
+          </SheetContent>
+        </Sheet>
+      )}
     </View>
   );
 }

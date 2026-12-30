@@ -189,7 +189,7 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
 - The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
 - `Table` turns each row into a card on a window under 640px; `layout="table"` keeps the columns, scrolled sideways. The web `NativeTable` is not here.
-- `FilterBar` opens the options of a chip in a sheet, on tablets too.
+- `FilterBar` opens the options of a chip in a sheet on phones; from 640 wide, in a menu by the chip.
 - `Reactions` does not show who reacted in a tooltip; it reads the names to screen readers. Its own picker is a short set of emoji, and `renderPicker` takes yours.
 - `VirtualList` and `Carousel` have no keyboard controls, and the thumb of a `ScrollArea` cannot be dragged.
 - Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them.

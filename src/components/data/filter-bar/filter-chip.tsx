@@ -1,6 +1,6 @@
 import { Plus, X } from 'lucide-react-native';
-import { type ReactNode } from 'react';
-import { Pressable, type PressableProps } from 'react-native';
+import { type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Pressable, type PressableProps, type View } from 'react-native';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
@@ -29,6 +29,8 @@ export interface FilterChipProps extends Omit<PressableProps, 'children' | 'disa
   disabled?: boolean;
   /** Added to the chip, which is around both of its buttons. */
   className?: string;
+  /** The button of the chip. */
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const swap = fade('quick', 'fast');
