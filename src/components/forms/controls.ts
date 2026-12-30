@@ -5,3 +5,4 @@ export * from './input-group';
 export * from './textarea';
 export * from './number-input';
 export * from './otp-input';
+export * from './checkbox-group';
