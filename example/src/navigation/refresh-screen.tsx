@@ -31,7 +31,7 @@ export function RefreshScreen({ onBack }: { onBack: () => void }) {
         <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}>
           <Text size="md" tone="muted">{`Pull down to load again. Loaded ${loads} times.`}</Text>
           <Stack gap={8}>
-            {Array.from({ length: 8 }, (_, index) => 8 - index + loads).map((number) => (
+            {Array.from({ length: 20 }, (_, index) => 20 - index + loads).map((number) => (
               <StackItem key={number}>
                 <Card>
                   <Text size="md">{`Message ${number}`}</Text>
