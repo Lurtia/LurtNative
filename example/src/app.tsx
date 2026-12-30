@@ -9,6 +9,7 @@ import { Uniwind } from 'uniwind';
 import '../global.css';
 import './quiet';
 import { useShowcaseParams } from './params';
+import { RichScreen } from './rich/rich-screen';
 import { Showcase } from './showcase';
 import { Storybook } from './storybook';
 
@@ -24,9 +25,21 @@ export default function App() {
   const [pressed, setStorybook] = useState<boolean | null>(null);
   const storybook = pressed ?? params.open === 'storybook';
 
+  const [richPressed, setRich] = useState<boolean | null>(null);
+  const rich = richPressed ?? params.open === 'rich';
+
   useEffect(() => {
     if (params.theme) Uniwind.setTheme(params.theme);
   }, [params.theme]);
+
+  useEffect(() => {
+    if (!rich) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      setRich(false);
+      return true;
+    });
+    return () => back.remove();
+  }, [rich]);
 
   useEffect(() => {
     if (!storybook) return;
@@ -43,8 +56,14 @@ export default function App() {
       <View className="flex-1 bg-bg">
         {!fontsLoaded ? null : storybook ? (
           <Storybook onClose={() => setStorybook(false)} />
+        ) : rich ? (
+          <RichScreen section={params.section} onClose={() => setRich(false)} />
         ) : (
-          <Showcase params={params} onStorybook={() => setStorybook(true)} />
+          <Showcase
+            params={params}
+            onStorybook={() => setStorybook(true)}
+            onRich={() => setRich(true)}
+          />
         )}
       </View>
     </LurtProvider>
