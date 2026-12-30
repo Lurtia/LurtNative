@@ -10,6 +10,7 @@ import {
   fade,
   Heading,
   IconButton,
+  KeyboardAwareScrollView,
   layout,
   LineChart,
   MarkdownEditor,
@@ -29,7 +30,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useFonts } from 'expo-font';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -301,9 +302,7 @@ export function RichScreen({
   if (!fontsLoaded) return null;
   return (
     <ClipboardProvider writeText={Clipboard.setStringAsync}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
+      <KeyboardAwareScrollView
         contentContainerStyle={{
           paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 32,
@@ -330,7 +329,7 @@ export function RichScreen({
             );
           })}
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ClipboardProvider>
   );
 }
