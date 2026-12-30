@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { I18nManager, View, type ViewProps } from 'react-native';
-import {
-  GestureDetector,
-  useCompetingGestures,
-  usePanGesture,
-  useTapGesture,
-} from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
   useAnimatedStyle,
   useReducedMotion,
@@ -210,33 +205,35 @@ export function Slider<Picked extends SliderValue = number>({
     onValueCommitted?.(emit(current.values));
   };
 
-  const pan = usePanGesture({
-    testID: `${testID}-pan`,
-    enabled: !disabled,
-    runOnJS: true,
+  // The callbacks run on touches, not while rendering, which the rule cannot
+  // tell of a method of the builder.
+  /* eslint-disable react-hooks/refs */
+  const pan = Gesture.Pan()
+    .withTestId(`${testID}-pan`)
+    .enabled(!disabled)
+    .runOnJS(true)
     // Across it drags; up and down it lets the screen scroll.
-    activeOffsetX: [-6, 6],
-    failOffsetY: [-12, 12],
-    onActivate: (event) => {
+    .activeOffsetX([-6, 6])
+    .failOffsetY([-12, 12])
+    .onStart((event) => {
       start(event.x - event.translationX);
       move(event.x);
-    },
-    onUpdate: (event) => move(event.x),
-    onFinalize: () => end(),
-  });
-  const tap = useTapGesture({
-    testID: `${testID}-tap`,
-    enabled: !disabled,
-    runOnJS: true,
-    onDeactivate: (event) => {
-      if (event.canceled) return;
+    })
+    .onUpdate((event) => move(event.x))
+    .onFinalize(() => end());
+  const tap = Gesture.Tap()
+    .withTestId(`${testID}-tap`)
+    .enabled(!disabled)
+    .runOnJS(true)
+    .onEnd((event, success) => {
+      if (!success) return;
       start(event.x);
       // The thumb is somewhere else, so it eases there.
       move(event.x, false);
       end();
-    },
-  });
-  const gesture = useCompetingGestures(pan, tap);
+    });
+  const gesture = Gesture.Race(pan, tap);
+  /* eslint-enable react-hooks/refs */
 
   const adjust = (thumb: number, direction: number) => {
     const next = moved(values, thumb, snap(values[thumb]! + direction * step, scaleOf));

@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AccessibilityInfo, type LayoutChangeEvent, type ViewProps } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type Animated from 'react-native-reanimated';
 import {
   measure,
@@ -180,20 +180,18 @@ function Row({
     'worklet';
     release(key, top);
   };
-  const hold = usePanGesture({
-    enabled: movable,
-    activateAfterLongPress: 250,
-    onActivate: activate,
-    onUpdate: update,
-    onDeactivate: end,
-  });
-  const handle = usePanGesture({
-    enabled: movable,
-    minDistance: 2,
-    onActivate: activate,
-    onUpdate: update,
-    onDeactivate: end,
-  });
+  const hold = Gesture.Pan()
+    .enabled(movable)
+    .activateAfterLongPress(250)
+    .onStart(activate)
+    .onUpdate(update)
+    .onEnd(end);
+  const handle = Gesture.Pan()
+    .enabled(movable)
+    .minDistance(2)
+    .onStart(activate)
+    .onUpdate(update)
+    .onEnd(end);
 
   return (
     <GestureDetector gesture={hold}>

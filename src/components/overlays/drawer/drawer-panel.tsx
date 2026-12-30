@@ -2,7 +2,7 @@
 // back the way it came. The one from the bottom edge is a sheet.
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -101,21 +101,17 @@ export function DrawerPanel({
     return () => cancelAnimationFrame(frame);
   }, [open, reduced, progress, drag]);
 
-  const swipe = usePanGesture({
-    enabled: dismissible && open,
-    activeOffsetX: vertical ? undefined : [-12, 12],
-    failOffsetX: vertical ? [-12, 12] : undefined,
-    activeOffsetY: vertical ? [-12, 12] : undefined,
-    failOffsetY: vertical ? undefined : [-12, 12],
-    onUpdate: (event) => {
+  const swipe = Gesture.Pan()
+    .enabled(dismissible && open)
+    .onUpdate((event) => {
       'worklet';
       const along = vertical ? event.translationY : event.translationX;
       drag.set(Math.max(0, along * way));
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((event, success) => {
       'worklet';
       const velocity = (vertical ? event.velocityY : event.velocityX) * way;
-      const out = !event.canceled && drag.value > 0 && (drag.value > size / 3 || velocity > flick);
+      const out = success && drag.value > 0 && (drag.value > size / 3 || velocity > flick);
       if (!out) {
         drag.set(withSpring(0, { ...springs.close, velocity }));
         return;
@@ -123,8 +119,10 @@ export function DrawerPanel({
       // It goes on the way the finger sent it.
       drag.set(withSpring(size, { ...springs.close, velocity }));
       scheduleOnRN(onClose);
-    },
-  });
+    });
+  // It takes a swipe along the way the panel goes, and leaves one across it.
+  if (vertical) swipe.activeOffsetY([-12, 12]).failOffsetX([-12, 12]);
+  else swipe.activeOffsetX([-12, 12]).failOffsetY([-12, 12]);
 
   const shown = useDerivedValue(() => progress.value * (1 - Math.min(drag.value / size, 1)));
 

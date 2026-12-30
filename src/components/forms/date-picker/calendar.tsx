@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
 import { I18nManager, View, type ViewProps } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Keyframe, LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
@@ -308,19 +308,18 @@ export function Calendar(props: CalendarProps) {
   const low = start === null ? null : Math.min(start, end ?? start);
   const high = start === null ? null : Math.max(start, end ?? start);
 
-  const swipe = usePanGesture({
-    testID: 'calendar-swipe',
-    enabled: !disabled,
-    runOnJS: true,
+  const swipe = Gesture.Pan()
+    .withTestId('calendar-swipe')
+    .enabled(!disabled)
+    .runOnJS(true)
     // Across it turns the month; a tap picks, and up and down scrolls.
-    activeOffsetX: [-16, 16],
-    failOffsetY: [-12, 12],
-    onDeactivate: (event) => {
-      if (event.canceled || Math.abs(event.translationX) < 40) return;
+    .activeOffsetX([-16, 16])
+    .failOffsetY([-12, 12])
+    .onEnd((event, success) => {
+      if (!success || Math.abs(event.translationX) < 40) return;
       const forward = event.translationX < 0 !== I18nManager.isRTL;
       go(forward ? 1 : -1);
-    },
-  });
+    });
 
   return (
     <View

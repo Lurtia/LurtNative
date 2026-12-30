@@ -8,7 +8,7 @@ import {
   View,
   type ViewProps,
 } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -98,34 +98,33 @@ export function SidebarLayout({
     setSwipes((count) => count + 1);
   };
 
-  const swipe = usePanGesture({
-    enabled: drawer,
-    // Opening starts at the edge, so that what scrolls sideways keeps its swipes.
-    hitSlop: open
-      ? undefined
-      : side > 0
-        ? { left: 0, width: swipeEdgeWidth }
-        : { right: 0, width: swipeEdgeWidth },
-    activeOffsetX: open ? -16 * side : 16 * side,
-    failOffsetY: [-16, 16],
-    onActivate: () => {
+  const swipe = Gesture.Pan()
+    .enabled(drawer)
+    .activeOffsetX(open ? -16 * side : 16 * side)
+    .failOffsetY([-16, 16])
+    .onStart(() => {
       'worklet';
       start.set(progress.get());
-    },
-    onUpdate: (event) => {
+    })
+    .onUpdate((event) => {
       'worklet';
       const next = start.get() + (side * event.translationX) / drawerWidth;
       progress.set(Math.min(1, Math.max(0, next)));
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((event, success) => {
       'worklet';
       const speed = side * event.velocityX;
-      const to = event.canceled ? open : Math.abs(speed) > 500 ? speed > 0 : progress.get() > 0.5;
+      const to = !success ? open : Math.abs(speed) > 500 ? speed > 0 : progress.get() > 0.5;
       const velocity = speed / drawerWidth;
       progress.set(withSpring(to ? 1 : 0, { ...(to ? springs.open : springs.close), velocity }));
       scheduleOnRN(settle, to);
-    },
-  });
+    });
+  // Opening starts at the edge, so that what scrolls sideways keeps its swipes.
+  if (!open) {
+    swipe.hitSlop(
+      side > 0 ? { left: 0, width: swipeEdgeWidth } : { right: 0, width: swipeEdgeWidth },
+    );
+  }
 
   return (
     <LayoutContext
