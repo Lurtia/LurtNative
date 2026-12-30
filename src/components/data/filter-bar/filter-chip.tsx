@@ -65,7 +65,7 @@ export function FilterChip({
     <AnimatedView
       layout={layout('base')}
       className={cn(
-        'h-9 max-w-full flex-row items-center rounded-control',
+        'min-h-9 max-w-full flex-row items-center rounded-control',
         active ? 'bg-accent-soft' : 'bg-surface-raised shadow-soft-2',
         pressed && (active ? 'bg-accent-soft-hover' : 'bg-surface-hover'),
         disabled && 'bg-disabled-bg shadow-none',
@@ -82,7 +82,7 @@ export function FilterChip({
         {...handlers}
         disabled={disabled}
         className={cn(
-          'h-full shrink flex-row items-center gap-1.5 ps-3',
+          'shrink flex-row items-center gap-1.5 self-stretch py-1 ps-3',
           removable ? 'pe-0' : 'pe-3',
         )}
       >

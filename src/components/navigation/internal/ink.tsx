@@ -83,6 +83,7 @@ export function WeightText({
   className,
   activeClassName,
   duration,
+  maxFontSizeMultiplier,
 }: {
   children: ReactNode;
   active: boolean;
@@ -91,11 +92,14 @@ export function WeightText({
   /** The semibold text style and the colour while active. */
   activeClassName: string;
   duration?: Duration;
+  /** For a label in a box that cannot grow with it. */
+  maxFontSizeMultiplier?: number;
 }) {
   return (
     <View className="max-w-full">
       <AnimatedText
         numberOfLines={1}
+        maxFontSizeMultiplier={maxFontSizeMultiplier}
         className={cn('text-center', activeClassName)}
         style={[
           { includeFontPadding: false, opacity: active ? 1 : 0 },
@@ -106,6 +110,7 @@ export function WeightText({
       </AnimatedText>
       <AnimatedText
         numberOfLines={1}
+        maxFontSizeMultiplier={maxFontSizeMultiplier}
         aria-hidden
         accessibilityElementsHidden
         importantForAccessibility="no"

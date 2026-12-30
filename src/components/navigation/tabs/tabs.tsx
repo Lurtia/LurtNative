@@ -326,8 +326,8 @@ export function Tab({
         className={cn(
           'flex-row justify-center gap-2 web:outline-none web:focus-visible:shadow-focus-accent',
           pill
-            ? 'h-9 items-center rounded-control px-4'
-            : 'h-[37px] items-start rounded-sm px-2 pt-2.5',
+            ? 'min-h-9 items-center rounded-control px-4 py-1'
+            : 'min-h-[37px] items-start rounded-sm px-2 pt-2.5 pb-1.5',
           className,
         )}
       >

@@ -1,6 +1,13 @@
 import type { Token, Tokens } from 'marked';
 import { useMemo, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
-import { Platform, ScrollView, Text as NativeText, View, type ViewProps } from 'react-native';
+import {
+  Platform,
+  ScrollView,
+  Text as NativeText,
+  useWindowDimensions,
+  View,
+  type ViewProps,
+} from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
@@ -85,6 +92,8 @@ interface Options extends Pick<
   'allowImage' | 'renderMention' | 'codeLineNumbers' | 'onLinkPress' | 'components'
 > {
   headingLevel: MarkdownHeadingLevel;
+  /** How much larger the reader has made text. */
+  fontScale: number;
   /** The task items of the text, in their order. */
   tasks: Tokens.ListItem[];
   toggle: ((index: number, checked: boolean) => void) | undefined;
@@ -289,8 +298,8 @@ function list(token: Tokens.List, key: number, muted: boolean, options: Options)
       {token.items.map((item, index) => (
         <View key={index} role="listitem" className="flex-row">
           <View
-            className="h-5 flex-row items-center"
-            style={{ width: token.ordered ? 12 + widest * 9 : 24 }}
+            className="min-h-5 flex-row items-center"
+            style={{ width: token.ordered ? 12 + widest * 9 * options.fontScale : 24 }}
           >
             {item.task ? (
               <Task item={item} options={options} />
@@ -444,10 +453,12 @@ export function Markdown({
   // What the text opens with is just there; what is added to it fades in.
   const [first] = useState(children);
   const [changed, setChanged] = useState(false);
+  const { fontScale } = useWindowDimensions();
   if (!changed && children !== first) setChanged(true);
 
   const options: Options = {
     headingLevel,
+    fontScale,
     allowImage,
     renderMention,
     codeLineNumbers,

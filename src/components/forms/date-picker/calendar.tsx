@@ -355,6 +355,7 @@ export function Calendar(props: CalendarProps) {
                 accessibilityLiveRegion="polite"
                 className="text-label-lg"
                 numberOfLines={1}
+                maxFontSizeMultiplier={1.4}
               >
                 {title}
               </Text>

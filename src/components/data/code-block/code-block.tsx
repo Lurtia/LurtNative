@@ -213,7 +213,7 @@ function Notice({
       entering={motion.entering}
       exiting={motion.exiting}
       className={cn(
-        'absolute end-2 z-10 h-9 flex-row items-center gap-2 rounded-control bg-text ps-3.5 pe-4 shadow-float-label',
+        'absolute end-2 z-10 min-h-9 flex-row items-center gap-2 rounded-control bg-text ps-3.5 pe-4 shadow-float-label',
         below ? 'top-full mt-1' : 'top-12',
       )}
     >
@@ -318,7 +318,7 @@ export function CodeBlock({
                     key={tab.value}
                     value={tab.value}
                     hitSlop={{ top: 8, bottom: 8 }}
-                    className="h-7 px-3"
+                    className="min-h-7 px-3"
                   >
                     {tab.label}
                   </Tab>

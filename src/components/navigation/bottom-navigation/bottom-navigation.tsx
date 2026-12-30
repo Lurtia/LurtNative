@@ -308,6 +308,8 @@ export function BottomNavigationItem({
     <WeightText
       active={active}
       duration="slow"
+      // The items share the width of a phone, so larger text would be cut off.
+      maxFontSizeMultiplier={1.2}
       className={cn(
         'text-body-2xs-medium leading-[13px]',
         line ? 'text-text-subtle' : touched ? 'text-text' : 'text-text-muted',

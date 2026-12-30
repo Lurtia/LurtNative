@@ -18,7 +18,7 @@ export const tagVariants = cva(
         danger: 'bg-danger-soft',
         info: 'bg-info-soft',
       },
-      size: { sm: 'h-6 px-1.5', md: 'h-7 px-2', lg: 'h-8 px-2.5' },
+      size: { sm: 'min-h-6 px-1.5 py-px', md: 'min-h-7 px-2 py-px', lg: 'min-h-8 px-2.5 py-px' },
     },
     defaultVariants: { tone: 'neutral', size: 'sm' },
   },

@@ -58,6 +58,8 @@ export type SidebarVariant = 'floating' | 'docked';
 
 // A finger gets 44pt rows in both densities.
 const row = 44;
+// Rows fold and shrink into the rail by their height, so the text stops growing where they end.
+const maxScale = 1.2;
 const widths = {
   floating: { expanded: 264, rail: 60, padding: 8 },
   docked: { expanded: 240, rail: 68, padding: 12 },
@@ -340,6 +342,7 @@ function reshape(moved: string[], faded: string[], reduced: boolean) {
 function RailText({ className, children }: { className: string; children: ReactNode }) {
   return (
     <AnimatedText
+      maxFontSizeMultiplier={maxScale}
       numberOfLines={1}
       ellipsizeMode="clip"
       className={className}
@@ -376,13 +379,18 @@ export function SidebarHeader({
   const move = (names: string[]) => moveTransition(names, 'base', reduced);
 
   return (
-    <View {...props} className={cn('h-10 shrink-0 flex-row items-center', className)}>
+    <View {...props} className={cn('min-h-10 shrink-0 flex-row items-center', className)}>
       <AnimatedView
         className="size-10 items-center justify-center rounded-full bg-accent"
         style={[{ marginStart: collapsed ? 2 : 4 }, move(['marginStart'])]}
       >
         {typeof mark === 'string' ? (
-          <AnimatedText className="text-body-md-semibold text-on-accent">{mark}</AnimatedText>
+          <AnimatedText
+            maxFontSizeMultiplier={maxScale}
+            className="text-body-md-semibold text-on-accent"
+          >
+            {mark}
+          </AnimatedText>
         ) : (
           renderIcon(mark, { size: 20, color: onAccent })
         )}
@@ -659,6 +667,7 @@ export function SidebarGroup({
             ]}
           >
             <AnimatedText
+              maxFontSizeMultiplier={maxScale}
               numberOfLines={1}
               ellipsizeMode="clip"
               role="heading"
@@ -681,7 +690,9 @@ export function SidebarGroup({
               style={[{ opacity: collapsed ? 1 : 0 }, moveTransition(['opacity'], 'base', false)]}
             >
               {typeof railMark === 'string' ? (
-                <AnimatedText className={overline}>{railMark}</AnimatedText>
+                <AnimatedText maxFontSizeMultiplier={maxScale} className={overline}>
+                  {railMark}
+                </AnimatedText>
               ) : (
                 railMark
               )}
@@ -916,6 +927,7 @@ export function SidebarItem({
             </AnimatedView>
           ) : (
             <AnimatedText
+              maxFontSizeMultiplier={maxScale}
               numberOfLines={1}
               accessibilityElementsHidden
               importantForAccessibility="no"
@@ -940,6 +952,7 @@ export function SidebarItem({
         ]}
       >
         <AnimatedText
+          maxFontSizeMultiplier={maxScale}
           numberOfLines={1}
           ellipsizeMode="clip"
           className={cn('flex-1', sidebar.compact ? 'text-label-sm' : 'text-label-md', textColor)}

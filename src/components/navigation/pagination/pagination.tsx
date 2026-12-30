@@ -76,6 +76,7 @@ export function PaginationItem({
         </View>
       ) : typeof children === 'string' || typeof children === 'number' ? (
         <AnimatedText
+          maxFontSizeMultiplier={maxScale}
           className={cn('text-label-md', current ? 'text-on-accent' : 'text-text')}
           style={{ includeFontPadding: false }}
         >
@@ -114,6 +115,9 @@ export interface PaginationProps extends Omit<ViewProps, 'children'> {
 }
 
 const gapSize = 4;
+
+// The squares have one size, which the fill that slides between them relies on.
+const maxScale = 1.4;
 
 /** A finite whole number, whatever a calculation handed in. */
 const whole = (value: number, fallback: number) =>
@@ -298,6 +302,7 @@ export function Pagination({
                 >
                   <AnimatedView entering={enter} className="flex-1 items-center justify-center">
                     <AnimatedText
+                      maxFontSizeMultiplier={maxScale}
                       className={cn(
                         'text-label-md',
                         disabled && typeof value === 'number'

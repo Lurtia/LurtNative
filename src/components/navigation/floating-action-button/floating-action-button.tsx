@@ -166,7 +166,7 @@ export function FloatingActionButton({
                   className="ps-2 pe-1"
                   onLayout={(event) => setWords(Math.ceil(event.nativeEvent.layout.width))}
                 >
-                  <Text size="sm" weight="semibold" numberOfLines={1}>
+                  <Text size="sm" weight="semibold" numberOfLines={1} maxFontSizeMultiplier={1.4}>
                     {label}
                   </Text>
                 </View>
@@ -183,6 +183,7 @@ export function FloatingActionButton({
                     size="sm"
                     weight="semibold"
                     numberOfLines={1}
+                    maxFontSizeMultiplier={1.4}
                     style={{ color: ink, includeFontPadding: false }}
                   >
                     {label}
