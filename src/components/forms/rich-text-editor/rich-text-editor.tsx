@@ -510,7 +510,7 @@ export function RichTextEditor({
             remove={uploads.remove}
             retry={uploads.retry}
             labels={labels}
-            disabled={disabled}
+            disabled={!editable}
           />
         ) : null}
         <AnimatedView

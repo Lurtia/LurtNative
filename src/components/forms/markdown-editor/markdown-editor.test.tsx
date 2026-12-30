@@ -138,6 +138,22 @@ test('attaches a picked file and puts it into the text', async () => {
   expect(value()).toBe('Look\n\n![shot.png](https://cdn.dev/shot.png)\n');
 });
 
+test('sends nothing again while read only', async () => {
+  const props = {
+    label: 'Description',
+    onPickFiles: () => [{ name: 'a.pdf', uri: 'file:///a.pdf' }],
+    onUpload: () => Promise.reject(new Error('offline')),
+  };
+  const view = await render(<MarkdownEditor {...props} />);
+  await act(async () => {
+    await press('Attach file');
+  });
+
+  await view.rerender(<MarkdownEditor {...props} readOnly />);
+  await press('Retry a.pdf');
+  expect(screen.getByLabelText('a.pdf, Upload failed. Try again.')).toBeOnTheScreen();
+});
+
 test('previews the text and keeps it', async () => {
   const onModeChange = jest.fn();
   await render(
