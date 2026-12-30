@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
+import { PortalHost } from '../../../lib/portal';
 import { ToastProvider, type ToastProviderProps } from '../../feedback/toast';
 import { SheetOnPhonesProvider } from '../../overlays/sheet/sheet-on-phones';
 
@@ -33,7 +34,10 @@ export function LurtProvider({ children, toast, sheetOnPhones = false }: LurtPro
         <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
           <SheetOnPhonesProvider enabled={sheetOnPhones}>
             <ToastProvider {...toast}>
-              <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+              {/* Over the sheets, for a list that is typed to. */}
+              <PortalHost>
+                <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+              </PortalHost>
             </ToastProvider>
           </SheetOnPhonesProvider>
         </SafeAreaListener>

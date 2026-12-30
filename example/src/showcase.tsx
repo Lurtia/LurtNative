@@ -71,12 +71,16 @@ const Row = ({ children }: { children: ReactNode }) => (
 
 export function Showcase({
   params,
+  onData,
   onStorybook,
   onRich,
+  onForms,
 }: {
   params: ShowcaseParams;
+  onData: () => void;
   onStorybook: () => void;
   onRich: () => void;
+  onForms: () => void;
 }) {
   const toasts = useToastManager();
   const theme = useThemeName();
@@ -389,6 +393,12 @@ export function Showcase({
             </IconButton>
             <Button variant="secondary" onPress={onRich}>
               Rich content
+            </Button>
+            <Button variant="secondary" onPress={onData}>
+              Data
+            </Button>
+            <Button variant="secondary" onPress={onForms}>
+              Forms
             </Button>
             <Button variant="secondary" leftIcon={<BookOpen />} onPress={onStorybook}>
               Storybook

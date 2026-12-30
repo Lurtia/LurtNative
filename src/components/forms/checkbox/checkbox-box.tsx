@@ -82,6 +82,7 @@ export function CheckboxBox({
   size = 'sm',
   disabled = false,
   active = false,
+  invalid = false,
 }: {
   checked: boolean;
   indeterminate?: boolean;
@@ -89,6 +90,8 @@ export function CheckboxBox({
   disabled?: boolean;
   /** Pressed or under the pointer. */
   active?: boolean;
+  /** Its group has an error. */
+  invalid?: boolean;
 }) {
   const filled = checked || indeterminate;
   const color = useColor(disabled ? 'disabled-text' : 'on-accent');
@@ -108,7 +111,10 @@ export function CheckboxBox({
             ? active
               ? 'border-accent-hover bg-accent-hover'
               : 'border-accent bg-accent'
-            : cn('border-line-input', active ? 'bg-surface-hover' : 'bg-surface'),
+            : cn(
+                invalid ? 'border-danger' : 'border-line-input',
+                active ? 'bg-surface-hover' : 'bg-surface',
+              ),
       )}
       style={[
         stateTransition(['backgroundColor', 'borderColor']),

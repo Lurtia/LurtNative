@@ -6,46 +6,72 @@ The package is not on npm yet.
 
 ## Components
 
-| Component                                                | What it is                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Text`, `Heading`                                        | The type scale of the web library                                   |
-| `Button`, `IconButton`                                   | Variants, sizes, icons and a loading state                          |
-| `TextField`                                              | Label, helper text, error, loading line                             |
-| `Checkbox`, `Switch`                                     | With a label and a description, and an indeterminate checkbox       |
-| `Select`                                                 | One value or several, groups and search, in a list under the field  |
-| `Card`, `CardTitle`, `CardDescription`, `CardActions`    | Four looks; can be one big button                                   |
-| `Badge`                                                  | Tones, variants, a status dot                                       |
-| `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`    | The web `Drawer` from the bottom edge                               |
-| `Modal`, `AlertDialog`                                   | A dialog, and one that asks to confirm                              |
-| `Drawer`                                                 | A panel from any edge, swiped away                                  |
-| `Menu`                                                   | Actions from the bottom on phones, by the trigger on tablets        |
-| `Popover`, `Picker`                                      | A small panel, and a searchable list, by any element                |
-| `ActionSheet`                                            | A short list of actions with a way out                              |
-| `CommandPalette`                                         | Search and run anything, full screen on phones                      |
-| `Alert`, `EmptyState`                                    | A message in the screen, and what shows where there is nothing      |
-| `ProgressBar`, `ProgressCircle`                          | Progress of a known length                                          |
-| `Spinner`, `Skeleton`, `SkeletonContent`                 | Waiting, and the outline of what is loading                         |
-| `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
-| `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
-| `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
-| `Tabs`, `SegmentedControl`                               | An indicator that slides to the choice                              |
-| `BottomNavigation`                                       | Destinations at the bottom, with an optional action                 |
-| `Sidebar`, `SidebarLayout`                               | A drawer on phones, a column that folds to a rail on tablets        |
-| `Breadcrumbs`, `Pagination`                              | The path to a page, and the pages of a list                         |
-| `AppBar`, `AppBarLargeTitle`                             | The top bar, with a large title that hands over on scroll           |
-| `FloatingActionButton`                                   | The main action of a screen, which folds its label away             |
-| `Stack`, `Grid`, `Container`                             | Even gaps, columns per breakpoint and page widths                   |
-| `SplitView`                                              | A list and its detail: side by side, or one at a time               |
-| `SafeArea`, `KeyboardAvoidingContainer`                  | Room for the notch, the home indicator and the keyboard             |
-| `PullToRefresh`                                          | The platform's spinner over a list, announced                       |
-| `SheetOnPhonesProvider`                                  | Turns selects into bottom sheets on phones                          |
-| `BarChart`, `LineChart`, `ScatterChart`                  | Read by touch and by a screen reader                                |
-| `EmojiPicker`                                            | Search by name, for a sheet or a screen                             |
-| `ChatComposer`                                           | A message with attachments                                          |
-| `CodeBlock`                                              | Colored code, tabs, a copy button                                   |
-| `Markdown`                                               | From `@lurtia/lurt-native/markdown`                                 |
-| `MarkdownEditor`                                         | Markdown as typed, with a toolbar, `/`, `@`, uploads and a preview  |
-| `RichTextEditor`                                         | What you see is what you get, from `.../rich-text-editor`           |
+| Component                                                   | What it is                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Text`, `Heading`                                           | The type scale of the web library                                   |
+| `Button`, `IconButton`                                      | Variants, sizes, icons and a loading state                          |
+| `TextField`                                                 | Label, helper text, error, loading line                             |
+| `Checkbox`, `Switch`                                        | With a label and a description, and an indeterminate checkbox       |
+| `Select`                                                    | One value or several, groups and search, in a list under the field  |
+| `Field`                                                     | Label, description, message and validation state around any control |
+| `PasswordInput`, `PasswordRequirements`, `PasswordStrength` | Reveal button, a list of rules and a strength meter                 |
+| `SearchInput`, `Textarea`                                   | Clear button and loading line; a field of several lines             |
+| `InputGroup`, `InputAddon` and friends                      | Prefixes, icons, buttons and a small select inside the pill         |
+| `NumberInput`, `OtpInput`                                   | Stepper buttons with a rolling value; a code in circles             |
+| `CheckboxGroup`, `CheckboxTile`, `RadioGroup`, `Radio`      | Lists, nested parents and tiles                                     |
+| `ButtonGroup`, `Toggle`, `ToggleGroup`                      | Joined buttons and pressed states                                   |
+| `Slider`                                                    | One thumb or two, a scale, swipe to set                             |
+| `TagsInput`, `Combobox`                                     | Chips that are typed or picked, with a list or a bottom sheet       |
+| `Calendar`, `DatePicker`, `DateRangePicker`                 | A day or a range, with month swipes                                 |
+| `TimePicker`, `TimeField`                                   | A wheel, two typed boxes or a list of slots                         |
+| `EditableTitle`                                             | A heading that is edited where it stands                            |
+| `FileUpload`, `FileRow`, `PictureField`                     | Camera, photo library and files, with upload progress               |
+| `Card`, `CardTitle`, `CardDescription`, `CardActions`       | Four looks; can be one big button                                   |
+| `Badge`                                                     | Tones, variants, a status dot                                       |
+| `Avatar`, `AvatarGroup`                                     | A photo or initials with a presence dot, stacked with a count       |
+| `Tag`, `PersonTag`, `TagGroup`, `ChoiceChip`                | Labels to remove, people, and chips to pick                         |
+| `ColorDot`, `Divider`                                       | A dot of colour, and a line with an optional label                  |
+| `Accordion`, `Collapsible`                                  | Content that opens and closes                                       |
+| `List`, `ListSection`, `ListItem`, `SwipeableRow`           | Rows as in the system settings, with actions behind a swipe         |
+| `Table` and its parts                                       | Columns on a wide screen, cards on a phone, sorting and selection   |
+| `VirtualList`                                               | Thousands of rows, with what comes and goes animated                |
+| `SortableList`, `SortableItem`                              | Rows reordered by dragging                                          |
+| `FilterBar`, `FilterChip`                                   | Filter chips, and a panel with every field                          |
+| `Carousel`, `CarouselSlide`                                 | Slides, with a peek of the next ones or as a gallery                |
+| `Reactions`                                                 | Emoji with their counts, and adding one                             |
+| `ScrollArea`                                                | A scrolling box with thumbs in the colours of the theme             |
+| `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`       | The web `Drawer` from the bottom edge                               |
+| `Modal`, `AlertDialog`                                      | A dialog, and one that asks to confirm                              |
+| `Drawer`                                                    | A panel from any edge, swiped away                                  |
+| `Menu`                                                      | Actions from the bottom on phones, by the trigger on tablets        |
+| `Popover`, `Picker`                                         | A small panel, and a searchable list, by any element                |
+| `ActionSheet`                                               | A short list of actions with a way out                              |
+| `CommandPalette`                                            | Search and run anything, full screen on phones                      |
+| `Alert`, `EmptyState`                                       | A message in the screen, and what shows where there is nothing      |
+| `ProgressBar`, `ProgressCircle`                             | Progress of a known length                                          |
+| `Spinner`, `Skeleton`, `SkeletonContent`                    | Waiting, and the outline of what is loading                         |
+| `ToastProvider`, `useToastManager`, `createToastManager`    | Toasts with tones, actions, promises and swipe to dismiss           |
+| `KeyboardAwareScrollView`                                   | A form screen that keeps clear of the keyboard and the screen edges |
+| `WindowHost`                                                | Toasts, sheets and typed lists inside a native `Modal` of your own  |
+| `LurtProvider`                                              | Gestures, safe area, toasts and sheets in one wrapper               |
+| `Tabs`, `SegmentedControl`                                  | An indicator that slides to the choice                              |
+| `BottomNavigation`                                          | Destinations at the bottom, with an optional action                 |
+| `Sidebar`, `SidebarLayout`                                  | A drawer on phones, a column that folds to a rail on tablets        |
+| `Breadcrumbs`, `Pagination`                                 | The path to a page, and the pages of a list                         |
+| `AppBar`, `AppBarLargeTitle`                                | The top bar, with a large title that hands over on scroll           |
+| `FloatingActionButton`                                      | The main action of a screen, which folds its label away             |
+| `Stack`, `Grid`, `Container`                                | Even gaps, columns per breakpoint and page widths                   |
+| `SplitView`                                                 | A list and its detail: side by side, or one at a time               |
+| `SafeArea`, `KeyboardAvoidingContainer`                     | Room for the notch, the home indicator and the keyboard             |
+| `PullToRefresh`                                             | The platform's spinner over a list, announced                       |
+| `SheetOnPhonesProvider`                                     | Turns selects into bottom sheets on phones                          |
+| `BarChart`, `LineChart`, `ScatterChart`                     | Read by touch and by a screen reader                                |
+| `EmojiPicker`                                               | Search by name, for a sheet or a screen                             |
+| `ChatComposer`                                              | A message with attachments                                          |
+| `CodeBlock`                                                 | Colored code, tabs, a copy button                                   |
+| `Markdown`                                                  | From `@lurtia/lurt-native/markdown`                                 |
+| `MarkdownEditor`                                            | Markdown as typed, with a toolbar, `/`, `@`, uploads and a preview  |
+| `RichTextEditor`                                            | What you see is what you get, from `.../rich-text-editor`           |
 
 ## Install
 
@@ -112,6 +138,25 @@ export default function App() {
 }
 ```
 
+## Picking files
+
+`FileUpload` and `PictureField` take a picker, one function for each place a file can come from, so the library needs no native module of its own. In an Expo app, install the two optional packages and pass the ready-made one:
+
+```sh
+npx expo install expo-image-picker expo-document-picker
+```
+
+```tsx
+import { FilePickerProvider } from '@lurtia/lurt-native';
+import { expoFilePicker } from '@lurtia/lurt-native/expo-pickers';
+
+const picker = expoFilePicker();
+
+<FilePickerProvider picker={picker}>{children}</FilePickerProvider>;
+```
+
+The `expo-image-picker` config plugin sets the camera and photo permission texts. Without Expo, write a `FilePicker` of your own.
+
 ## Use
 
 State works controlled or uncontrolled, as on the web: `value` / `defaultValue` / `onValueChange`, `checked` / `defaultChecked` / `onCheckedChange`, `open` / `defaultOpen` / `onOpenChange`. `className` is merged over the component's own classes, and `cn` does the same merge for yours.
@@ -146,7 +191,7 @@ A `Select` opens under its field, or above it when there is no room below. To br
 </LurtProvider>
 ```
 
-`SheetOnPhonesProvider` does the same for one part of the app. A window of 640px or more always gets the list by the field.
+`Combobox`, `InputAddonSelect`, the date pickers and `TimeField` follow the same setting. `SheetOnPhonesProvider` does the same for one part of the app. A window of 640px or more always gets the list by the field.
 
 ### Copying and picking files
 
@@ -221,8 +266,16 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
+- `FileUpload` and `PictureField` pick from the camera, the photo library or the files instead of taking drops, and their value is a `PickedFile` (`uri`, `name`, `size`, `mimeType`) rather than a `File`.
+- Forms have no `name`, `required` or `validate`: there is no `<form>` to submit.
+- The field of a date or time picker is not typed into, and there are no date presets.
+- `EditableTitle` saves on the done key or on leaving it; there is no Escape to put the old title back.
 - The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
-- Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them.
+- `Table` turns each row into a card on a window under 640px; `layout="table"` keeps the columns, scrolled sideways. The web `NativeTable` is not here.
+- `FilterBar` opens the options of a chip in a sheet on phones; from 640 wide, in a menu by the chip.
+- `Reactions` does not show who reacted in a tooltip; it reads the names to screen readers. Its own picker is a short set of emoji, and `renderPicker` takes yours.
+- `VirtualList` and `Carousel` have no keyboard controls, and the thumb of a `ScrollArea` cannot be dragged.
+- Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them, and sheets and the typed lists of `TagsInput` and `Combobox` too, unless `WindowHost` goes around everything in it.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
 - `ChatComposer` sends on the send button: `sendOnEnter` is off, as a phone keyboard has no Shift+Enter.
 - `EmojiPicker` is not a popover; put it in a `Sheet`.
@@ -253,12 +306,19 @@ Provided by the app:
 | -------------------------------------------------- | ------------------------------------- |
 | `uniwind`, `tailwindcss`                           | Styling                               |
 | `react-native-reanimated`, `react-native-worklets` | Motion on the UI thread               |
-| `react-native-gesture-handler`                     | Swipes                                |
+| `react-native-gesture-handler`                     | Swipes and drags                      |
 | `@gorhom/bottom-sheet`                             | `Sheet`, and `Select` as a sheet      |
 | `react-native-safe-area-context`                   | Notch, home indicator and system bars |
 | `react-native-svg`                                 | Icons, the spinner and the charts     |
 | `marked` (optional)                                | Reads Markdown; plain JavaScript      |
 | `react-native-enriched-html` (optional)            | The native view of `RichTextEditor`   |
+
+Only for `@lurtia/lurt-native/expo-pickers`:
+
+| Package                | Why                              |
+| ---------------------- | -------------------------------- |
+| `expo-image-picker`    | The camera and the photo library |
+| `expo-document-picker` | The file browser                 |
 
 ## Development
 

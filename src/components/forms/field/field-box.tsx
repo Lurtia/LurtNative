@@ -13,6 +13,8 @@ export interface FieldBoxProps extends Omit<PressableProps, 'children' | 'style'
   invalid: boolean;
   disabled: boolean;
   className?: string;
+  /** Goes on the 2px edge: the corners of a box that is not a pill. */
+  ringClassName?: string;
   children: ReactNode;
   ref?: Ref<ComponentRef<typeof View>>;
 }
@@ -27,6 +29,7 @@ export function FieldBox({
   invalid,
   disabled,
   className,
+  ringClassName,
   children,
   ...props
 }: FieldBoxProps) {
@@ -54,6 +57,7 @@ export function FieldBox({
           // Focus wins over error: a select has no caret, so the edge is all
           // that shows where the keyboard is.
           focused ? 'border-accent' : 'border-danger',
+          ringClassName,
         )}
         style={[
           { opacity: !disabled && (focused || invalid) ? 1 : 0 },

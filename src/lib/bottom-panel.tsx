@@ -212,6 +212,10 @@ export function BottomPanel({
       accessible={false}
       stackBehavior="push"
       enablePanDownToClose={dismissible}
+      // Only a drag down or up moves the sheet, which leaves one to the side to
+      // what is on it: a slider, the months of a calendar.
+      activeOffsetY={[-10, 10]}
+      failOffsetX={[-10, 10]}
       enableDynamicSizing={height === undefined}
       snapPoints={snapPoints}
       maxDynamicContentSize={room}

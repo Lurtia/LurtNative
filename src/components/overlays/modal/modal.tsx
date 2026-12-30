@@ -2,11 +2,12 @@ import { Trash2, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
+import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { renderIcon } from '../../../lib/icon';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
-import { Collapse } from '../../feedback/shared/collapse';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button/icon-button';
 import { Heading, Text } from '../../typography/text';
@@ -164,22 +165,20 @@ export function ModalContent({
               </IconButton>
             </View>
             {/* The 16px above each part is inside it, so it opens and closes with it. */}
-            <Collapse shown={present(description)} contentClassName="pt-4">
+            <Collapse open={present(description)} className="pt-4">
               <Crossfade swapKey={textKey(description)}>
                 <Text size="md" tone="muted">
                   {description}
                 </Text>
               </Crossfade>
             </Collapse>
-            <Collapse shown={present(children)} contentClassName="gap-4 pt-4">
-              {children}
+            <Collapse open={present(children)}>
+              <AutoHeight>
+                <View className="gap-4 pt-4">{children}</View>
+              </AutoHeight>
             </Collapse>
-            <Collapse
-              shown={present(actions)}
-              bleed={6}
-              contentClassName="flex-row flex-wrap justify-end gap-2 pt-4"
-            >
-              {actions}
+            <Collapse open={present(actions)} bleed={6}>
+              <View className="flex-row flex-wrap justify-end gap-2 pt-4">{actions}</View>
             </Collapse>
           </View>
         </ModalContext>

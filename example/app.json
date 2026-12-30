@@ -14,6 +14,17 @@
       "package": "com.nikodemokroj.lurtnative",
       "softwareKeyboardLayoutMode": "resize"
     },
-    "plugins": ["expo-font"]
+    "plugins": [
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a picture or a file to attach.",
+          "cameraPermission": "Take a picture to attach.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-document-picker"
+    ]
   }
 }
