@@ -33,6 +33,12 @@ const fruit = [
   { value: 'durian', label: 'Durian', disabled: true },
 ];
 
+const access = [
+  { value: 'view', label: 'Can view' },
+  { value: 'comment', label: 'Can comment' },
+  { value: 'edit', label: 'Can edit' },
+];
+
 const cities = [
   {
     label: 'Poland',
@@ -214,6 +220,7 @@ export function Showcase({
         open={select === 'multiple'}
         onOpenChange={(open) => setSelect(open ? 'multiple' : null)}
       />
+      <Select size="md" label="From the bottom edge" options={fruit} sheetOnPhones />
     </Section>
   );
 
@@ -282,6 +289,7 @@ export function Showcase({
           >
             <View className="gap-3 pt-1">
               <TextField size="md" label="Email" placeholder="you@example.com" />
+              <Select size="md" label="Access" options={access} defaultValue="view" />
               <Checkbox size="md" label="Let them comment" defaultChecked />
             </View>
           </SheetContent>
