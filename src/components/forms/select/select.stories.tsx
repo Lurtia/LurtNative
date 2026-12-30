@@ -34,7 +34,14 @@ const statuses = [
 const meta = {
   title: 'Forms/Select',
   component: Select,
-  args: { label: 'Fruit', options: fruit, size: 'md', disabled: false, searchable: false },
+  args: {
+    label: 'Fruit',
+    options: fruit,
+    size: 'md',
+    disabled: false,
+    searchable: false,
+    sheetOnPhones: false,
+  },
   argTypes: { size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] } },
 } satisfies Meta<typeof Select>;
 
@@ -53,6 +60,16 @@ export const Examples: Story = {
       <Select size="md" label="With an error" options={fruit} error="Pick a fruit" />
       <Select size="md" label="Loading" options={fruit} loading />
       <Select size="md" label="Disabled" options={fruit} disabled defaultValue="apple" />
+    </View>
+  ),
+};
+
+/** The options come up from the bottom edge on a phone; wider, they stay under the field. */
+export const SheetOnPhones: Story = {
+  render: () => (
+    <View className="gap-4">
+      <Select size="md" label="Fruit" options={fruit} sheetOnPhones />
+      <Select size="md" label="City" options={cities} searchable sheetOnPhones />
     </View>
   ),
 };

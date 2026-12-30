@@ -10,6 +10,7 @@ import { renderWith } from '../../../lib/render';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { IconButton } from '../../forms/button/icon-button';
 import { Heading, Text } from '../../typography/text';
+import { SheetOnPhonesContext } from './sheet-on-phones';
 
 /** The Figma "Style" property. */
 export type SheetVariant = 'edge' | 'floating';
@@ -125,6 +126,7 @@ export function SheetContent({
   ...props
 }: SheetContentProps) {
   const sheet = useSheet('SheetContent');
+  const sheetOnPhones = useContext(SheetOnPhonesContext);
 
   return (
     <BottomPanel
@@ -134,35 +136,37 @@ export function SheetContent({
       handle={handle}
     >
       {/* The panel is drawn elsewhere in the tree, out of the reach of the context. */}
-      <SheetContext value={sheet}>
-        <View {...props} className={cn('gap-3 px-5', className)}>
-          <View className="flex-row items-center gap-2">
-            <Heading level="h4" className="min-w-0 flex-1">
-              {title}
-            </Heading>
-            {closeButton ? (
-              <IconButton
-                variant="ghost"
-                aria-label={closeLabel}
-                onPress={() => sheet.setOpen(false)}
-              >
-                <X />
-              </IconButton>
+      <SheetOnPhonesContext value={sheetOnPhones}>
+        <SheetContext value={sheet}>
+          <View {...props} className={cn('gap-3 px-5', className)}>
+            <View className="flex-row items-center gap-2">
+              <Heading level="h4" className="min-w-0 flex-1">
+                {title}
+              </Heading>
+              {closeButton ? (
+                <IconButton
+                  variant="ghost"
+                  aria-label={closeLabel}
+                  onPress={() => sheet.setOpen(false)}
+                >
+                  <X />
+                </IconButton>
+              ) : null}
+            </View>
+            <AutoHeight>
+              {present(description) ? (
+                <Text size="md" tone="muted">
+                  {description}
+                </Text>
+              ) : null}
+            </AutoHeight>
+            {present(children) ? <View className="gap-1">{children}</View> : null}
+            {present(footer) ? (
+              <View className="flex-row flex-wrap justify-end gap-2 pt-3">{footer}</View>
             ) : null}
           </View>
-          <AutoHeight>
-            {present(description) ? (
-              <Text size="md" tone="muted">
-                {description}
-              </Text>
-            ) : null}
-          </AutoHeight>
-          {present(children) ? <View className="gap-1">{children}</View> : null}
-          {present(footer) ? (
-            <View className="flex-row flex-wrap justify-end gap-2 pt-3">{footer}</View>
-          ) : null}
-        </View>
-      </SheetContext>
+        </SheetContext>
+      </SheetOnPhonesContext>
     </BottomPanel>
   );
 }

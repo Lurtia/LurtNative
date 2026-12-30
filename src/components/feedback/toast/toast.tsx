@@ -1,19 +1,13 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { createContext, useCallback, useContext, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { Keyboard, Platform, useWindowDimensions, type ViewProps } from 'react-native';
+import { useWindowDimensions, type ViewProps } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { moveTransition } from '../../../lib/motion';
+import { useKeyboardHeight } from '../../../lib/use-keyboard-height';
 import { ToastCard } from './toast-card';
 import {
   createToastManager,
@@ -52,25 +46,6 @@ const ToastContext = createContext<ToastManager | null>(null);
 const align = { left: 'items-start', center: 'items-center', right: 'items-end' } as const;
 /** The room between two toasts. */
 const gap = 12;
-
-/** The height of the keyboard, so a stack at the bottom stays above it. */
-function useKeyboardHeight() {
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    const ios = Platform.OS === 'ios';
-    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (event) =>
-      setHeight(event.endCoordinates.height),
-    );
-    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () =>
-      setHeight(0),
-    );
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
-  return height;
-}
 
 /**
  * Holds the toasts and draws them over its children. Put one around the app,

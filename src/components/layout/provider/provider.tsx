@@ -6,28 +6,36 @@ import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-conte
 import { Uniwind } from 'uniwind';
 
 import { ToastProvider, type ToastProviderProps } from '../../feedback/toast';
+import { SheetOnPhonesProvider } from '../../overlays/sheet/sheet-on-phones';
 
 export interface LurtProviderProps {
   children: ReactNode;
   /** Props of the `ToastProvider` inside. */
   toast?: Omit<ToastProviderProps, 'children'>;
+  /**
+   * Every select comes up as a sheet from the bottom edge on a phone, instead of
+   * opening under its field. @default false
+   */
+  sheetOnPhones?: boolean;
 }
 
 const styles = StyleSheet.create({ root: { flex: 1 } });
 
 /**
  * Everything the components need around them, in one: gestures, safe area,
- * toasts and bottom sheets. Put it once, around the whole app.
+ * toasts, bottom sheets and app-wide settings. Put it once, around the whole app.
  */
-export function LurtProvider({ children, toast }: LurtProviderProps) {
+export function LurtProvider({ children, toast, sheetOnPhones = false }: LurtProviderProps) {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         {/* Keeps the `*-safe` classes of Uniwind up to date. */}
         <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
-          <ToastProvider {...toast}>
-            <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
-          </ToastProvider>
+          <SheetOnPhonesProvider enabled={sheetOnPhones}>
+            <ToastProvider {...toast}>
+              <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+            </ToastProvider>
+          </SheetOnPhonesProvider>
         </SafeAreaListener>
       </SafeAreaProvider>
     </GestureHandlerRootView>
