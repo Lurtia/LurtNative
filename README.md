@@ -16,6 +16,15 @@ The package is not on npm yet.
 | `Card`, `CardTitle`, `CardDescription`, `CardActions`    | Four looks; can be one big button                                   |
 | `Badge`                                                  | Tones, variants, a status dot                                       |
 | `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`    | The web `Drawer` from the bottom edge                               |
+| `Modal`, `AlertDialog`                                   | A dialog, and one that asks to confirm                              |
+| `Drawer`                                                 | A panel from any edge, swiped away                                  |
+| `Menu`                                                   | Actions from the bottom on phones, by the trigger on tablets        |
+| `Popover`, `Picker`                                      | A small panel, and a searchable list, by any element                |
+| `ActionSheet`                                            | A short list of actions with a way out                              |
+| `CommandPalette`                                         | Search and run anything, full screen on phones                      |
+| `Alert`, `EmptyState`                                    | A message in the screen, and what shows where there is nothing      |
+| `ProgressBar`, `ProgressCircle`                          | Progress of a known length                                          |
+| `Spinner`, `Skeleton`, `SkeletonContent`                 | Waiting, and the outline of what is loading                         |
 | `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
 | `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
 | `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
@@ -165,9 +174,9 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
-- `Sheet` is the web `Drawer` with `side="bottom"`. The other sides are not here yet.
-- `sheetOnPhones` and `SheetOnPhonesProvider` reach only `Select` so far; the other popups they cover on the web are not here yet.
-- The `unavailable` prop of the web components is not here yet.
+- `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
+- The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
+- Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
 - `Sidebar` has no `SidebarAction`, item or group `action`, `href` or `toggleLabel` yet.
 - `AppBar`, `FloatingActionButton`, `SplitView`, `SafeArea`, `KeyboardAvoidingContainer` and `PullToRefresh` are for phones and tablets and have no web counterpart.
