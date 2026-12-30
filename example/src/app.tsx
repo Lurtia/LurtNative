@@ -7,6 +7,7 @@ import { BackHandler, View } from 'react-native';
 import { Uniwind } from 'uniwind';
 
 import '../global.css';
+import { DataScreen } from './data/screen';
 import './quiet';
 import { useShowcaseParams } from './params';
 import { Showcase } from './showcase';
@@ -23,6 +24,8 @@ export default function App() {
   // Opened or closed by hand; until then, as the link says.
   const [pressed, setStorybook] = useState<boolean | null>(null);
   const storybook = pressed ?? params.open === 'storybook';
+  const [pressedData, setData] = useState<boolean | null>(null);
+  const data = pressedData ?? params.open === 'data';
 
   useEffect(() => {
     if (params.theme) Uniwind.setTheme(params.theme);
@@ -43,8 +46,14 @@ export default function App() {
       <View className="flex-1 bg-bg">
         {!fontsLoaded ? null : storybook ? (
           <Storybook onClose={() => setStorybook(false)} />
+        ) : data ? (
+          <DataScreen section={params.section} onClose={() => setData(false)} />
         ) : (
-          <Showcase params={params} onStorybook={() => setStorybook(true)} />
+          <Showcase
+            params={params}
+            onData={() => setData(true)}
+            onStorybook={() => setStorybook(true)}
+          />
         )}
       </View>
     </LurtProvider>

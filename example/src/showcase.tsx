@@ -68,9 +68,11 @@ const Row = ({ children }: { children: ReactNode }) => (
 
 export function Showcase({
   params,
+  onData,
   onStorybook,
 }: {
   params: ShowcaseParams;
+  onData: () => void;
   onStorybook: () => void;
 }) {
   const toasts = useToastManager();
@@ -367,6 +369,9 @@ export function Showcase({
             >
               <Moon />
             </IconButton>
+            <Button variant="secondary" onPress={onData}>
+              Data
+            </Button>
             <Button variant="secondary" leftIcon={<BookOpen />} onPress={onStorybook}>
               Storybook
             </Button>
