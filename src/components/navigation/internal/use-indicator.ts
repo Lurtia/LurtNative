@@ -96,7 +96,7 @@ export function useIndicator(
           transitionProperty: travels ? ['transform', 'width', 'height', 'opacity'] : ['opacity'],
           transitionDuration: glide ? durations[duration] : durations.instant,
           transitionTimingFunction: standard,
-        } as ViewStyle)
+        } as object as ViewStyle)
       : null;
 
   return { measure, set, style, reduced };
