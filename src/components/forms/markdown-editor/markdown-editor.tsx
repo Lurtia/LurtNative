@@ -31,6 +31,7 @@ import { fade, stateTransition } from '../../../lib/motion';
 import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { useOneAtATime } from '../../../lib/use-one-at-a-time';
 import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
@@ -256,6 +257,14 @@ export function MarkdownEditor({
   const selection = useRef<Selection>({ start: value.length, end: value.length });
   // The selection to set once the input holds the text it belongs to.
   const wanted = useRef<Selection | null>(null);
+  // How many edits there have been, and how many of them this render knows of.
+  const edits = useRef(0);
+  const [edited, setEdited] = useState(0);
+  const emit = (next: string) => {
+    edits.current += 1;
+    setEdited(edits.current);
+    setValue(next);
+  };
 
   /**
    * `typed`: the text changed at the caret. A caret that only moves closes or
@@ -279,7 +288,7 @@ export function MarkdownEditor({
     text.current = applyEdit(text.current, edit);
     selection.current = edit.selection;
     wanted.current = edit.selection;
-    setValue(text.current);
+    emit(text.current);
     refresh(true);
   };
   useEffect(() => {
@@ -289,15 +298,19 @@ export function MarkdownEditor({
     input.current?.setSelection?.(next.start, next.end);
   });
 
-  // A value replaced from outside: the caret stays with its text.
+  // A value replaced from outside, or kept by a parent that refused an edit: the
+  // caret stays with its text.
   useLayoutEffect(() => {
-    if (value === text.current) return;
+    // Typed on since this was drawn: its value is the editor's own, a key behind.
+    if (edited !== edits.current || value === text.current) return;
     const { start, end } = selection.current;
     const from = mapOffset(text.current, value, start);
     selection.current = { start: from, end: Math.max(from, mapOffset(text.current, value, end)) };
     text.current = value;
+    // A caret still waiting belongs to the edit that was not taken.
+    wanted.current = null;
     setTrigger(null);
-  }, [value]);
+  }, [value, edited]);
 
   const change = (next: string) => {
     const before = text.current;
@@ -311,7 +324,7 @@ export function MarkdownEditor({
     selection.current = result.selection;
     // A caret still waiting to be set belongs to a text that was typed over.
     wanted.current = null;
-    setValue(next);
+    emit(next);
     refresh(true);
   };
 
@@ -350,9 +363,10 @@ export function MarkdownEditor({
   });
 
   const takesFiles = Boolean(onUpload && onPickFiles) && editable;
+  const oneAtATime = useOneAtATime();
   const pickFiles = async () => {
     if (!takesFiles) return;
-    const files = await onPickFiles!({ accept, multiple: true });
+    const files = await oneAtATime(() => onPickFiles!({ accept, multiple: true }));
     if (files?.length) uploads.add(files);
   };
   useImperativeHandle(actionsRef, () => ({ openFilePicker: () => void pickFiles() }));
