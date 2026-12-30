@@ -92,6 +92,19 @@ test('goes on after a digit that no hour or minute starts with', async () => {
   focus.mockRestore();
 });
 
+test('starts a box afresh when the digits in it arrived with the focus', async () => {
+  const onValueChange = jest.fn();
+  await render(<TimePicker type="typed" hourCycle="h12" onValueChange={onValueChange} />);
+  await type('Hour', '9');
+
+  // The 00 of the new time was not selected: the view adds the digit to it.
+  await type('Minute', '004');
+  expect(onValueChange).toHaveBeenLastCalledWith('09:04');
+  expect(screen.getByLabelText('Minute').props.value).toBe('4');
+  await type('Minute', '45');
+  expect(onValueChange).toHaveBeenLastCalledWith('09:45');
+});
+
 test('takes the closest time in place of a typed one outside its limits', async () => {
   const onValueChange = jest.fn();
   await render(

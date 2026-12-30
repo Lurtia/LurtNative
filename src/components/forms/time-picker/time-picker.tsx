@@ -293,7 +293,14 @@ function Box({
               if (left !== null) onType(left, true);
             }}
             onChangeText={(typed) => {
-              const digits = typed.replace(/\D/g, '').slice(-2);
+              let entered = typed.replace(/\D/g, '');
+              // The first digit after the focus starts afresh. The view selects what is
+              // there, but not what arrived with the focus, such as the 00 of a new time.
+              if (draft === null && part && entered.length > part.length) {
+                if (entered.startsWith(part)) entered = entered.slice(part.length);
+                else if (entered.endsWith(part)) entered = entered.slice(0, -part.length);
+              }
+              const digits = entered.slice(-2);
               waiting.current = null;
               setDraft(digits);
               if (digits === '') return;
