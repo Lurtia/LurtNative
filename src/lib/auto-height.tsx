@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from './animated';
+import { clip } from './clip';
 import { moveTransition } from './motion';
 
 /**
@@ -16,8 +17,8 @@ export function AutoHeight({ children }: { children: ReactNode }) {
 
   return (
     <AnimatedView
-      className="w-full overflow-hidden"
-      style={measured ? [{ height }, moveTransition(['height'], 'base', reduced)] : undefined}
+      className="w-full"
+      style={[clip, measured && [{ height }, moveTransition(['height'], 'base', reduced)]]}
     >
       {/*
         Out of the flow once measured: in it, Yoga lays nested views out within the
