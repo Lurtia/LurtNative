@@ -23,7 +23,8 @@ cd "$app"
 npm install
 npx expo install uniwind tailwindcss @gorhom/bottom-sheet \
   react-native-gesture-handler react-native-reanimated react-native-worklets \
-  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter
+  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter \
+  @expo-google-fonts/jetbrains-mono
 # After the others, so that npm does not pick their newest versions for it.
 npm install "$tarball"
 # A native app has no use for react-dom, which a web primitive would bring.

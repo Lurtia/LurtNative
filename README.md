@@ -80,7 +80,8 @@ In an Expo app:
 ```sh
 npx expo install @lurtia/lurt-native uniwind tailwindcss @gorhom/bottom-sheet \
   react-native-gesture-handler react-native-reanimated react-native-worklets \
-  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter
+  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter \
+  @expo-google-fonts/jetbrains-mono
 ```
 
 In an app without Expo:
@@ -148,14 +149,15 @@ With TypeScript, declare the CSS import once. The `className` types come from `u
 declare module '*.css';
 ```
 
-**3. Fonts.** The theme asks for Inter under one family name per weight: `Inter-Regular`, `Inter-Medium` and `Inter-SemiBold`. An Expo app loads them with `useFonts`, as in the next step. Without Expo, copy the files into the app under those names and link them:
+**3. Fonts.** The theme asks for Inter under one family name per weight, `Inter-Regular`, `Inter-Medium` and `Inter-SemiBold`, and for `JetBrainsMono-Regular` for code. `font-normal`, `font-medium` and `font-semibold` pick the Inter faces, as `weight` on `Text` does. `font-bold` takes SemiBold, the heaviest of them, until `--font-sans-bold` in an `@theme` block names another. An Expo app loads the fonts with `useFonts`, as in the next step. Without Expo, copy the files into the app under those names and link them:
 
 ```sh
-npm install -D @expo-google-fonts/inter
+npm install -D @expo-google-fonts/inter @expo-google-fonts/jetbrains-mono
 mkdir -p assets/fonts
 cp node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf assets/fonts/Inter-Regular.ttf
 cp node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf assets/fonts/Inter-Medium.ttf
 cp node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf assets/fonts/Inter-SemiBold.ttf
+cp node_modules/@expo-google-fonts/jetbrains-mono/400Regular/JetBrainsMono_400Regular.ttf assets/fonts/JetBrainsMono-Regular.ttf
 ```
 
 ```js
@@ -171,7 +173,11 @@ npx react-native-asset
 
 ```tsx
 // App.tsx
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+// Each face from its own path: the root of these packages brings all of them.
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
 import { Button, LurtProvider, SafeArea, useToastManager } from '@lurtia/lurt-native';
 import { useFonts } from 'expo-font';
 import { View } from 'react-native';
@@ -188,6 +194,7 @@ export default function App() {
     'Inter-Regular': Inter_400Regular,
     'Inter-Medium': Inter_500Medium,
     'Inter-SemiBold': Inter_600SemiBold,
+    'JetBrainsMono-Regular': JetBrainsMono_400Regular,
   });
   if (!loaded) return null;
 
@@ -203,7 +210,7 @@ export default function App() {
 }
 ```
 
-Without Expo, leave out `useFonts` and its two imports: the linked fonts are there from the start.
+Without Expo, leave out `useFonts` and the font imports: the linked fonts are there from the start.
 
 ## Testing with Jest
 
@@ -287,7 +294,7 @@ import * as Clipboard from 'expo-clipboard';
 
 `ChatComposer`, `MarkdownEditor` and `RichTextEditor` take `onPickFiles`, which opens a picker and answers with a list of `PickedFile` (`uri`, `name`, `size`, `mimeType`). `expoFilePicker().files` of `@lurtia/lurt-native/expo-pickers` is one: the file browser. Without it there is no attach button. Without a clipboard writer there is no copy button.
 
-`CodeBlock` draws code in `JetBrainsMono-Regular`; load it the same way as Inter, from `@expo-google-fonts/jetbrains-mono`.
+`CodeBlock` and the code of `Markdown` are drawn in `JetBrainsMono-Regular`, one of the fonts of the set up.
 
 ### Markdown and the editors
 
