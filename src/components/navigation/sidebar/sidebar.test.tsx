@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Folder, House } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Keyboard, Linking, Text, useWindowDimensions } from 'react-native';
+import { Keyboard, Linking, StyleSheet, Text, useWindowDimensions } from 'react-native';
 
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import {
@@ -158,6 +158,56 @@ test('stays beside the page on a tablet, where the page can work it too', async 
   for (const each of screen.getAllByRole('button', { name: 'Toggle sidebar' })) {
     expect(each).toBeCollapsed();
   }
+});
+
+/** Tells every box where it is, as the screen would, so that the pill knows its way. */
+async function layOut() {
+  const boxes = screen.root!.queryAll((node) => typeof node.props.onLayout === 'function');
+  for (const [index, box] of boxes.entries()) {
+    await fireEvent(box, 'layout', {
+      nativeEvent: { layout: { x: 0, y: index * 48, width: 240, height: 44 } },
+    });
+  }
+}
+
+const pill = () => screen.getByTestId('sidebar-pill', { includeHiddenElements: true });
+
+test('slides the highlight to the next item beside a page', async () => {
+  await render(<Screen />);
+  await layOut();
+  await fireEvent.press(item('Home'));
+  await fireEvent.press(item('Projects'));
+  expect(pill()).toHaveStyle({ opacity: 1 });
+  await act(() => jest.runAllTimers());
+  expect(pill()).toHaveStyle({ opacity: 0 });
+});
+
+test('leaves the highlight still in a drawer, which a choice closes', async () => {
+  windowOf(390);
+  await render(<Screen />);
+  await fireEvent.press(item('Open sidebar'));
+  await layOut();
+  await fireEvent.press(item('Home'));
+  await fireEvent.press(item('Open sidebar'));
+  await fireEvent.press(item('Projects'));
+  expect(pill()).toHaveStyle({ opacity: 0 });
+});
+
+test('moves to another variant and density instead of jumping', async () => {
+  const view = (props?: SidebarProps) => <Example {...props} />;
+  const rendered = await render(view());
+  const moved = (element: ReturnType<typeof item>): string[] =>
+    StyleSheet.flatten(element.props.style).transitionProperty;
+
+  // The names have to be those of the styles, or nothing moves.
+  expect(moved(item('Home'))).toEqual(['paddingStart', 'paddingEnd']);
+  expect(moved(screen.getByLabelText('Sidebar'))).toEqual(
+    expect.arrayContaining(['width', 'backgroundColor', 'boxShadow']),
+  );
+
+  await rendered.rerender(view({ variant: 'docked', density: 'compact' }));
+
+  expect(item('Home')).toHaveStyle({ paddingStart: 10, paddingEnd: 6 });
 });
 
 describe('links and actions', () => {
