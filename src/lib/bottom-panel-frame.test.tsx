@@ -1,0 +1,191 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type * as React from 'react';
+import type * as ReactNative from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+
+import { BottomPanel, type BottomPanelProps } from './bottom-panel';
+
+type Gestures = () => { handleOnEnd: (source: number, event: { velocityY: number }) => void };
+type Backdrop = React.ComponentType<object>;
+
+interface SheetProps {
+  ref: React.Ref<unknown>;
+  children: React.ReactNode;
+  containerComponent: React.ComponentType<{ children: React.ReactNode }>;
+  backdropComponent: Backdrop;
+  gestureEventsHandlersHook: Gestures;
+  animationConfigs: object;
+  accessibilityRole?: string | null;
+  accessibilityLabel?: string | null;
+}
+
+// A sheet that draws its parts and does nothing by itself.
+const mockSheet = {
+  props: [] as SheetProps[],
+  backdrop: {} as { pressBehavior?: unknown; onPress?: () => void },
+  end: jest.fn(),
+  dismiss: jest.fn(),
+  snapToIndex: jest.fn(),
+  position: 0,
+  keyboard: {
+    get: () => ({ status: 1, height: 696 }),
+    set: jest.fn<void, [{ height: number }]>(),
+  },
+  layout: {
+    state: { containerHeight: 812 },
+    modify: (change: (state: { containerHeight: number }) => unknown) => {
+      change(mockSheet.layout.state);
+    },
+  },
+};
+jest.mock('@gorhom/bottom-sheet', () => {
+  const { useImperativeHandle } = jest.requireActual<typeof React>('react');
+  const { Pressable: Grip, ScrollView } = jest.requireActual<typeof ReactNative>('react-native');
+  function Drag({ use }: { use: Gestures }) {
+    const { handleOnEnd } = use();
+    return <Grip testID="let-go" onPress={() => handleOnEnd(1, { velocityY: 0 })} />;
+  }
+  return {
+    BottomSheetModalProvider: ({ children }: { children: React.ReactNode }) => children,
+    BottomSheetModal: (props: SheetProps) => {
+      mockSheet.props.push(props);
+      useImperativeHandle(props.ref, () => ({
+        present: () => {},
+        dismiss: mockSheet.dismiss,
+        snapToIndex: mockSheet.snapToIndex,
+      }));
+      const Container = props.containerComponent;
+      const Dimmed = props.backdropComponent;
+      return (
+        <Container>
+          <Dimmed />
+          <Drag use={props.gestureEventsHandlersHook} />
+          {props.children}
+        </Container>
+      );
+    },
+    BottomSheetBackdrop: (props: typeof mockSheet.backdrop) => {
+      mockSheet.backdrop = props;
+      return null;
+    },
+    BottomSheetScrollView: ScrollView,
+    useGestureEventsHandlersDefault: () => ({ handleOnEnd: mockSheet.end }),
+    KEYBOARD_STATUS: { SHOWN: 1 },
+    useBottomSheetInternal: () => ({
+      enablePanDownToClose: true,
+      animatedPosition: { get: () => mockSheet.position },
+      animatedDetentsState: {
+        get: () => ({ highestDetentPosition: 400, closedDetentPosition: 800 }),
+      },
+      animatedKeyboardState: mockSheet.keyboard,
+      animatedLayoutState: mockSheet.layout,
+    }),
+  };
+});
+
+const reducedMotion = () =>
+  jest.spyOn(require('react-native-reanimated'), 'useReducedMotion').mockReturnValue(true);
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+  mockSheet.props = [];
+});
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+const last = () => mockSheet.props.at(-1)!;
+const wait = (ms = 50) => act(async () => jest.advanceTimersByTime(ms));
+/** The sheet says that it is up. */
+const comesUp = () =>
+  act(async () => {
+    (last() as unknown as { onChange: (index: number) => void }).onChange(0);
+    jest.advanceTimersByTime(50);
+  });
+
+const panel = (open: boolean, props: Partial<BottomPanelProps> = {}) => (
+  <BottomPanel open={open} onOpenChange={() => {}} {...props}>
+    <Text>Body</Text>
+  </BottomPanel>
+);
+
+const opacity = (testID = 'panel-frame') =>
+  StyleSheet.flatten(screen.getByTestId(testID, { includeHiddenElements: true }).props.style)
+    .opacity;
+
+test('under reduced motion, fades all of itself out before it goes', async () => {
+  reducedMotion();
+  const view = await render(panel(true));
+  await comesUp();
+  expect(opacity()).toBe(1);
+
+  await view.rerender(panel(false));
+  await view.rerender(panel(false));
+
+  expect(opacity()).toBe(0);
+  expect(mockSheet.dismiss).not.toHaveBeenCalled();
+  await wait(500);
+  expect(mockSheet.dismiss).toHaveBeenCalledTimes(1);
+});
+
+test('under reduced motion, begins to fade in only once it is up', async () => {
+  reducedMotion();
+  const view = await render(panel(true));
+  await view.rerender(panel(true));
+
+  // Still being put on the screen.
+  expect(opacity()).toBe(0);
+  await comesUp();
+  await view.rerender(panel(true));
+  expect(opacity()).toBe(1);
+});
+
+test('under reduced motion, a press on the backdrop asks, so that it can fade', async () => {
+  reducedMotion();
+  const onOpenChange = jest.fn();
+  await render(panel(true, { onOpenChange }));
+
+  // The sheet is not to close itself.
+  expect(mockSheet.backdrop.pressBehavior).toBe(0);
+  await act(async () => mockSheet.backdrop.onPress?.());
+
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
+
+test("a press on the backdrop is the sheet's own otherwise", async () => {
+  await render(panel(true));
+
+  expect(mockSheet.backdrop.pressBehavior).toBe('close');
+  expect(mockSheet.backdrop.onPress).toBeUndefined();
+});
+
+test('under reduced motion, one swiped away stays where it was let go, to fade', async () => {
+  reducedMotion();
+  const onOpenChange = jest.fn();
+  await render(panel(true, { onOpenChange }));
+  await comesUp();
+  mockSheet.position = 700;
+
+  await fireEvent.press(screen.getByTestId('let-go'));
+  await wait();
+
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(mockSheet.end).not.toHaveBeenCalled();
+  // This caller kept it open, so it goes back up.
+  expect(mockSheet.snapToIndex).toHaveBeenCalledWith(0);
+});
+
+test.each([
+  ['a short drag under reduced motion', true, 450],
+  ['a drag with motion', false, 700],
+])('the sheet settles %s itself', async (_name, reduced, position) => {
+  if (reduced) reducedMotion();
+  await render(panel(true));
+  mockSheet.position = position;
+
+  await fireEvent.press(screen.getByTestId('let-go'));
+
+  expect(mockSheet.end).toHaveBeenCalledTimes(1);
+});
