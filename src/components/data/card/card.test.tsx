@@ -43,6 +43,22 @@ test('does not press while disabled', async () => {
   expect(onPress).not.toHaveBeenCalled();
 });
 
+test('dims only a card that can be pressed', async () => {
+  await render(
+    <>
+      <Card testID="plain" disabled>
+        <CardTitle>Plan</CardTitle>
+      </Card>
+      <Card testID="button" interactive disabled aria-label="Team">
+        <CardTitle>Team</CardTitle>
+      </Card>
+    </>,
+  );
+
+  expect(screen.getByTestId('plain').props.className).not.toContain('opacity-45');
+  expect(screen.getByTestId('button').props.className).toContain('opacity-45');
+});
+
 test('takes a smaller corner inside another card', async () => {
   await render(
     <Card testID="outer">
