@@ -30,6 +30,7 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type LayoutChangeEvent,
 } from 'react-native';
 import Animated, {
   useAnimatedReaction,
@@ -53,6 +54,13 @@ import { useViewport, ViewportContext } from './windowed';
 /** From this width the sheet keeps to the middle instead of spanning the screen. */
 const wide = 640;
 const widest = 560;
+
+/**
+ * For content that is growing or shrinking in an open sheet, a step at a time:
+ * it is animated already, and the sheet keeps to each step. A spring would start
+ * anew at each and trail behind, leaving the end of the content off the screen.
+ */
+const inStep = { duration: 0 };
 
 /** How tall the area is that the sheet comes up in. */
 const AreaContext = createContext<number | undefined>(undefined);
@@ -252,6 +260,7 @@ export function BottomPanel({
   const [visibility] = useState(useSharedValue(1));
   const stack = usePanelStack();
   const id = useId();
+  const [resizing, setResizing] = useState(false);
   const [swipes, countSwipe] = useReducer((count: number) => count + 1, 0);
   const state = useRef<{
     open: boolean;
@@ -317,6 +326,24 @@ export function BottomPanel({
     state.current.onOpenChange(false);
     countSwipe();
   }, []);
+
+  // How tall the content is, and whether it has only just changed.
+  const content = useRef<{ height?: number; still?: ReturnType<typeof setTimeout> }>({});
+  const resized = useCallback((event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    const before = content.current.height;
+    content.current.height = height;
+    if (before === undefined || before === height || state.current.stage !== 'there') return;
+    // One change on its own, which the spring takes; a second hard on its heels
+    // is a step of an animation.
+    if (content.current.still !== undefined) setResizing(true);
+    clearTimeout(content.current.still);
+    content.current.still = setTimeout(() => {
+      content.current.still = undefined;
+      setResizing(false);
+    }, durations.instant);
+  }, []);
+  useEffect(() => () => clearTimeout(content.current.still), []);
 
   // It has left its place. Under reduce motion the sheet is there before it can
   // report a move, so only the change of its index is heard of.
@@ -439,7 +466,7 @@ export function BottomPanel({
       enableDynamicSizing={height === undefined}
       snapPoints={snapPoints}
       maxDynamicContentSize={room}
-      animationConfigs={springs.open}
+      animationConfigs={resizing ? inStep : springs.open}
       gestureEventsHandlersHook={useFadingGestures}
       style={{ marginHorizontal: margin }}
       // A tall sheet that rises for the keyboard stops under the status bar.
@@ -466,7 +493,7 @@ export function BottomPanel({
         {header ? (
           <View className={cn('bg-surface-raised', contentClassName)}>{header}</View>
         ) : null}
-        <View className={contentClassName}>
+        <View testID="panel-content" onLayout={resized} className={contentClassName}>
           <ViewportContext value={viewport}>{children}</ViewportContext>
         </View>
         <FitInsets top={insets.top} bottom={bottomInset} />

@@ -230,6 +230,29 @@ test('on Android, only the sheet on top is in reach of a screen reader', async (
   expect(page()).toBe('auto');
 });
 
+test('follows content that changes its height while it is up', async () => {
+  await render(panel(true));
+  await comesUp();
+  const grow = (height: number) =>
+    fireEvent(screen.getByTestId('panel-content'), 'layout', {
+      nativeEvent: { layout: { height } },
+    });
+  const spring = last().animationConfigs;
+
+  await grow(200);
+  expect(last().animationConfigs).toBe(spring);
+
+  // One change on its own is the spring's to animate.
+  await grow(240);
+  expect(last().animationConfigs).toBe(spring);
+
+  await grow(260);
+  expect(last().animationConfigs).toEqual({ duration: 0 });
+
+  await wait(500);
+  expect(last().animationConfigs).toBe(spring);
+});
+
 // The two below make up for what the sheet itself gets wrong after a rotation.
 
 test('keeps the sheet to the area that is left of its insets as they change', async () => {
