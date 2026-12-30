@@ -9,6 +9,7 @@ export {
 } from './components/data/card';
 export * from './components/data/chart';
 export * from './components/data/chat-composer';
+export * from './components/data/code-block';
 export * from './components/data/emoji-picker';
 export * from './components/feedback/toast';
 export {
@@ -33,3 +34,4 @@ export { bezier, fade, layout, movement, timing, type Duration, type Ease } from
 export * from './theme/tokens';
 export { useColor, useThemeName } from './theme/use-theme';
 export type { PickedFile, PickFiles, PickFilesRequest } from './lib/files';
+export { ClipboardProvider, type WriteText } from './lib/clipboard';
