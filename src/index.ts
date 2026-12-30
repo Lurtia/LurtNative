@@ -18,6 +18,7 @@ export {
 } from './components/forms/button';
 export { Checkbox, type CheckboxProps, type CheckboxSize } from './components/forms/checkbox';
 export type { FieldProps, FieldSize } from './components/forms/field';
+export * from './components/forms/controls';
 export * from './components/forms/select';
 export { Switch, type SwitchProps } from './components/forms/switch';
 export { TextField, type TextFieldProps } from './components/forms/text-field';
