@@ -34,7 +34,7 @@ import { useColor } from '../../../theme/use-theme';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Text } from '../../typography/text';
 import { usePressState } from '../button/use-press-state';
-import { FieldBox } from '../field/field-box';
+import { FieldBox, pickerRole } from '../field/field-box';
 import { useFieldControl } from '../field/field-context';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldTextSizes, type FieldSize } from '../field/field-styles';
@@ -382,7 +382,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
           focused={open}
           invalid={control.invalid}
           disabled={disabled}
-          accessibilityRole="combobox"
+          accessibilityRole={pickerRole}
           aria-label={control.label}
           accessibilityValue={{ text: several ? tags.map((tag) => tag.label).join(', ') : shown }}
           accessibilityHint={control.hint}

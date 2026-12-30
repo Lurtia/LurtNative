@@ -18,7 +18,7 @@ import { textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Text } from '../../typography/text';
-import { FieldBox } from '../field/field-box';
+import { FieldBox, pickerRole } from '../field/field-box';
 import { useFieldControl } from '../field/field-context';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldSizes, type FieldSize } from '../field/field-styles';
@@ -227,7 +227,7 @@ export function Select<Multiple extends boolean | undefined = false>({
           focused={open}
           invalid={control.invalid}
           disabled={disabled}
-          accessibilityRole="combobox"
+          accessibilityRole={pickerRole}
           accessibilityLabel={control.label}
           accessibilityValue={{ text: shownValue }}
           accessibilityHint={control.hint}

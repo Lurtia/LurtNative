@@ -62,7 +62,7 @@ test('offers slots and refuses the taken ones', async () => {
 
 test('writes the picked slot in the field and closes', async () => {
   await render(<TimeField label="Pick-up" type="slots" hourCycle="h12" slots={['14:30']} />);
-  const field = () => screen.getByRole('combobox', { name: 'Pick-up', ...hidden });
+  const field = () => screen.getByRole('button', { name: 'Pick-up', ...hidden });
 
   await fireEvent.press(field());
   await placePopup();

@@ -14,6 +14,7 @@ import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Text } from '../../typography/text';
 import { touchSlop } from '../button/button-styles';
 import { usePressState } from '../button/use-press-state';
+import { pickerRole } from '../field/field-box';
 import { OptionList } from '../select/option-list';
 import { toSections, type SelectOptions } from '../select/options';
 import { addonHeights, addonTextSizes, InputGroupContext } from './input-group-context';
@@ -91,7 +92,7 @@ export function InputAddonSelect({
     <View ref={trigger} collapsable={false}>
       <AnimatedPressable
         {...handlers}
-        accessibilityRole="combobox"
+        accessibilityRole={pickerRole}
         aria-label={ariaLabel}
         accessibilityValue={{ text }}
         accessibilityState={{ expanded: open, disabled }}

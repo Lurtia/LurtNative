@@ -70,7 +70,7 @@ test('writes the picked date in the field and closes', async () => {
   await draw(
     <DatePicker label="Due" today={today} locale={locale} onValueChange={onValueChange} />,
   );
-  const field = () => screen.getByRole('combobox', { name: 'Due', ...hidden });
+  const field = () => screen.getByRole('button', { name: 'Due', ...hidden });
   expect(field().props.accessibilityValue).toEqual({ text: 'Select a date' });
 
   await fireEvent.press(field());
@@ -90,7 +90,7 @@ test('writes a range in the field', async () => {
     />,
   );
 
-  expect(screen.getByRole('combobox').props.accessibilityValue).toEqual({
+  expect(screen.getByRole('button').props.accessibilityValue).toEqual({
     text: 'December 14, 2026 – December 18, 2026',
   });
 });

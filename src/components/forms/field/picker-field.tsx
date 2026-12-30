@@ -13,7 +13,7 @@ import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Text } from '../../typography/text';
-import { FieldBox } from './field-box';
+import { FieldBox, pickerRole } from './field-box';
 import { useFieldControl } from './field-context';
 import { fieldHint, FieldFrame, type FieldProps } from './field-frame';
 import { fieldSizes, fieldTextSizes, type FieldSize } from './field-styles';
@@ -110,7 +110,7 @@ export function PickerField({
           focused={open}
           invalid={control.invalid}
           disabled={disabled}
-          accessibilityRole="combobox"
+          accessibilityRole={pickerRole}
           accessibilityLabel={control.label}
           accessibilityValue={{ text: shown }}
           accessibilityHint={control.hint}
