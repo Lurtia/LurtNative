@@ -198,14 +198,17 @@ export function RichTextEditor({
   // The Markdown the parent has, and the Markdown the view would give back.
   const known = useRef(initial.markdown);
   const viewed = useRef(initial.viewed);
-  const [edited, setEdited] = useState(initial.markdown);
+  // How many edits there have been, and how many of them this render knows of.
+  const edits = useRef(0);
+  const [edited, setEdited] = useState(0);
 
   const changed = (html: string) => {
     const next = htmlToMarkdown(html, images);
     if (next === viewed.current) return;
     viewed.current = next;
     known.current = next;
-    setEdited(next);
+    edits.current += 1;
+    setEdited(edits.current);
     setValue(next);
   };
 
@@ -230,6 +233,8 @@ export function RichTextEditor({
 
   // After an edit too, so a value the parent refused to change stays put.
   useEffect(() => {
+    // Typed on since this was drawn: its value is the editor's own, a key behind.
+    if (edited !== edits.current) return;
     if (valueProp === undefined || valueProp === known.current) return;
     const html = markdownToHtml(valueProp, images);
     known.current = valueProp;

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { useLayoutEffect, useState } from 'react';
 import { Image } from 'react-native';
 
 import { enriched } from '../../../test/enriched';
@@ -56,6 +57,21 @@ describe('RichTextEditor', () => {
     await render(<RichTextEditor value="One" />);
     await fireEvent(view(), 'changeHtml', html('<p>One more</p>'));
     expect(enriched.setValue).toHaveBeenCalledWith('<html>\n<p>One</p>\n</html>');
+  });
+
+  it('does not take its own earlier value for one set from outside', async () => {
+    // The next key arrives once the parent has drawn the last one, and before
+    // the editor has had a look at what it drew.
+    function Typist() {
+      const [value, setValue] = useState('a');
+      useLayoutEffect(() => {
+        if (value === 'ab') view().props.onChangeHtml(html('<p>abc</p>'));
+      }, [value]);
+      return <RichTextEditor value={value} onValueChange={setValue} />;
+    }
+    await render(<Typist />);
+    await fireEvent(view(), 'changeHtml', html('<p>ab</p>'));
+    expect(enriched.setValue).not.toHaveBeenCalled();
   });
 
   it('formats from the toolbar and shows what is on', async () => {
