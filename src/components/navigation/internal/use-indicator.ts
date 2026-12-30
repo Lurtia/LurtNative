@@ -51,8 +51,10 @@ export function useIndicator(
   const reduced = useReducedMotion();
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
   const none = selected === null || selected === undefined;
-  // What was selected from the start appears without a fade.
-  const [empty] = useState(none);
+  // What was selected from the start appears without a fade; what is selected
+  // after nothing was fades in.
+  const [empty, setEmpty] = useState(none);
+  if (none && !empty) setEmpty(true);
   const [placement, setPlacement] = useState<Placement>({
     box: null,
     visible: false,

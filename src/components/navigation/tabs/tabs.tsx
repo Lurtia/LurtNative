@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentRef,
@@ -36,6 +37,7 @@ import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
 import { appear, InkIcon, inkTransition } from '../internal/ink';
 import { useIndicator, type Box } from '../internal/use-indicator';
+import { useSelection } from '../internal/use-selection';
 
 /** The Figma `Style` of the tabs. */
 export type TabsVariant = 'underline' | 'pill';
@@ -50,6 +52,8 @@ interface ListState {
   measure: (value: string) => (event: LayoutChangeEvent) => void;
   /** Which tab is under a finger or a pointer, for the fill below the indicator. */
   touch: (value: string, touched: boolean) => void;
+  /** Says that a tab is there, until it calls what this returns. */
+  join: (value: string, disabled: boolean) => () => void;
 }
 
 const TabsContext = createContext<TabsState | null>(null);
@@ -141,12 +145,14 @@ const underline = ({ x, y, width, height }: Box): Box => ({
 
 /**
  * The row of tabs. It scrolls sideways when they do not fit. Tabs that are added
- * or removed fade, and the others glide into place.
+ * or removed fade, and the others glide into place. When the selected one is
+ * removed, the one before it is selected, and `onValueChange` says so.
  */
 export function TabsList({ className, children, ...props }: TabsListProps) {
-  const { variant, value } = useTabs('TabsList');
+  const { variant, value, select } = useTabs('TabsList');
   const pill = variant === 'pill';
-  const indicator = useIndicator(value, pill ? {} : { shape: underline });
+  const { current, join, place: locate } = useSelection(value, select);
+  const indicator = useIndicator(current, pill ? {} : { shape: underline });
   const [touched, setTouched] = useState<string | null>(null);
   const highlight = useIndicator(touched, { glide: false, shape: pill ? undefined : underline });
   const reduced = useReducedMotion();
@@ -179,15 +185,16 @@ export function TabsList({ className, children, ...props }: TabsListProps) {
       const { x, width } = event.nativeEvent.layout;
       const first = !boxes.current.has(key);
       boxes.current.set(key, { x, width });
+      locate(key, event);
       place(key)(event);
       mark(key)(event);
       if (first && key === value) reveal(key, false);
     },
-    [place, mark, reveal, value],
+    [locate, place, mark, reveal, value],
   );
 
   return (
-    <ListContext value={{ measure, touch }}>
+    <ListContext value={{ measure, touch, join }}>
       <View
         {...props}
         accessibilityRole="tablist"
@@ -270,8 +277,13 @@ export function Tab({
   const pill = tabs.variant === 'pill';
   const active = tabs.value === value;
   const touched = (pressed || hovered) && !active && !disabled;
-  const { touch } = list;
-  useEffect(() => touch(value, touched), [touch, value, touched]);
+  const { touch, join } = list;
+  useLayoutEffect(() => join(value, disabled), [join, value, disabled]);
+  useEffect(() => {
+    touch(value, touched);
+    // One removed under a finger takes its fill with it.
+    return () => touch(value, false);
+  }, [touch, value, touched]);
 
   const ink: ColorToken = disabled ? 'disabled-text' : touched ? 'text' : 'text-muted';
   const activeInk: ColorToken = pill ? 'on-accent' : 'accent-text';
