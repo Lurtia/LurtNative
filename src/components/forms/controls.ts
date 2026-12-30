@@ -4,3 +4,4 @@ export * from './search-input';
 export * from './input-group';
 export * from './textarea';
 export * from './number-input';
+export * from './otp-input';
