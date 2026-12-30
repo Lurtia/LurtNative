@@ -3,8 +3,8 @@ import { View, type ViewProps } from 'react-native';
 
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { present } from '../../../lib/present';
-import { Collapse } from '../../feedback/shared/collapse';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { Text } from '../../typography/text';
 import { createDisclosure, Toggle, useDisclosure, type TriggerProps } from '../shared/toggle';
@@ -130,7 +130,7 @@ export function PopoverContent({
               </Text>
             </Crossfade>
           ) : null}
-          <Collapse shown={present(description)} gap={arrow ? 4 : 12}>
+          <Collapse open={present(description)} gap={arrow ? 4 : 12}>
             <Crossfade swapKey={textKey(description)}>
               <Text size={sheet ? 'md' : 'sm'} tone="muted">
                 {description}

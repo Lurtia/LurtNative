@@ -13,11 +13,11 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { AnimatedView } from '../../../lib/animated';
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { moveTransition, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
-import { Collapse } from '../../feedback/shared/collapse';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { Text } from '../../typography/text';
 import { Floating } from '../popover/floating';
@@ -122,7 +122,7 @@ function SubmenuItems({
 }: MenuContentProps & { submenu: SubmenuState }) {
   return (
     // It closes the gap above it with itself.
-    <Collapse shown={submenu.open} gap={4}>
+    <Collapse open={submenu.open} gap={4}>
       <SubmenuContext value={null}>
         <View role="menu" aria-label={label} className={cn('gap-1 ps-6', className)}>
           {children}
@@ -447,7 +447,7 @@ export function MenuGroup({
         </Text>
       ) : null}
       {children}
-      <Collapse shown={present(footnote)} gap={4}>
+      <Collapse open={present(footnote)} gap={4}>
         <Crossfade swapKey={textKey(footnote)}>
           <Text size="xs" tone="muted" className="px-3.5 py-1">
             {footnote}

@@ -2,11 +2,12 @@ import { CircleQuestionMark, Trash2, TriangleAlert } from 'lucide-react-native';
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { View, type GestureResponderEvent, type ViewProps } from 'react-native';
 
+import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { renderIcon } from '../../../lib/icon';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
-import { Collapse } from '../../feedback/shared/collapse';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { Button, type ButtonProps } from '../../forms/button/button';
 import { Heading, Text } from '../../typography/text';
@@ -303,15 +304,17 @@ export function AlertDialogContent({
                 </Crossfade>
               </View>
             )}
-            <Collapse shown={present(description)} contentClassName={centered ? 'pt-1.5' : 'pt-4'}>
+            <Collapse open={present(description)} className={centered ? 'pt-1.5' : 'pt-4'}>
               <Crossfade swapKey={textKey(description)}>
                 <Text size="md" tone="muted" className={cn(centered && 'text-center')}>
                   {description}
                 </Text>
               </Crossfade>
             </Collapse>
-            <Collapse shown={present(children)} contentClassName="gap-4 pt-4">
-              {children}
+            <Collapse open={present(children)}>
+              <AutoHeight>
+                <View className="gap-4 pt-4">{children}</View>
+              </AutoHeight>
             </Collapse>
             <View className={cn('gap-2 pt-4', !centered && 'flex-row flex-wrap justify-end')}>
               {centered ? confirmButton : cancelButton}
