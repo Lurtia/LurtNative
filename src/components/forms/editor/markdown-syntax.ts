@@ -7,7 +7,7 @@ import type { EditorMention, EditorUploadResult } from './types';
 const escapeLabel = (label: string) => label.replace(/[\\[\]]/g, '\\$&');
 
 /** A space or a parenthesis would end the address. */
-const escapeUrl = (url: string) =>
+export const escapeUrl = (url: string) =>
   url.replace(/[\s()<>]/g, (char) =>
     char === '(' ? '%28' : char === ')' ? '%29' : encodeURIComponent(char),
   );

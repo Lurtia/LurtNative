@@ -6,7 +6,8 @@
     "types": ["uniwind/types"],
     "paths": {
       "@lurtia/lurt-native": ["../src/index.ts"],
-      "@lurtia/lurt-native/markdown": ["../src/markdown.ts"]
+      "@lurtia/lurt-native/markdown": ["../src/markdown.ts"],
+      "@lurtia/lurt-native/rich-text-editor": ["../src/rich-text-editor.ts"]
     }
   },
   "include": ["src", ".rnstorybook", "../src"],

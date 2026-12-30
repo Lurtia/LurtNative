@@ -12,6 +12,7 @@ const resolve = config.resolver.resolveRequest;
 const entries = {
   '@lurtia/lurt-native': 'src/index.ts',
   '@lurtia/lurt-native/markdown': 'src/markdown.ts',
+  '@lurtia/lurt-native/rich-text-editor': 'src/rich-text-editor.ts',
 };
 config.resolver.resolveRequest = (context, moduleName, platform) =>
   Object.hasOwn(entries, moduleName)

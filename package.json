@@ -50,6 +50,10 @@
       "types": "./lib/markdown.d.ts",
       "default": "./lib/markdown.js"
     },
+    "./rich-text-editor": {
+      "types": "./lib/rich-text-editor.d.ts",
+      "default": "./lib/rich-text-editor.js"
+    },
     "./theme.css": "./src/styles/theme.css",
     "./package.json": "./package.json"
   },
