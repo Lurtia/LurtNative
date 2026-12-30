@@ -8,6 +8,7 @@ export {
   type CardProps,
 } from './components/data/card';
 export * from './components/data/chart';
+export * from './components/data/emoji-picker';
 export * from './components/feedback/toast';
 export {
   Button,
