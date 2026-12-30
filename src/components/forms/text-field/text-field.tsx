@@ -82,6 +82,8 @@ export interface TextFieldBaseProps extends TextFieldProps {
   endSlot?: ReactNode;
   /** Goes on the pill. */
   boxClassName?: string;
+  /** Goes on the input, after its own classes. */
+  inputClassName?: string;
   /** Goes around the input. */
   inputStyle?: ComponentProps<typeof AnimatedView>['style'];
 }
@@ -112,6 +114,7 @@ export function TextFieldBase({
   endSlot,
   boxClassName,
   inputStyle,
+  inputClassName,
   multiline,
   style,
   ref,
@@ -187,6 +190,7 @@ export function TextFieldBase({
             className={cn(
               'flex-1 p-0 font-sans web:outline-none',
               disabled ? 'text-disabled-text' : 'text-text',
+              inputClassName,
             )}
             // No line height: it puts the text of an input off centre on iOS.
             style={[
