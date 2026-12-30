@@ -8,7 +8,7 @@ import {
   type ComponentRef,
   type Ref,
 } from 'react';
-import { Platform, TextInput, type TextInputProps } from 'react-native';
+import { Platform, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { withUniwind } from 'uniwind';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -91,6 +91,9 @@ export function EditableTitle({
   const faint = useColor(disabled ? 'disabled-text' : 'text-subtle');
   const accent = useColor('accent');
   const locked = disabled || readOnly;
+  const shown = oneLine(draft ?? value);
+  // What the field and its copy that sizes it must share, or they wrap apart.
+  const look = cn(headingVariants({ level }), 'w-full px-3.5 py-0.5');
 
   const commit = () => {
     const next = typed.current?.trim();
@@ -118,55 +121,72 @@ export function EditableTitle({
       style={stateTransition(['borderColor', 'backgroundColor'], pressed)}
     >
       <AutoHeight>
-        <Input
-          {...props}
-          ref={input}
-          accessibilityRole="header"
-          aria-label={ariaLabel}
-          aria-disabled={disabled}
-          multiline
-          scrollEnabled={false}
-          submitBehavior="blurAndSubmit"
-          returnKeyType="done"
-          editable={!locked}
-          value={oneLine(draft ?? value)}
-          placeholder={placeholder}
-          placeholderTextColor={faint}
-          selectionColor={accent}
-          onChangeText={(text) => {
-            const next = oneLine(text);
-            typed.current = next;
-            setDraft(next);
-            onChangeText?.(next);
-          }}
-          onSubmitEditing={(event) => {
-            commit();
-            onSubmitEditing?.(event);
-          }}
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            commit();
-            onBlur?.(event);
-          }}
-          onPressIn={(event) => {
-            setPressed(true);
-            onPressIn?.(event);
-          }}
-          onPressOut={(event) => {
-            setPressed(false);
-            onPressOut?.(event);
-          }}
-          className={cn(
-            headingVariants({ level }),
-            'w-full px-3.5 py-0.5 web:outline-none',
-            disabled && 'text-disabled-text',
-          )}
-          style={[{ includeFontPadding: false, textAlignVertical: 'top' }, style]}
-        />
+        {/*
+          Sizes the field to its text: an input does not measure itself again
+          when the app changes what is in it.
+        */}
+        <View>
+          <Text
+            aria-hidden
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+            className={cn(look, 'opacity-0')}
+            style={[{ includeFontPadding: false }, style]}
+          >
+            {/* The space of no width keeps a line under an empty title. */}
+            {shown || placeholder}
+            {'\u200b'}
+          </Text>
+          <Input
+            {...props}
+            ref={input}
+            accessibilityRole="header"
+            aria-label={ariaLabel}
+            aria-disabled={disabled}
+            multiline
+            scrollEnabled={false}
+            submitBehavior="blurAndSubmit"
+            returnKeyType="done"
+            editable={!locked}
+            value={shown}
+            placeholder={placeholder}
+            placeholderTextColor={faint}
+            selectionColor={accent}
+            onChangeText={(text) => {
+              const next = oneLine(text);
+              typed.current = next;
+              setDraft(next);
+              onChangeText?.(next);
+            }}
+            onSubmitEditing={(event) => {
+              commit();
+              onSubmitEditing?.(event);
+            }}
+            onFocus={(event) => {
+              setFocused(true);
+              onFocus?.(event);
+            }}
+            onBlur={(event) => {
+              setFocused(false);
+              commit();
+              onBlur?.(event);
+            }}
+            onPressIn={(event) => {
+              setPressed(true);
+              onPressIn?.(event);
+            }}
+            onPressOut={(event) => {
+              setPressed(false);
+              onPressOut?.(event);
+            }}
+            className={cn(
+              look,
+              'absolute inset-0 web:outline-none',
+              disabled && 'text-disabled-text',
+            )}
+            style={[{ includeFontPadding: false, textAlignVertical: 'top' }, style]}
+          />
+        </View>
       </AutoHeight>
     </AnimatedView>
   );
