@@ -40,6 +40,7 @@ function Option({
   rich,
   animated,
   appear,
+  checks,
   onPick,
 }: {
   item: SelectOption;
@@ -49,12 +50,15 @@ function Option({
   rich: boolean;
   animated: boolean;
   appear: boolean;
+  /** With `multiple`, marks with a tick at the end instead of a box. */
+  checks: boolean;
   onPick: (value: string) => void;
 }) {
   const [pressed, setPressed] = useState(false);
   const check = useColor('accent');
   const disabled = item.disabled ?? false;
   const marked = selected && !multiple;
+  const boxed = multiple && !checks;
 
   return (
     <AnimatedPressable
@@ -72,22 +76,22 @@ function Option({
       layout={animated ? rowLayout : undefined}
       className={cn(
         'min-h-11 flex-row items-center rounded-lg py-2 ps-4 pe-3.5 web:outline-none web:pointer-fine:min-h-10',
-        multiple ? 'gap-2.5' : 'gap-2',
+        boxed ? 'gap-2.5' : 'gap-2',
         marked ? 'bg-accent-soft' : pressed ? 'bg-surface-hover' : 'bg-surface-raised',
       )}
       style={stateTransition(['backgroundColor'], pressed)}
     >
-      {multiple ? <CheckboxBox checked={selected} disabled={disabled} active={pressed} /> : null}
+      {boxed ? <CheckboxBox checked={selected} disabled={disabled} active={pressed} /> : null}
       {rich ? <Leading disabled={disabled}>{item.leading}</Leading> : null}
       <Text
         size="md"
-        weight={multiple || marked ? 'medium' : 'regular'}
+        weight={boxed || marked ? 'medium' : 'regular'}
         tone={disabled ? 'disabled' : marked ? 'accent' : 'default'}
         className="min-w-0 flex-1"
       >
         {item.label}
       </Text>
-      {multiple ? null : (
+      {boxed ? null : (
         // It keeps its room, so picking moves nothing.
         <AnimatedView
           className="size-4"
@@ -110,8 +114,10 @@ export function OptionList({
   multiple,
   rich,
   emptyMessage,
+  checks = false,
   onPick,
 }: {
+  checks?: boolean;
   sections: Section[];
   selected: string[];
   multiple: boolean;
@@ -159,6 +165,7 @@ export function OptionList({
               rich={rich}
               animated={animated}
               appear={animated && opened}
+              checks={checks}
               onPick={onPick}
             />
           ))}

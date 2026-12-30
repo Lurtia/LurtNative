@@ -10,3 +10,4 @@ export * from './radio';
 export * from './button-group';
 export * from './toggle';
 export * from './slider';
+export * from './tags-input';
