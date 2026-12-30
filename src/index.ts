@@ -9,6 +9,7 @@ export {
   cardVariants,
   type CardProps,
 } from './components/data/card';
+export * from './components/data/carousel';
 export * from './components/data/collapsible';
 export * from './components/data/color-dot';
 export * from './components/data/divider';
