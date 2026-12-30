@@ -945,7 +945,7 @@ export function SidebarItem({
         </AnimatedView>
       ) : null}
       <AnimatedView
-        className="h-6 min-w-0 flex-1 flex-row items-center overflow-hidden"
+        className="min-h-6 min-w-0 flex-1 flex-row items-center overflow-hidden"
         style={[
           { marginStart: boxed ? size.gap : 0, opacity: rail ? 0 : 1 },
           reshape(['marginStart'], ['opacity'], reduced),

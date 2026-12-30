@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { House, Plus } from 'lucide-react-native';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -16,6 +16,7 @@ import {
 } from './navigation/bottom-navigation/bottom-navigation';
 import { FloatingActionButton } from './navigation/floating-action-button/floating-action-button';
 import { Pagination } from './navigation/pagination/pagination';
+import { Sidebar, SidebarItem, SidebarNav } from './navigation/sidebar/sidebar';
 import { Tab, Tabs, TabsList } from './navigation/tabs/tabs';
 import { Markdown } from './typography/markdown/markdown';
 
@@ -97,6 +98,31 @@ test('text in a square or a bar of a set size stops growing where it would be cu
   capped('Home');
   capped('Create');
   capped(/^[A-Z][a-z]+ \d{4}$/);
+});
+
+test('a long page number grows only as far as its square', async () => {
+  await render(<Pagination testID="pager" count={1200} defaultPage={600} />);
+  // As on a phone, where nine squares share this.
+  await fireEvent(screen.getByTestId('pager'), 'layout', {
+    nativeEvent: { layout: { width: 300 } },
+  });
+
+  const number = screen.getByText('600', { includeHiddenElements: true });
+  expect(number.props.maxFontSizeMultiplier).toBe(1);
+});
+
+test('a row of the sidebar grows with what it holds', async () => {
+  await render(
+    <Sidebar aria-label="Main">
+      <SidebarNav>
+        <SidebarItem badge={<Badge testID="count">3</Badge>}>Inbox</SidebarItem>
+      </SidebarNav>
+    </Sidebar>,
+  );
+
+  let row = screen.getByTestId('count').parent;
+  while (row && !String(row.props.className).includes('flex-1 flex-row')) row = row.parent;
+  grows(row!.props.className);
 });
 
 test('the numbers of a list keep room for larger text', async () => {

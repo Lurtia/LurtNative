@@ -181,6 +181,8 @@ export function Pagination({
       ? wanted
       : Math.max(0, Math.min(wanted, Math.floor((room - gapSize * (slots - 1)) / slots)));
   const step = size + gapSize;
+  // The longest number stays inside its square.
+  const fit = Math.max(1, Math.min(maxScale, size / (String(total).length * 9 + 2)));
 
   // What the slots said last, to know which way the numbers are moving and which
   // of them are on their way out.
@@ -302,7 +304,7 @@ export function Pagination({
                 >
                   <AnimatedView entering={enter} className="flex-1 items-center justify-center">
                     <AnimatedText
-                      maxFontSizeMultiplier={maxScale}
+                      maxFontSizeMultiplier={fit}
                       className={cn(
                         'text-label-md',
                         disabled && typeof value === 'number'
