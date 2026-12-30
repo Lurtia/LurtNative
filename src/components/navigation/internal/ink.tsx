@@ -8,7 +8,11 @@ import { renderIcon } from '../../../lib/icon';
 import { durations, easings, type ColorToken } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 
-const standard = cubicBezier(...(easings.standard as unknown as [number, number, number, number]));
+const curve = (ease: keyof typeof easings) =>
+  cubicBezier(...(easings[ease] as unknown as [number, number, number, number]));
+const standard = curve('standard');
+// Late: the colour turns as the indicator gets there.
+const late = curve('exit');
 
 /**
  * The colour change of what a sliding indicator passes under: it turns as the
@@ -19,7 +23,7 @@ export function inkTransition(active: boolean, properties: string[] = ['color', 
   return {
     transitionProperty: properties,
     transitionDuration: active ? durations.base : durations.quick,
-    transitionTimingFunction: standard,
+    transitionTimingFunction: active ? late : standard,
   } as object;
 }
 
