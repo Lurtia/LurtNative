@@ -7,6 +7,7 @@ import { BackHandler, View } from 'react-native';
 import { Uniwind } from 'uniwind';
 
 import '../global.css';
+import { DataScreen } from './data/screen';
 import { FormsScreen } from './forms/screen';
 import './quiet';
 import { NavigationHost } from './navigation';
@@ -25,6 +26,8 @@ export default function App() {
   // Opened or closed by hand; until then, as the link says.
   const [pressed, setStorybook] = useState<boolean | null>(null);
   const storybook = pressed ?? params.open === 'storybook';
+  const [pressedData, setData] = useState<boolean | null>(null);
+  const data = pressedData ?? params.open === 'data';
   const [chosen, setForms] = useState<boolean | null>(null);
   const forms = chosen ?? params.screen === 'forms';
 
@@ -47,14 +50,17 @@ export default function App() {
       <View className="flex-1 bg-bg">
         {!fontsLoaded ? null : storybook ? (
           <Storybook onClose={() => setStorybook(false)} />
+        ) : data ? (
+          <DataScreen section={params.section} onClose={() => setData(false)} />
         ) : forms ? (
           <FormsScreen params={params} onBack={() => setForms(false)} />
         ) : (
           <NavigationHost open={params.open}>
             <Showcase
               params={params}
-              onStorybook={() => setStorybook(true)}
+              onData={() => setData(true)}
               onForms={() => setForms(true)}
+              onStorybook={() => setStorybook(true)}
             />
           </NavigationHost>
         )}

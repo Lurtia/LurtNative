@@ -71,10 +71,12 @@ const Row = ({ children }: { children: ReactNode }) => (
 
 export function Showcase({
   params,
+  onData,
   onStorybook,
   onForms,
 }: {
   params: ShowcaseParams;
+  onData: () => void;
   onStorybook: () => void;
   onForms: () => void;
 }) {
@@ -387,6 +389,9 @@ export function Showcase({
             >
               <Moon />
             </IconButton>
+            <Button variant="secondary" onPress={onData}>
+              Data
+            </Button>
             <Button variant="secondary" onPress={onForms}>
               Forms
             </Button>

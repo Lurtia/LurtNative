@@ -1,3 +1,5 @@
+export * from './components/data/accordion';
+export * from './components/data/avatar';
 export { Badge, badgeVariants, type BadgeProps } from './components/data/badge';
 export {
   Card,
@@ -7,6 +9,19 @@ export {
   cardVariants,
   type CardProps,
 } from './components/data/card';
+export * from './components/data/carousel';
+export * from './components/data/collapsible';
+export * from './components/data/color-dot';
+export * from './components/data/divider';
+export * from './components/data/filter-bar';
+export * from './components/data/list';
+export * from './components/data/reactions';
+export * from './components/data/scroll-area';
+export * from './components/data/sortable-list';
+export * from './components/data/swipeable-row';
+export * from './components/data/table';
+export * from './components/data/tag';
+export * from './components/data/virtual-list';
 export * from './components/feedback/alert';
 export * from './components/feedback/empty-state';
 export * from './components/feedback/progress';

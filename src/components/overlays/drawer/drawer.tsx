@@ -2,8 +2,8 @@ import { X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, View, type ViewProps } from 'react-native';
 
+import { Collapse } from '../../../lib/collapse';
 import { present } from '../../../lib/present';
-import { Collapse } from '../../feedback/shared/collapse';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button/icon-button';
 import { Heading, Text } from '../../typography/text';
@@ -171,9 +171,9 @@ export function DrawerContent({
         footer={
           // The gap above it is inside, so it comes and goes with it.
           <Collapse
-            shown={present(footer)}
-            className="-mt-3"
-            contentClassName="flex-row flex-wrap justify-end gap-2 pt-3"
+            open={present(footer)}
+            boxClassName="-mt-3"
+            className="flex-row flex-wrap justify-end gap-2 pt-3"
           >
             {footer}
           </Collapse>
@@ -185,7 +185,7 @@ export function DrawerContent({
           style={drawer.side === 'top' ? undefined : { flexGrow: 1 }}
           contentContainerClassName="p-1"
         >
-          <Collapse shown={present(description)} contentClassName={present(children) ? 'pb-3' : ''}>
+          <Collapse open={present(description)} className={present(children) ? 'pb-3' : ''}>
             <Crossfade swapKey={textKey(description)}>
               <Text size="md" tone="muted">
                 {description}

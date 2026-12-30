@@ -1,0 +1,85 @@
+import { cva } from 'class-variance-authority';
+
+import type { ColorToken } from '../../../theme/tokens';
+
+export type TagSize = 'sm' | 'md' | 'lg';
+export type TagTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
+
+/** The classes of a `Tag`, for another element that should look like one. */
+export const tagVariants = cva(
+  'max-w-full shrink-0 flex-row items-center gap-0.5 self-start overflow-hidden rounded-control',
+  {
+    variants: {
+      tone: {
+        neutral: 'bg-row',
+        accent: 'bg-accent-soft',
+        success: 'bg-success-soft',
+        warning: 'bg-warning-soft',
+        danger: 'bg-danger-soft',
+        info: 'bg-info-soft',
+      },
+      size: { sm: 'h-6 px-1.5', md: 'h-7 px-2', lg: 'h-8 px-2.5' },
+    },
+    defaultVariants: { tone: 'neutral', size: 'sm' },
+  },
+);
+
+interface Ink {
+  text: string;
+  token: ColorToken;
+  /** The fill of the whole pill while its X is pressed. */
+  pressed: string;
+  pressedText: string;
+  pressedToken: ColorToken;
+}
+
+export const tagInks: Record<TagTone, Ink> = {
+  neutral: {
+    text: 'text-text',
+    token: 'text',
+    pressed: 'bg-neutral-soft',
+    pressedText: 'text-text',
+    pressedToken: 'text',
+  },
+  accent: {
+    text: 'text-accent',
+    token: 'accent-text',
+    pressed: 'bg-accent',
+    pressedText: 'text-on-accent',
+    pressedToken: 'on-accent',
+  },
+  success: {
+    text: 'text-success',
+    token: 'success',
+    pressed: 'bg-success',
+    pressedText: 'text-on-success',
+    pressedToken: 'on-success',
+  },
+  warning: {
+    text: 'text-warning',
+    token: 'warning',
+    pressed: 'bg-warning',
+    pressedText: 'text-surface',
+    pressedToken: 'surface',
+  },
+  danger: {
+    text: 'text-danger',
+    token: 'danger',
+    pressed: 'bg-danger',
+    pressedText: 'text-on-danger',
+    pressedToken: 'on-danger',
+  },
+  info: {
+    text: 'text-info',
+    token: 'info',
+    pressed: 'bg-info',
+    pressedText: 'text-surface',
+    pressedToken: 'surface',
+  },
+};
+
+export const tagSizes: Record<TagSize, { text: string; icon: number; slop: number }> = {
+  sm: { text: 'text-label-xs', icon: 12, slop: 16 },
+  md: { text: 'text-label-sm', icon: 14, slop: 15 },
+  lg: { text: 'text-label-md', icon: 16, slop: 14 },
+};

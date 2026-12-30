@@ -13,13 +13,14 @@ import {
 import { AccessibilityInfo, Platform, TextInput, View } from 'react-native';
 import { withUniwind } from 'uniwind';
 
+import { AutoHeight } from '../../../lib/auto-height';
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
-import { Collapse } from '../../feedback/shared/collapse';
 import { LoadingLine } from '../../forms/field/loading-line';
 import { matches, toSections, type SelectOptions } from '../../forms/select/options';
 import { Text } from '../../typography/text';
@@ -275,10 +276,12 @@ export function Picker<Multiple extends boolean | undefined = false>({
         createUnavailable={createUnavailable}
         onCreate={create}
       />
-      <Collapse shown={present(footnote)}>
-        <Text size="xs" tone="muted" className="px-4 pt-2 pb-1">
-          {footnote}
-        </Text>
+      <Collapse open={present(footnote)}>
+        <AutoHeight>
+          <Text size="xs" tone="muted" className="px-4 pt-2 pb-1">
+            {footnote}
+          </Text>
+        </AutoHeight>
       </Collapse>
     </>
   );
