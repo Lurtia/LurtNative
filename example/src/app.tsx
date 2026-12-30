@@ -8,6 +8,7 @@ import { Uniwind } from 'uniwind';
 
 import '../global.css';
 import './quiet';
+import { NavigationHost } from './navigation';
 import { useShowcaseParams } from './params';
 import { RichScreen } from './rich/rich-screen';
 import { Showcase } from './showcase';
@@ -59,11 +60,13 @@ export default function App() {
         ) : rich ? (
           <RichScreen section={params.section} onClose={() => setRich(false)} />
         ) : (
-          <Showcase
-            params={params}
-            onStorybook={() => setStorybook(true)}
-            onRich={() => setRich(true)}
-          />
+          <NavigationHost open={params.open}>
+            <Showcase
+              params={params}
+              onStorybook={() => setStorybook(true)}
+              onRich={() => setRich(true)}
+            />
+          </NavigationHost>
         )}
       </View>
     </LurtProvider>
