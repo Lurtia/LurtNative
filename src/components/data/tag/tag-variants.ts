@@ -24,6 +24,15 @@ export const tagVariants = cva(
   },
 );
 
+/** The classes of a `ChoiceChip` that is off, for another element that should look like one. */
+export const choiceChipVariants = cva(
+  'max-w-full flex-row items-center justify-center self-start overflow-hidden rounded-control bg-row px-3.5 py-1',
+  {
+    variants: { size: { sm: 'min-h-7', md: 'min-h-8' } },
+    defaultVariants: { size: 'sm' },
+  },
+);
+
 interface Ink {
   text: string;
   token: ColorToken;

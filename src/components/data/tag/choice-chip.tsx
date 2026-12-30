@@ -7,7 +7,7 @@ import {
   type ComponentRef,
   type Ref,
 } from 'react';
-import type { PressableProps, View, ViewProps } from 'react-native';
+import type { PressableProps, StyleProp, View, ViewStyle } from 'react-native';
 
 import { AnimatedPressable, AnimatedText } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
@@ -17,10 +17,13 @@ import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
 import { TagGroupContext } from './tag-group-context';
+import { choiceChipVariants } from './tag-variants';
 
 export type ChoiceChipSize = 'sm' | 'md';
 
 export interface ChoiceChipProps extends Omit<PressableProps, 'children' | 'disabled' | 'style'> {
+  style?: StyleProp<ViewStyle>;
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** 28 or 32px high. @default 'sm' */
   size?: ChoiceChipSize;
@@ -32,13 +35,11 @@ export interface ChoiceChipProps extends Omit<PressableProps, 'children' | 'disa
   disabled?: boolean;
   /** The label. It names the chip, so keep it the same whether selected or not. */
   children?: ReactNode;
-  style?: ViewProps['style'];
-  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const sizes = {
-  sm: { box: 'min-h-7', text: 'text-label-sm', icon: 14, slop: 8 },
-  md: { box: 'min-h-8', text: 'text-label-md', icon: 16, slop: 6 },
+  sm: { text: 'text-label-sm', icon: 14, slop: 8 },
+  md: { text: 'text-label-md', icon: 16, slop: 6 },
 };
 
 /** A small on/off filter: a toggle button, selected when `pressed`. */
@@ -55,6 +56,7 @@ export function ChoiceChip({
   onPressOut,
   onHoverIn,
   onHoverOut,
+  style,
   ...props
 }: ChoiceChipProps) {
   const [selected, setSelected] = useControllableState(
@@ -90,8 +92,7 @@ export function ChoiceChip({
       aria-selected={selected}
       aria-disabled={disabled}
       className={cn(
-        'max-w-full flex-row items-center justify-center self-start overflow-hidden rounded-control px-3.5 py-1',
-        sizing.box,
+        choiceChipVariants({ size }),
         disabled
           ? 'bg-disabled-bg'
           : selected
@@ -104,10 +105,10 @@ export function ChoiceChip({
               ? 'bg-neutral-soft'
               : active
                 ? 'bg-row-hover'
-                : 'bg-row',
+                : undefined,
         className,
       )}
-      style={[stateTransition(['backgroundColor'], touch.pressed), props.style]}
+      style={[stateTransition(['backgroundColor'], touch.pressed), style]}
     >
       <Collapse horizontal open={selected} duration="quick" aria-hidden>
         <Check color={color} size={sizing.icon} style={{ marginEnd: 4 }} />
