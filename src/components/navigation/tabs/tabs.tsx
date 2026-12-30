@@ -102,11 +102,16 @@ export function Tabs({
   children,
   ...props
 }: TabsProps) {
-  const [value, select] = useControllableState<string | undefined>(
+  const [own, select] = useControllableState<string | undefined>(
     valueProp,
-    defaultValue ?? firstTab(children),
+    defaultValue,
     onValueChange as ((next: string | undefined) => void) | undefined,
   );
+  // Kept once there is one, though tabs that are loaded come after the first render.
+  const [first, setFirst] = useState(() => firstTab(children));
+  const arrived = first === undefined ? firstTab(children) : undefined;
+  if (arrived !== undefined) setFirst(arrived);
+  const value = own ?? first;
   const all = Children.toArray(children);
   const panels = all.filter((child) => isValidElement(child) && child.type === TabsPanel);
   const rest = all.filter((child) => !panels.includes(child));
@@ -115,7 +120,8 @@ export function Tabs({
     <TabsContext value={{ variant, value, select }}>
       <View {...props} className={cn('min-w-0 gap-4', className)}>
         {rest}
-        {panels.length > 0 ? (
+        {/* Also while there are no tabs yet, so that what comes eases in. */}
+        {panels.length > 0 || first === undefined ? (
           <AutoHeight>
             {/* The one shown from the start does not fade in. */}
             <LayoutAnimationConfig skipEntering>{panels}</LayoutAnimationConfig>

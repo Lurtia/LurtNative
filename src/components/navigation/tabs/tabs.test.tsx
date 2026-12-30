@@ -88,3 +88,33 @@ test('refuses a part outside its parent', async () => {
   await expect(render(<Tab value="a">A</Tab>)).rejects.toThrow('Tab must be inside Tabs');
   error.mockRestore();
 });
+
+test('selects the first of tabs that arrive after the first render', async () => {
+  function Loaded({ items }: { items: string[] }) {
+    return (
+      <Tabs>
+        <TabsList aria-label="Projects">
+          {items.map((item) => (
+            <Tab key={item} value={item}>
+              {item}
+            </Tab>
+          ))}
+        </TabsList>
+        {items.map((item) => (
+          <TabsPanel key={item} value={item}>
+            <Text>About {item}</Text>
+          </TabsPanel>
+        ))}
+      </Tabs>
+    );
+  }
+  const view = await render(<Loaded items={[]} />);
+
+  await view.rerender(<Loaded items={['Atlas', 'Borealis']} />);
+  expect(screen.getByRole('tab', { name: 'Atlas' })).toBeSelected();
+  expect(screen.getByText('About Atlas')).toBeOnTheScreen();
+
+  // One added in front later does not take the selection over.
+  await view.rerender(<Loaded items={['Aurora', 'Atlas', 'Borealis']} />);
+  expect(screen.getByRole('tab', { name: 'Atlas' })).toBeSelected();
+});
