@@ -15,6 +15,7 @@ import { withUniwind } from 'uniwind';
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { bezier, fade, stateTransition } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { unseen } from '../../../lib/unseen';
@@ -220,7 +221,7 @@ export function NumberInput({
   const inSheet = useBottomSheetInternal(true) !== null;
   const reduced = useReducedMotion();
   const control = useFieldControl({
-    name: ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error }),
     invalid: present(error),
     disabled: disabledProp,

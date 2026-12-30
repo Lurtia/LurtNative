@@ -5,7 +5,15 @@ import {
   type BottomSheetBackdropProps,
   type BottomSheetBackgroundProps,
 } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  type ReactNode,
+} from 'react';
 import { BackHandler, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   useAnimatedStyle,
@@ -83,6 +91,7 @@ export function BottomPanel({
   const overlay = useColor('overlay');
   const reduced = useReducedMotion();
   const visibility = useSharedValue(1);
+  const [swipes, countSwipe] = useReducer((count: number) => count + 1, 0);
   const state = useRef<{
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -124,7 +133,8 @@ export function BottomPanel({
     visibility.set(withTiming(0, timing('base', 'exit')));
     const timer = setTimeout(leave, durations.base);
     return () => clearTimeout(timer);
-  }, [open, reduced, visibility, show, leave]);
+    // `swipes`: it comes back when the caller keeps it open after one.
+  }, [open, swipes, reduced, visibility, show, leave]);
 
   const started = useCallback(
     (_from: number, to: number) => {
@@ -159,7 +169,10 @@ export function BottomPanel({
       });
     }
     // Closed by a swipe or the backdrop: the caller still thinks it is open.
-    else state.current.onOpenChange(false);
+    else {
+      state.current.onOpenChange(false);
+      countSwipe();
+    }
   }, [show]);
 
   // Around the whole sheet: what is behind it is out of a screen reader's reach,

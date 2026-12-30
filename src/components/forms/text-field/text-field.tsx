@@ -15,6 +15,7 @@ import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { textStyles } from '../../../theme/tokens';
@@ -129,7 +130,7 @@ export function TextFieldBase({
   const [focused, setFocused] = useState(false);
   const inSheet = useBottomSheetInternal(true) !== null;
   const field = useFieldControl({
-    name: ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error }),
     invalid: present(error),
     disabled: disabledProp,

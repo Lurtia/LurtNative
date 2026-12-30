@@ -13,6 +13,7 @@ import { withUniwind } from 'uniwind';
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, moveTransition, stateTransition, usePresenceMotion } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { unseen } from '../../../lib/unseen';
 import { useAnnouncement } from '../../../lib/use-announcement';
@@ -155,7 +156,7 @@ export function OtpInput({
   // One clock for the whole row.
   const wave = useCycle(1400);
   const control = useFieldControl({
-    name: ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error }),
     invalid: present(error),
     disabled: disabledProp,

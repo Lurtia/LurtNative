@@ -6,6 +6,7 @@ import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
@@ -120,7 +121,7 @@ export function PictureField({
   const source = typeof value === 'string' ? value : value?.uri;
   const [problem, setProblem] = useState<ReactNode>(null);
   const control = useFieldControl({
-    name: ariaLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? readText(label),
     invalid: present(error),
     disabled: disabledProp,
   });

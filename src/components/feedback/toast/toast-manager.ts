@@ -8,7 +8,10 @@ import type { ButtonProps } from '../../forms/button/button';
 export type ToastType =
   'neutral' | 'success' | 'warning' | 'danger' | 'error' | 'info' | 'loading' | (string & {});
 
-/** The button in a toast: `children` is its label. */
+/**
+ * The button in a toast: `children` is its label. A press runs it and closes the
+ * toast, unless it calls `event.preventDefault()`.
+ */
 export interface ToastActionProps extends Omit<ButtonProps, 'children'> {
   children?: ReactNode;
   /** The same as `onPress`, under the name of the web library. */

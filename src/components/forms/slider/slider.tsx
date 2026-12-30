@@ -17,6 +17,7 @@ import {
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { movement, stateTransition } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { Text } from '../../typography/text';
@@ -145,7 +146,7 @@ export function Slider<Picked extends SliderValue = number>({
     Math.min(max, Math.max(min, entry)),
   );
   const control = useFieldControl({
-    name: ariaLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? readText(label),
     hint: fieldHint({ helper, error }),
     invalid: present(error),
     disabled: disabledProp,

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { BackHandler } from 'react-native';
+import { BackHandler, Text } from 'react-native';
 
 import { Button } from '../../forms/button/button';
 import { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetProps } from './sheet';
@@ -81,4 +81,27 @@ test('follows its caller', async () => {
 
   await view.rerender(<Example open={false} />);
   expect(screen.queryByText('Filters')).not.toBeOnTheScreen();
+});
+
+test('is a dialog named by its title', async () => {
+  const view = await render(<Example defaultOpen />);
+  expect(screen.getByLabelText('Filters')).toHaveProp('role', 'dialog');
+  await view.unmount();
+
+  await render(
+    <Sheet defaultOpen>
+      <SheetContent title={<Text>Sort by</Text>} />
+    </Sheet>,
+  );
+  expect(screen.getByLabelText('Sort by')).toHaveProp('role', 'dialog');
+});
+
+test('comes back when its caller keeps it open', async () => {
+  const onOpenChange = jest.fn();
+  await render(<Example open onOpenChange={onOpenChange} />);
+
+  await fireEvent.press(screen.getByTestId('sheet-swipe-away', { includeHiddenElements: true }));
+
+  expect(onOpenChange).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('Filters')).toBeOnTheScreen();
 });

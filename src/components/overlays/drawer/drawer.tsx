@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, View, type ViewProps } from 'react-native';
 
 import { Collapse } from '../../../lib/collapse';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button/icon-button';
@@ -154,7 +155,7 @@ export function DrawerContent({
         floating={drawer.variant === 'floating'}
         dismissible={!drawer.disablePointerDismissal}
         handle={handle}
-        label={typeof title === 'string' ? title : undefined}
+        label={readText(title)}
         className={className}
         header={
           <View {...props} className="flex-row items-center gap-2">

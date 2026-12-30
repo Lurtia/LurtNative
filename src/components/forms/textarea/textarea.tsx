@@ -4,6 +4,7 @@ import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 import { withUniwind } from 'uniwind';
 
 import { cn } from '../../../lib/cn';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { textStyles } from '../../../theme/tokens';
@@ -68,7 +69,7 @@ export function Textarea({
   const [focused, setFocused] = useState(false);
   const inSheet = useBottomSheetInternal(true) !== null;
   const control = useFieldControl({
-    name: ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error }),
     invalid: present(error),
     disabled: disabledProp,

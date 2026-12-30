@@ -15,6 +15,7 @@ import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
 import { Collapse } from '../../../lib/collapse';
 import { moveTransition, stateTransition } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
@@ -432,7 +433,7 @@ export function MenuGroup({
     <View
       {...props}
       role="group"
-      aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
+      aria-label={ariaLabel ?? readText(label)}
       className={cn('gap-1', className)}
     >
       {present(label) ? (

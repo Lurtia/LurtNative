@@ -28,6 +28,7 @@ import { cn } from '../../../lib/cn';
 import type { PickFiles } from '../../../lib/files';
 import { GrowBox } from '../../../lib/grow-box';
 import { fade, stateTransition } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { durations, textStyles } from '../../../theme/tokens';
@@ -444,7 +445,7 @@ export function MarkdownEditor({
   };
 
   const invalid = present(error);
-  const name = ariaLabel ?? (typeof label === 'string' ? label : undefined);
+  const name = ariaLabel ?? readText(label);
   const minHeight = minRows * lineHeight + around;
   const maxHeight = maxRows * lineHeight + around;
   // As high as what it takes the place of, so the switch is calm.

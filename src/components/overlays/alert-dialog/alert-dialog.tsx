@@ -6,6 +6,7 @@ import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
 import { Collapse } from '../../../lib/collapse';
 import { renderIcon } from '../../../lib/icon';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
@@ -282,7 +283,7 @@ export function AlertDialogContent({
       sheet={sheet}
       width={centered ? 320 : 400}
       role="alertdialog"
-      label={typeof title === 'string' ? title : undefined}
+      label={readText(title)}
     >
       <SheetOnPhonesContext value={sheetOnPhones ?? sheet}>
         <AlertDialogContext value={dialog}>
