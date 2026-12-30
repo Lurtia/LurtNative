@@ -121,9 +121,11 @@ function Wheel({ value, onChange, limits, step, cycle, labels, disabled, readOnl
   const list = minuteList(step, value === null ? [] : [value % 60]);
   const now = new Date();
   // Where it stands while nothing is picked.
-  const [start] = useState(() =>
-    nearestAllowed(now.getHours() * 60 + now.getMinutes(), limits, list),
-  );
+  // On one of the minutes of the wheel, or it would show one and count another.
+  const [start] = useState(() => {
+    const minute = Math.max(...list.filter((each) => each <= now.getMinutes()), 0);
+    return nearestAllowed(now.getHours() * 60 + minute, limits, list);
+  });
   const shown = value ?? start;
   const hour = Math.floor(shown / 60);
   const minute = shown % 60;

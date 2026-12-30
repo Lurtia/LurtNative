@@ -19,6 +19,17 @@ test('turns its wheels with the adjust actions of a screen reader', async () => 
   expect(onValueChange.mock.calls).toEqual([['15:30'], ['15:25']]);
 });
 
+test('starts on a minute of the wheel while nothing is picked', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 0, 1, 14, 16) });
+  const onValueChange = jest.fn();
+  await render(<TimePicker hourCycle="h23" onValueChange={onValueChange} />);
+
+  await adjust('Hour', 'increment');
+
+  expect(onValueChange).toHaveBeenCalledWith('15:15');
+  jest.useRealTimers();
+});
+
 test('takes a typed time and a preset', async () => {
   const onValueChange = jest.fn();
   await render(<TimePicker type="typed" hourCycle="h23" onValueChange={onValueChange} />);

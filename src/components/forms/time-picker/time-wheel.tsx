@@ -208,7 +208,9 @@ export function WheelColumn({
         nestedScrollEnabled
         scrollEnabled={!disabled}
         showsVerticalScrollIndicator={false}
-        snapToInterval={row}
+        // One offset for each row: with an interval, Android rounds the height of a
+        // row to whole pixels and drifts further from it with every row.
+        snapToOffsets={Array.from({ length: count * copies }, (_, index) => index * row)}
         decelerationRate="fast"
         scrollEventThrottle={16}
         onScroll={onScroll}
