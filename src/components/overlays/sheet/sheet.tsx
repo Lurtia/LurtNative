@@ -19,6 +19,7 @@ interface SheetState {
   open: boolean;
   setOpen: (open: boolean) => void;
   variant: SheetVariant;
+  disablePointerDismissal: boolean;
 }
 
 const SheetContext = createContext<SheetState | null>(null);
@@ -39,6 +40,11 @@ export interface SheetProps {
    * @default 'edge'
    */
   variant?: SheetVariant;
+  /**
+   * A press outside and a swipe leave it open.
+   * @default false
+   */
+  disablePointerDismissal?: boolean;
   children: ReactNode;
 }
 
@@ -51,10 +57,15 @@ export function Sheet({
   defaultOpen = false,
   onOpenChange,
   variant = 'edge',
+  disablePointerDismissal = false,
   children,
 }: SheetProps) {
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
-  return <SheetContext value={{ open, setOpen, variant }}>{children}</SheetContext>;
+  return (
+    <SheetContext value={{ open, setOpen, variant, disablePointerDismissal }}>
+      {children}
+    </SheetContext>
+  );
 }
 
 export interface SheetTriggerProps extends PressableProps {
@@ -133,6 +144,7 @@ export function SheetContent({
       open={sheet.open}
       onOpenChange={sheet.setOpen}
       floating={sheet.variant === 'floating'}
+      dismissible={!sheet.disablePointerDismissal}
       handle={handle}
     >
       {/* The panel is drawn elsewhere in the tree, out of the reach of the context. */}
