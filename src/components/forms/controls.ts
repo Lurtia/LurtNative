@@ -14,3 +14,4 @@ export * from './tags-input';
 export * from './combobox';
 export * from './date-picker';
 export * from './time-picker';
+export * from './editable-title';
