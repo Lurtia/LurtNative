@@ -30,10 +30,18 @@ const inputPadding: Record<FieldSize, string> = { sm: 'px-2', md: 'px-3', lg: 'p
 
 const motion = fade('quick', 'fast');
 
+// A release build shortens the names of components, so each gets a number instead.
+const numbers = new WeakMap<object, number>();
+let last = 0;
+function numberOf(type: unknown) {
+  if (typeof type !== 'function' && (typeof type !== 'object' || type === null)) return type;
+  let number = numbers.get(type);
+  if (number === undefined) numbers.set(type, (number = ++last));
+  return number;
+}
+
 const kind = (addon: ReactNode) =>
-  isValidElement(addon)
-    ? `${(addon.type as { name?: string }).name ?? ''}:${addon.key ?? ''}`
-    : typeof addon;
+  isValidElement(addon) ? `${String(numberOf(addon.type))}:${addon.key ?? ''}` : typeof addon;
 
 /** The place of one addon. It eases to the width of what is put in it. */
 function Slot({ addon, size }: { addon: ReactNode; size: FieldSize }) {
