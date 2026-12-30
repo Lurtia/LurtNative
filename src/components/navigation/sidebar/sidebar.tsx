@@ -281,7 +281,7 @@ function Panel({
       opacity: reduced ? out : 1,
       transform: [{ translateX: side * (reduced ? (out > 0 ? 0 : -1) : out - 1) * width }],
     };
-  }, [progress, width, reduced, side]);
+  });
 
   return (
     <Animated.View pointerEvents="box-none" style={[style, moving]}>
