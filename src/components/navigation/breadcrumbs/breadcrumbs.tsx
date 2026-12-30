@@ -1,16 +1,21 @@
 import { ChevronRight } from 'lucide-react-native';
-import { Children, isValidElement, type ReactNode } from 'react';
+import { Children, isValidElement, useState, type ReactNode } from 'react';
 import { I18nManager, View, type PressableProps, type ViewProps } from 'react-native';
-import { FadeIn, LayoutAnimationConfig, ReduceMotion } from 'react-native-reanimated';
+import {
+  FadeIn,
+  LayoutAnimationConfig,
+  ReduceMotion,
+  useReducedMotion,
+} from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/animated';
-import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { bezier, fade, layout, stateTransition } from '../../../lib/motion';
 import { durations } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
+import { leave, resize, TrailSurface } from './trail-surface';
 
 export interface BreadcrumbsProps extends Omit<ViewProps, 'children'> {
   className?: string;
@@ -20,10 +25,22 @@ export interface BreadcrumbsProps extends Omit<ViewProps, 'children'> {
 
 /**
  * A trail of `Breadcrumb`s, which wraps onto more lines where it does not fit.
- * Crumbs that come and go fade, and the trail eases to its new size.
+ * The trail widens before a new crumb fades in, and a crumb that leaves fades out
+ * before the trail closes over it.
  */
 export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps) {
   const color = useColor('text-subtle');
+  const reduced = useReducedMotion();
+  const crumbs = Children.toArray(children).filter(isValidElement);
+
+  // Whether a crumb left in the same update, so that a new one waits for it too.
+  const keys = crumbs.map((crumb) => String(crumb.key));
+  const [trail, setTrail] = useState({ keys, left: false });
+  if (trail.keys.length !== keys.length || trail.keys.some((key, i) => key !== keys[i])) {
+    setTrail({ keys, left: trail.keys.some((key) => !keys.includes(key)) });
+  }
+  // Under reduced motion the trail changes size at once, so there is nothing to wait for.
+  const wait = (trail.left ? leave : 0) + (reduced ? 0 : resize);
 
   return (
     <View
@@ -32,42 +49,40 @@ export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps)
       {...props}
       className={cn('w-full items-start', className)}
     >
-      <AutoHeight>
+      <TrailSurface>
         <LayoutAnimationConfig skipEntering>
-          {/* 20px is a pill at one line, and stays concentric with the crumbs on more. */}
-          <AnimatedView
-            layout={layout()}
-            className="max-w-full flex-row flex-wrap items-center gap-1 self-start rounded-control-md bg-surface-inset p-1"
-          >
-            {Children.toArray(children)
-              .filter(isValidElement)
-              .map((crumb, index) => (
-                <AnimatedView
-                  key={crumb.key}
-                  // One that leaves is gone before the trail closes over it.
-                  {...fade('quick', 'instant')}
-                  layout={layout()}
-                  className="max-w-full shrink flex-row items-center gap-1"
+          {crumbs.map((crumb, index) => (
+            <AnimatedView
+              key={crumb.key}
+              entering={arrive(wait)}
+              exiting={fade('quick', 'fast').exiting}
+              layout={layout()}
+              className="max-w-full shrink flex-row items-center gap-1"
+            >
+              {index > 0 ? (
+                <View
+                  aria-hidden
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
                 >
-                  {index > 0 ? (
-                    <View
-                      aria-hidden
-                      accessibilityElementsHidden
-                      importantForAccessibility="no-hide-descendants"
-                      style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
-                    >
-                      <ChevronRight size={16} color={color} />
-                    </View>
-                  ) : null}
-                  {crumb}
-                </AnimatedView>
-              ))}
-          </AnimatedView>
+                  <ChevronRight size={16} color={color} />
+                </View>
+              ) : null}
+              {crumb}
+            </AnimatedView>
+          ))}
         </LayoutAnimationConfig>
-      </AutoHeight>
+      </TrailSurface>
     </View>
   );
 }
+
+const arrive = (wait: number) =>
+  FadeIn.duration(durations.quick)
+    .delay(wait)
+    .easing(bezier('enter'))
+    .reduceMotion(ReduceMotion.Never);
 
 export interface BreadcrumbProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
