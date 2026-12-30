@@ -260,6 +260,28 @@ test('on Android, only the sheet on top is in reach of a screen reader', async (
   expect(page()).toBe('auto');
 });
 
+test('on Android, heeds a keyboard a rotation left up with no field focused', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const listen = jest.spyOn(Keyboard, 'addListener');
+  const turns = jest.spyOn(Dimensions, 'addEventListener');
+  await render(panel(true));
+  const [, shown] = listen.mock.calls.find(([name]) => name === 'keyboardDidShow')!;
+  const show = () => act(async () => shown({ endCoordinates: { screenY: 578 } } as never));
+  const set = mockSheet.keyboard.set as unknown as jest.Mock<object, [(state: object) => object]>;
+
+  await show();
+  expect(set).not.toHaveBeenCalled();
+
+  const size = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  await act(async () => turns.mock.calls.forEach(([, turned]) => turned(size)));
+  await show();
+
+  // The sheet heeds it once some field is taken to be focused, and no other one is.
+  const update = set.mock.lastCall![0];
+  expect(update({ status: 2 })).toEqual({ status: 2, target: -1 });
+  expect(update({ target: 7 })).toEqual({ target: 7 });
+});
+
 test('carries the providers of the library into the sheet, which is drawn elsewhere', async () => {
   function Reader() {
     const write = useWriteText();

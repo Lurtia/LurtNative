@@ -86,21 +86,36 @@ function FitInsets({ top, bottom }: { top: number; bottom: number }) {
 }
 
 /**
- * Keeps right how much of the screen the keyboard takes. The sheet measures that
- * from the height the screen had as it mounted: after a rotation it would take
- * the keyboard for one taller than the screen, and lift the content out of sight.
+ * Keeps the sheet right about the keyboard after a rotation. It measures the
+ * keyboard from the height the screen had as it mounted, and would take it for
+ * one taller than the screen, lifting the content out of sight. And Android
+ * takes the focus off a field as the screen turns but leaves the keyboard up,
+ * which the sheet does not heed with no field focused: it would stay under it.
  */
 function FitKeyboard() {
   const keyboard = useBottomSheetInternal(true)?.animatedKeyboardState;
   const [taken, setTaken] = useState<number>();
 
   useEffect(() => {
+    let turned = false;
+    const turns = Dimensions.addEventListener('change', () => {
+      turned = true;
+    });
     const shown = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      ({ endCoordinates }) => setTaken(Dimensions.get('screen').height - endCoordinates.screenY),
+      ({ endCoordinates }) => {
+        setTaken(Dimensions.get('screen').height - endCoordinates.screenY);
+        // Any field will do for it to heed the keyboard: no real one is -1.
+        if (turned && Platform.OS === 'android') {
+          keyboard?.set((state) => ({ ...state, target: state.target ?? -1 }));
+        }
+      },
     );
-    return () => shown.remove();
-  }, []);
+    return () => {
+      turns.remove();
+      shown.remove();
+    };
+  }, [keyboard]);
 
   useAnimatedReaction(
     () => keyboard?.get(),
