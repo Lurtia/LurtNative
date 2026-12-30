@@ -48,3 +48,16 @@ test('keeps the picture it has while the next one loads', async () => {
 
   expect(screen.getAllByTestId('avatar-image', { includeHiddenElements: true })).toHaveLength(2);
 });
+
+test('drops the picture of the one before when the next one fails', async () => {
+  const images = () => screen.queryAllByTestId('avatar-image', { includeHiddenElements: true });
+  const view = await render(<Avatar initials="AK" src="https://example.com/anna.jpg" />);
+  await fireEvent(images()[0]!, 'load', {});
+
+  await view.rerender(<Avatar initials="MN" src="https://example.com/marek.jpg" />);
+  await fireEvent(images()[1]!, 'error', {});
+
+  expect(images().map((image) => image.props.source.uri)).toEqual([
+    'https://example.com/marek.jpg',
+  ]);
+});
