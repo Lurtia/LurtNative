@@ -14,6 +14,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   Keyframe,
+  LayoutAnimationConfig,
   ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
@@ -54,6 +55,8 @@ function toneOf(type: string | undefined): Tone {
 }
 
 const swap = fade('quick', 'fast');
+// The old words are gone before the new ones show, or they lie on each other.
+const arrive = fade('quick', 'fast').entering.delay(durations.fast);
 
 function ToneIcon({ tone }: { tone: Tone }) {
   const [Icon, token] = tones[tone];
@@ -88,7 +91,7 @@ function Line({ children, title }: { children: ReactNode; title?: boolean }) {
   return (
     <AnimatedView
       key={typeof children === 'string' ? children : 'node'}
-      entering={swap.entering}
+      entering={arrive}
       exiting={swap.exiting}
     >
       {typeof children === 'string' || typeof children === 'number' ? (
@@ -305,34 +308,39 @@ export function ToastCard({
               transitionTimingFunction: glide,
             }}
           >
-            <ToneIcon tone={toneOf(type)} />
-            <View className="min-w-0 flex-1 gap-0.5">
-              {present(title) ? <Line title>{title}</Line> : null}
-              {present(description) ? <Line>{description}</Line> : null}
-            </View>
-            {present(label) && actionProps ? (
-              <AnimatedView entering={swap.entering} exiting={swap.exiting}>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  {...actionProps}
-                  onPress={(event) => {
-                    actionProps.onPress?.(event);
-                    actionProps.onClick?.(event);
-                    if (!event?.defaultPrevented) dismiss();
-                  }}
-                >
-                  {label}
-                </Button>
-              </AnimatedView>
-            ) : null}
-            {data?.close === false ? null : (
-              <AnimatedView entering={swap.entering} exiting={swap.exiting}>
-                <IconButton variant="ghost-neutral" aria-label={closeLabel} onPress={dismiss}>
-                  <X />
-                </IconButton>
-              </AnimatedView>
-            )}
+            {/* Its parts cross-fade within a toast that stays. One that leaves does
+                so whole: theirs, being shorter, would cut its own off. */}
+            <LayoutAnimationConfig skipExiting>
+              <ToneIcon tone={toneOf(type)} />
+              {/* Kept in the native tree, or the skipping would not find its lines. */}
+              <View collapsable={false} className="min-w-0 flex-1 gap-0.5">
+                {present(title) ? <Line title>{title}</Line> : null}
+                {present(description) ? <Line>{description}</Line> : null}
+              </View>
+              {present(label) && actionProps ? (
+                <AnimatedView entering={swap.entering} exiting={swap.exiting}>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    {...actionProps}
+                    onPress={(event) => {
+                      actionProps.onPress?.(event);
+                      actionProps.onClick?.(event);
+                      if (!event?.defaultPrevented) dismiss();
+                    }}
+                  >
+                    {label}
+                  </Button>
+                </AnimatedView>
+              ) : null}
+              {data?.close === false ? null : (
+                <AnimatedView entering={swap.entering} exiting={swap.exiting}>
+                  <IconButton variant="ghost-neutral" aria-label={closeLabel} onPress={dismiss}>
+                    <X />
+                  </IconButton>
+                </AnimatedView>
+              )}
+            </LayoutAnimationConfig>
           </AnimatedView>
         </Animated.View>
       </GestureDetector>
