@@ -207,6 +207,25 @@ export function RichTextEditor({
     setValue(next);
   };
 
+  /**
+   * Markdown says nothing of the size of an image, which the view needs: asks
+   * each one for its own and shows the document again, if it is still as it was.
+   */
+  const measure = async () => {
+    const unknown = [...images].filter(([, image]) => !image.width);
+    if (!unknown.length) return;
+    const shown = viewed.current;
+    await Promise.all(
+      unknown.map(async ([url, image]) => images.set(url, { ...image, ...(await sizeOf(url)) })),
+    );
+    if (viewed.current === shown) input.current?.setValue(markdownToHtml(known.current, images));
+  };
+  useEffect(() => {
+    void measure();
+    // Only for the document it opens with; a new value measures its own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // After an edit too, so a value the parent refused to change stays put.
   useEffect(() => {
     if (valueProp === undefined || valueProp === known.current) return;
@@ -214,6 +233,9 @@ export function RichTextEditor({
     known.current = valueProp;
     viewed.current = htmlToMarkdown(html, images);
     input.current?.setValue(html);
+    void measure();
+    // `measure` reads only refs and the map.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valueProp, edited, images]);
 
   const [state, setState] = useState<OnChangeStateEvent>();

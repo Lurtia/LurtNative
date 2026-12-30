@@ -331,7 +331,9 @@ function segments(
       const url = attributes.src ?? '';
       const width = Number(attributes.width) || undefined;
       const height = Number(attributes.height) || undefined;
-      if (width && height) images.set(url, { ...images.get(url), width, height });
+      // The stand-in size says nothing: the image is still to be measured.
+      const real = width !== unknownImage.width || height !== unknownImage.height;
+      if (width && height && real) images.set(url, { ...images.get(url), width, height });
       return [{ text: '', marks, image: url, link }];
     }
     if (tag === 'mention') {

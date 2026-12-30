@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Image } from 'react-native';
 
 import { enriched } from '../../../test/enriched';
 import { RichTextEditor } from './rich-text-editor';
@@ -117,5 +118,18 @@ describe('RichTextEditor', () => {
     await render(<RichTextEditor onUpload={onUpload} onPickFiles={onPickFiles} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Attach file' }));
     expect(enriched.setLink).toHaveBeenCalledWith(0, 0, 'a.pdf', 'https://x.dev/a.pdf');
+  });
+});
+
+describe('RichTextEditor images', () => {
+  it('shows an image of the value at its own size', async () => {
+    const size = Promise.resolve({ width: 560, height: 280 });
+    (jest.spyOn(Image, 'getSize') as unknown as jest.Mock).mockReturnValue(size);
+    await render(<RichTextEditor defaultValue="![A cat](https://x.dev/cat.png)" />);
+    await waitFor(() =>
+      expect(enriched.setValue).toHaveBeenCalledWith(
+        '<html>\n<p><img src="https://x.dev/cat.png" width="280" height="140"/></p>\n</html>',
+      ),
+    );
   });
 });
