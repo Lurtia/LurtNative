@@ -287,10 +287,16 @@ export function Carousel({
                         label: slideLabel(Math.max(i, 0) + 1, count),
                       }}
                     >
-                      {type === 'peek' && !current ? (
-                        // A press on a neighbour brings it over.
-                        <Pressable accessible={false} onPress={() => goTo(i)} className="grow">
-                          <View pointerEvents="none" className="grow">
+                      {type === 'peek' ? (
+                        // A press on a neighbour brings it over. The one shown
+                        // has the same boxes around it, so that it keeps its
+                        // state when it moves aside.
+                        <Pressable
+                          accessible={false}
+                          onPress={current ? undefined : () => goTo(i)}
+                          className="grow"
+                        >
+                          <View pointerEvents={current ? 'auto' : 'none'} className="grow">
                             {entry.item}
                           </View>
                         </Pressable>
