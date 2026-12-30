@@ -2,7 +2,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useSharedValue, withTiming } from 'react-native-reanimated';
+import { LayoutAnimationConfig, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { timing, type Duration, type Ease } from '../../../lib/motion';
 import { durations } from '../../../theme/tokens';
@@ -87,17 +87,20 @@ export function OverlayModal({
       onShow={() => setOnScreen(true)}
     >
       <GestureHandlerRootView style={styles.fill}>
-        <View
-          testID="overlay"
-          style={styles.fill}
-          // On its way out it takes no more presses: they would act twice.
-          pointerEvents={open ? 'box-none' : 'none'}
-          accessibilityViewIsModal
-          onAccessibilityEscape={onRequestClose}
-        >
-          <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
-          <WindowToasts open={open && onScreen} />
-        </View>
+        {/* It has left by the time it is taken away: nothing in it leaves once more. */}
+        <LayoutAnimationConfig skipExiting>
+          <View
+            testID="overlay"
+            style={styles.fill}
+            // On its way out it takes no more presses: they would act twice.
+            pointerEvents={open ? 'box-none' : 'none'}
+            accessibilityViewIsModal
+            onAccessibilityEscape={onRequestClose}
+          >
+            <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+            <WindowToasts open={open && onScreen} />
+          </View>
+        </LayoutAnimationConfig>
       </GestureHandlerRootView>
     </Modal>
   );

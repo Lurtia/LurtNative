@@ -151,8 +151,6 @@ export interface ToastCardProps {
   clocks: Map<string, ToastClock>;
   /** Whether its clock runs and it is announced: one of its copies does so. */
   live: boolean;
-  /** It is just there, instead of coming in. */
-  still: boolean;
   /** `1` for a stack at the bottom, `-1` for one at the top. */
   direction: 1 | -1;
   /** How far from the edge it sits, past the ones nearer to it. */
@@ -173,7 +171,6 @@ export function ToastCard({
   toast,
   clocks,
   live,
-  still,
   direction,
   offset,
   onHeight,
@@ -284,7 +281,7 @@ export function ToastCard({
     // until they glide into its room.
     <AnimatedView
       pointerEvents="box-none"
-      entering={still ? undefined : motion.entering}
+      entering={motion.entering}
       exiting={motion.exiting}
       className={cn('absolute inset-x-0', alignment)}
       style={placed}

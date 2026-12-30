@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useId, useSyncExternalStore } from 'react';
 import { useWindowDimensions } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -86,8 +86,6 @@ function Stack({ window: here }: { window?: string }) {
 
   const live = windows.at(-1) === here;
   const covered = !live && (here === undefined || windows.includes(here));
-  // Those the app already shows are there as its window opens.
-  const [initial] = useState(() => (here === undefined ? [] : shown.map((toast) => toast.id)));
 
   // One that comes back later starts anew.
   const ids = shown.map((toast) => toast.id).join('\n');
@@ -134,7 +132,6 @@ function Stack({ window: here }: { window?: string }) {
           toast={toast}
           clocks={stage.clocks}
           live={live}
-          still={initial.includes(toast.id)}
           offset={offset}
           onHeight={stage.measure}
           alignment={align[side]}
@@ -164,5 +161,12 @@ export function WindowToasts({ open }: { open: boolean }) {
   const id = useId();
   const stage = context?.stage;
   useEffect(() => (open ? stage?.enter(id) : undefined), [open, stage, id]);
-  return context ? <Stack window={id} /> : null;
+  if (!context) return null;
+  return (
+    // Those of the app are in the same place, so as the window opens they are just
+    // there. One added later still comes in.
+    <LayoutAnimationConfig skipEntering>
+      <Stack window={id} />
+    </LayoutAnimationConfig>
+  );
 }
