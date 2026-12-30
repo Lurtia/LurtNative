@@ -28,6 +28,16 @@ The package is not on npm yet.
 | `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
 | `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
 | `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
+| `Tabs`, `SegmentedControl`                               | An indicator that slides to the choice                              |
+| `BottomNavigation`                                       | Destinations at the bottom, with an optional action                 |
+| `Sidebar`, `SidebarLayout`                               | A drawer on phones, a column that folds to a rail on tablets        |
+| `Breadcrumbs`, `Pagination`                              | The path to a page, and the pages of a list                         |
+| `AppBar`, `AppBarLargeTitle`                             | The top bar, with a large title that hands over on scroll           |
+| `FloatingActionButton`                                   | The main action of a screen, which folds its label away             |
+| `Stack`, `Grid`, `Container`                             | Even gaps, columns per breakpoint and page widths                   |
+| `SplitView`                                              | A list and its detail: side by side, or one at a time               |
+| `SafeArea`, `KeyboardAvoidingContainer`                  | Room for the notch, the home indicator and the keyboard             |
+| `PullToRefresh`                                          | The platform's spinner over a list, announced                       |
 | `SheetOnPhonesProvider`                                  | Turns selects into bottom sheets on phones                          |
 
 ## Install
@@ -168,6 +178,9 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
 - Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
+- `SidebarItem` has no `render`: with a router, go there in `onPress` and call its `event.preventDefault()`. A screen has no hover, so there is no `actionVisibility` either.
+- `Sidebar` keeps its own drawer in a `SidebarLayout`, which follows a finger from the edge of the screen; a `Drawer` only opens once it is asked to.
+- `AppBar`, `FloatingActionButton`, `SplitView`, `SafeArea`, `KeyboardAvoidingContainer` and `PullToRefresh` are for phones and tablets and have no web counterpart.
 
 ## Why Uniwind
 

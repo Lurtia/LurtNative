@@ -26,6 +26,7 @@ import { Uniwind } from 'uniwind';
 
 import { FeedbackShowcase } from './feedback-showcase';
 import { OverlaysShowcase } from './overlays-showcase';
+import { NavigationEntry } from './navigation';
 import type { ShowcaseParams } from './params';
 
 const fruit = [
@@ -398,6 +399,7 @@ export function Showcase({
             </View>
           ))}
         </View>
+        <NavigationEntry />
       </View>
     </ScrollView>
   );

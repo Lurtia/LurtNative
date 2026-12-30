@@ -7,10 +7,13 @@ import { useColor } from '../../../theme/use-theme';
 export function Backdrop({
   progress,
   onPress,
+  label,
 }: {
   progress: SharedValue<number>;
   /** Left out, a press on it does nothing. */
   onPress?: () => void;
+  /** Makes it a button of this name, where what it covers may have none of its own. */
+  label?: string;
 }) {
   const color = useColor('overlay');
   const style = useAnimatedStyle(() => ({ opacity: progress.value }));
@@ -18,9 +21,11 @@ export function Backdrop({
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color }, style]}>
       <Pressable
         testID="backdrop"
-        // What it covers has a button of its own, and takes the escape gesture.
-        accessible={false}
-        importantForAccessibility="no"
+        role={label === undefined ? undefined : 'button'}
+        aria-label={label}
+        // Without a name it is left to the button and the escape gesture of the panel.
+        accessible={label !== undefined}
+        importantForAccessibility={label === undefined ? 'no' : 'yes'}
         style={StyleSheet.absoluteFill}
         onPress={onPress}
       />
