@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { placePopup } from '../../../test/popup';
+import { PortalHost } from '../../../lib/portal';
+import { OverlayModal } from '../../overlays/shared/overlay-modal';
 import { Combobox } from './combobox';
 
 const options = [
@@ -67,4 +69,17 @@ test('with one value puts the name in the input, and drops it when emptied', asy
   await fireEvent.changeText(input(), '');
   await fireEvent(input(), 'blur');
   expect(onValueChange).toHaveBeenLastCalledWith(null);
+});
+
+test('draws its list in the window of a dialog, not behind it', async () => {
+  await render(
+    <PortalHost>
+      <OverlayModal open onRequestClose={() => {}}>
+        <Combobox aria-label="Wood" options={options} />
+      </OverlayModal>
+    </PortalHost>,
+  );
+  await open();
+
+  expect(within(screen.getByTestId('overlay')).getByRole('checkbox', { name: 'Oak' })).toBeTruthy();
 });

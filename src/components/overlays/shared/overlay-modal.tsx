@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LayoutAnimationConfig, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { timing, type Duration, type Ease } from '../../../lib/motion';
+import { PortalHost } from '../../../lib/portal';
 import { durations } from '../../../theme/tokens';
 import { WindowToasts } from '../../feedback/toast/toast-stack';
 
@@ -97,7 +98,10 @@ export function OverlayModal({
             accessibilityViewIsModal
             onAccessibilityEscape={onRequestClose}
           >
-            <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+            {/* For a list that is typed to: the host of the app is behind this window. */}
+            <PortalHost>
+              <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+            </PortalHost>
             <WindowToasts open={open && onScreen} />
           </View>
         </LayoutAnimationConfig>
