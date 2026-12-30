@@ -31,7 +31,7 @@ import { fade, stateTransition } from '../../../lib/motion';
 import { PillTabs } from '../../../lib/pill-tabs';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
-import { textStyles } from '../../../theme/tokens';
+import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
@@ -495,6 +495,8 @@ export function MarkdownEditor({
             style={[
               { opacity: writing ? 1 : 0 },
               stateTransition(['opacity']),
+              // Back from the preview it waits for that to fade: not both at once.
+              writing && { transitionDelay: durations.fast },
               !writing && { height: 0, overflow: 'hidden' },
             ]}
             accessibilityElementsHidden={!writing}
