@@ -2,7 +2,6 @@ import {
   BottomSheetBackdrop,
   BottomSheetModal,
   BottomSheetScrollView,
-  useBottomSheetTimingConfigs,
   type BottomSheetBackdropProps,
   type BottomSheetBackgroundProps,
 } from '@gorhom/bottom-sheet';
@@ -19,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { durations } from '../theme/tokens';
 import { useColor } from '../theme/use-theme';
 import { cn } from './cn';
-import { bezier, timing } from './motion';
+import { springs, timing } from './motion';
 
 /** From this width the sheet keeps to the middle instead of spanning the screen. */
 const wide = 640;
@@ -84,11 +83,6 @@ export function BottomPanel({
     state.current.onOpenChange = onOpenChange;
   });
 
-  const enter = useBottomSheetTimingConfigs({
-    duration: durations.slow,
-    easing: bezier('emphasized'),
-  });
-
   useEffect(() => {
     if (open) {
       state.current.shown = true;
@@ -100,8 +94,7 @@ export function BottomPanel({
       return;
     }
     if (!state.current.shown) return;
-    const dismiss = () =>
-      sheet.current?.dismiss({ duration: durations.base, easing: bezier('exit') });
+    const dismiss = () => sheet.current?.dismiss(springs.close);
     if (!reduced) {
       dismiss();
       return;
@@ -178,7 +171,7 @@ export function BottomPanel({
       enableDynamicSizing={height === undefined}
       snapPoints={snapPoints}
       maxDynamicContentSize={room}
-      animationConfigs={enter}
+      animationConfigs={springs.open}
       containerStyle={reduced ? (fadeStyle as object) : undefined}
       style={{ marginHorizontal: margin }}
       detached={floating}

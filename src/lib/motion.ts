@@ -60,6 +60,16 @@ export function moveTransition(properties: string[], duration: Duration, reduced
   } as object;
 }
 
+/**
+ * The springs of what a finger can throw, such as a sheet: they start from rest,
+ * keep the speed of a swipe and do not bounce. The web library has no token for
+ * them.
+ */
+export const springs = {
+  open: { mass: 1, stiffness: 160, damping: 26, overshootClamping: true },
+  close: { mass: 1, stiffness: 220, damping: 30, overshootClamping: true },
+} as const;
+
 /** Fades in and out, the `motion-fade` of the web library. Exits are shorter. */
 export function fade(enter: Duration = 'quick', exit: Duration = 'fast') {
   return {

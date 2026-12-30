@@ -49,4 +49,3 @@ export const BottomSheetScrollView = ScrollView;
 export const BottomSheetTextInput = TextInput;
 export const BottomSheetBackdrop = () => null;
 export const useBottomSheetInternal = () => useContext(Inside);
-export const useBottomSheetTimingConfigs = <Config,>(config: Config) => config;
