@@ -1,3 +1,12 @@
+export { Badge, badgeVariants, type BadgeProps } from './components/data/badge';
+export {
+  Card,
+  CardActions,
+  CardDescription,
+  CardTitle,
+  cardVariants,
+  type CardProps,
+} from './components/data/card';
 export {
   Button,
   IconButton,
