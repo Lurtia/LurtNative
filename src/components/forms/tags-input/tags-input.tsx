@@ -217,11 +217,11 @@ export function TagsInput({
               onChangeText?.(next);
               setRefusal(null);
               if (suggestions) setOpen(true);
-              if (!separator.test(next)) {
+              const parts = next.split(separator);
+              if (parts.length === 1) {
                 setText(next);
                 return;
               }
-              const parts = next.split(new RegExp(separator.source, 'g'));
               // Pasted all at once, the last one is a tag too.
               const pasted = next.length - text.length > 1;
               add(pasted ? parts : parts.slice(0, -1), pasted ? '' : parts.at(-1));

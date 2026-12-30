@@ -81,3 +81,13 @@ test('adds what is left when the field is left', async () => {
 
   expect(onValueChange).toHaveBeenCalledWith(['oak']);
 });
+
+test('splits by a separator of its own, whatever its flags', async () => {
+  const onValueChange = jest.fn();
+  await render(<TagsInput aria-label="Tags" separator={/x/gi} onValueChange={onValueChange} />);
+
+  await type('oakX');
+  await type('ashX');
+
+  expect(onValueChange).toHaveBeenLastCalledWith(['oak', 'ash']);
+});
