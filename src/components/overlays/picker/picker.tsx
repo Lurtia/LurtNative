@@ -218,9 +218,8 @@ export function Picker<Multiple extends boolean | undefined = false>({
 
   useEffect(() => {
     if (!open || loading || search === '') return;
-    AccessibilityInfo.announceForAccessibility(
-      count > 0 ? resultsMessage(count) : String(emptyMessage),
-    );
+    const said = count > 0 ? resultsMessage(count) : emptyMessage;
+    if (typeof said === 'string') AccessibilityInfo.announceForAccessibility(said);
   }, [open, loading, search, count, resultsMessage, emptyMessage]);
 
   const pick = (item: PickerOption) => {
