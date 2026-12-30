@@ -178,7 +178,8 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
 - Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
-- `Sidebar` has no `SidebarAction`, item or group `action`, `href` or `toggleLabel` yet.
+- `SidebarItem` has no `render`: with a router, go there in `onPress` and call its `event.preventDefault()`. A screen has no hover, so there is no `actionVisibility` either.
+- `Sidebar` keeps its own drawer in a `SidebarLayout`, which follows a finger from the edge of the screen; a `Drawer` only opens once it is asked to.
 - `AppBar`, `FloatingActionButton`, `SplitView`, `SafeArea`, `KeyboardAvoidingContainer` and `PullToRefresh` are for phones and tablets and have no web counterpart.
 
 ## Why Uniwind
