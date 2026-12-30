@@ -1,0 +1,12 @@
+node_modules/
+/lib/
+storybook-static/
+*.tsbuildinfo
+.DS_Store
+*.log
+.expo/
+uniwind-types.d.ts
+example/ios/
+example/android/
+example/.rnstorybook/storybook.requires.ts
+.serena/

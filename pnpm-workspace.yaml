@@ -1,0 +1,7 @@
+packages:
+  - example
+
+# Metro resolves one copy of react, react-native and the native modules.
+nodeLinker: hoisted
+
+onlyBuiltDependencies: []
