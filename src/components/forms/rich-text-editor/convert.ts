@@ -411,7 +411,12 @@ function emit(line: readonly Segment[], images: Images): string {
       const end = rest.findIndex((other) => other.link !== link);
       const run = end === -1 ? rest : rest.slice(0, end);
       const said = run.map((other) => other.text).join('');
-      if (run.every((other) => !other.marks.size && !other.image) && bare(said, link)) {
+      const next = line[at + run.length];
+      // Joined to a word on either side it would not be read as an address.
+      const apart =
+        /(?:^|[\s(])$/.test(out + pending) &&
+        (!next || (next.image === undefined && /^[.,;:!?)]*(?:\s|$)/.test(next.text)));
+      if (apart && run.every((other) => !other.marks.size && !other.image) && bare(said, link)) {
         run.forEach((other) => skip.add(other));
         close(0);
         out += pending + said;

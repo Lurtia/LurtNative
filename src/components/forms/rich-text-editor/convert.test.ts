@@ -62,6 +62,14 @@ describe('htmlToMarkdown', () => {
     expect(htmlToMarkdown(wrap('<p>1. not a list</p>'))).toBe('1\\. not a list');
   });
 
+  it('keeps an address that touches a word a link', () => {
+    const link = '<a href="https://x.dev">https://x.dev</a>';
+    const written = '[https://x.dev](https://x.dev)';
+    expect(htmlToMarkdown(wrap(`<p>see${link}</p>`))).toBe(`see${written}`);
+    expect(htmlToMarkdown(wrap(`<p>${link}now</p>`))).toBe(`${written}now`);
+    expect(htmlToMarkdown(wrap(`<p>(${link}), ok</p>`))).toBe('(https://x.dev), ok');
+  });
+
   it('makes no image of a link after an exclamation mark', () => {
     expect(htmlToMarkdown(wrap('<p>Hey!<a href="https://x.dev">site</a></p>'))).toBe(
       'Hey\\![site](https://x.dev)',
