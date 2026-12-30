@@ -14,3 +14,6 @@ export const fieldSizes: Record<
   md: { box: 'min-h-11 gap-2 px-[15px] web:pointer-fine:min-h-10', text: 'body-md', icon: 16 },
   lg: { box: 'min-h-12 gap-2 px-[19px]', text: 'body-lg', icon: 20 },
 };
+
+/** The same as sizes of `Text`. */
+export const fieldTextSizes = { sm: 'sm', md: 'md', lg: 'lg' } as const;

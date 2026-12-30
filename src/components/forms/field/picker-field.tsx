@@ -15,7 +15,7 @@ import { Text } from '../../typography/text';
 import { FieldBox } from './field-box';
 import { useFieldControl } from './field-context';
 import { fieldHint, FieldFrame, type FieldProps } from './field-frame';
-import { fieldSizes, type FieldSize } from './field-styles';
+import { fieldSizes, fieldTextSizes, type FieldSize } from './field-styles';
 import { LoadingLine } from './loading-line';
 
 /** What the fields that open a picker share. */
@@ -42,7 +42,6 @@ export interface PickerFieldProps extends FieldProps {
 }
 
 const motion = fade('quick', 'fast');
-const textSizes = { 'body-sm': 'sm', 'body-md': 'md', 'body-lg': 'lg' } as const;
 
 /**
  * A pill with an icon and a value that opens a picker under itself, or in a
@@ -130,7 +129,7 @@ export function PickerField({
               <AnimatedView key={text} entering={motion.entering} exiting={motion.exiting}>
                 <Text
                   numberOfLines={1}
-                  size={textSizes[sizing.text]}
+                  size={fieldTextSizes[size]}
                   tone={disabled ? 'disabled' : text ? 'default' : 'muted'}
                 >
                   {shown}

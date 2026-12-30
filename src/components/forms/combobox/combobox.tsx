@@ -36,7 +36,7 @@ import { usePressState } from '../button/use-press-state';
 import { FieldBox } from '../field/field-box';
 import { useFieldControl } from '../field/field-context';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
-import type { FieldSize } from '../field/field-styles';
+import { fieldTextSizes, type FieldSize } from '../field/field-styles';
 import { LoadingLine } from '../field/loading-line';
 import { OptionList } from '../select/option-list';
 import { matches, toSections, type SelectOption, type SelectOptions } from '../select/options';
@@ -394,19 +394,25 @@ export function Combobox<Multiple extends boolean | undefined = true>({
           ringClassName={tags.length > 0 ? 'rounded-control-sm' : undefined}
         >
           <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-1">
-            {tags.map((tag) => (
-              <TagChip
-                key={tag.value}
-                label={tag.label}
-                leading={tag.leading}
-                size={size}
-                disabled={disabled}
-                removeLabel={removeLabel}
-                onRemove={locked ? undefined : () => remove(tag.value)}
-              />
-            ))}
+            <LayoutAnimationConfig skipEntering>
+              {tags.map((tag) => (
+                <TagChip
+                  key={tag.value}
+                  label={tag.label}
+                  leading={tag.leading}
+                  size={size}
+                  disabled={disabled}
+                  removeLabel={removeLabel}
+                  onRemove={locked ? undefined : () => remove(tag.value)}
+                />
+              ))}
+            </LayoutAnimationConfig>
             {tags.length === 0 ? (
-              <Text numberOfLines={1} size="sm" tone={shown ? 'default' : 'muted'}>
+              <Text
+                numberOfLines={1}
+                size={fieldTextSizes[size]}
+                tone={disabled ? 'disabled' : shown ? 'default' : 'muted'}
+              >
                 {shown || placeholder}
               </Text>
             ) : null}
