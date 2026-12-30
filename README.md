@@ -292,6 +292,21 @@ import { RichTextEditor } from '@lurtia/lurt-native/rich-text-editor';
 
 Without Expo, use `npm install` for the same packages, with `react-native-enriched-html@~1.3.1`, and run `pod install` again.
 
+On React Native 0.89 without Expo, version 1.3.1 of the native view does not build for Android: CMake stops with `Unable to resolve full path of PCH-header`. Turning precompiled headers off gets past it:
+
+```groovy
+// android/app/build.gradle
+android {
+    defaultConfig {
+        externalNativeBuild {
+            cmake {
+                arguments "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
+            }
+        }
+    }
+}
+```
+
 `RichTextEditor` draws with the native text view of [react-native-enriched-html](https://github.com/software-mansion/react-native-enriched), so it needs a build of your own: it does not run in Expo Go. Its value is Markdown, but the view holds less than Markdown can say:
 
 - no `/` menu, and no `commands`;
