@@ -68,7 +68,8 @@ export function PullToRefresh({
         Math.max(0, shortest - (Date.now() - started)),
       );
     };
-    void Promise.resolve(onRefresh()).then(done, done);
+    // One that fails ends too, and is still reported as unhandled.
+    void new Promise((resolve) => resolve(onRefresh())).finally(done);
   };
 
   return cloneElement(children, {
