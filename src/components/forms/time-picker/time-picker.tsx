@@ -309,6 +309,9 @@ function Chip({
           disabled ? 'text-disabled-text' : selected ? 'text-on-accent' : 'text-text',
         )}
         maxFontSizeMultiplier={1.4}
+        // A time is one word, however wide the font.
+        numberOfLines={1}
+        adjustsFontSizeToFit
       >
         {text}
       </Text>
@@ -442,7 +445,7 @@ function Slots({
         <Chip
           key={slot.at}
           // Three to a row.
-          className="w-21"
+          className="w-21 px-1"
           text={formatTime(slot.at, cycle)}
           selected={slot.at === value}
           disabled={disabled || slot.disabled || !isAllowed(slot.at, limits)}
