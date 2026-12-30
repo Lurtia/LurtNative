@@ -267,6 +267,12 @@ State works controlled or uncontrolled, as on the web: `value` / `defaultValue` 
 </Sheet>
 ```
 
+### Style, size and large text
+
+The components take `className`, `style` and `ref`. `style` and `ref` go on the outermost view, and on the text input itself where there is one to type in. A control has a minimum height rather than a fixed one, so that it can grow with the system's text size: set `min-h-*` to change it. `buttonVariants`, `iconButtonVariants` and `choiceChipVariants` give the classes of those boxes, without their text.
+
+Text follows the system's size. Where there is no room to grow, as in `BottomNavigation`, `Sidebar`, `Pagination`, the month title of a calendar or the label of a `FloatingActionButton`, it stops at 1.2 to 1.4 times.
+
 ### Sheets on phones
 
 A `Select` opens under its field, or above it when there is no room below. To bring the options up from the bottom edge on a phone instead, as in the web library, give it `sheetOnPhones`, or set it for the whole app and let a single one say otherwise:
@@ -397,7 +403,7 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - The field of a date or time picker is not typed into, and there are no date presets.
 - `EditableTitle` saves on the done key or on leaving it; there is no Escape to put the old title back.
 - The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
-- `Table` turns each row into a card on a window under 640px; `layout="table"` keeps the columns, scrolled sideways. The web `NativeTable` is not here.
+- `Table` turns each row into a card on a window under 640px; `layout="table"` keeps the columns, scrolled sideways. The web `NativeTable` is not here. What a screen reader says about sorting is set with `sortByLabel` and `sortStateLabels`.
 - `FilterBar` opens the options of a chip in a sheet on phones; from 640 wide, in a menu by the chip.
 - `Reactions` does not show who reacted in a tooltip; it reads the names to screen readers. Its own picker is a short set of emoji, and `renderPicker` takes yours.
 - `VirtualList` and `Carousel` have no keyboard controls, and the thumb of a `ScrollArea` cannot be dragged.
@@ -420,6 +426,8 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 
 - In `RichTextEditor`, a bold or slanted word that ends in punctuation and touches the next letter, such as `**Note:**text`, is not read back as bold or slanted: Markdown needs a space there. `Markdown` shows the marks as typed.
 - In `MarkdownEditor`, keys typed within a few milliseconds of a return can get in before the list mark that was to follow. Nothing typed is lost.
+
+**Screen readers.** On iOS the field of a `RichTextEditor` is read with its name and its text, but not as a text field: the native view hides the part that would say so.
 
 **Keyboard.** On Android, `KeyboardAvoidingContainer` leaves part of a footer covered for about a frame while the keyboard comes up. On iOS it does not follow a keyboard that is dragged away.
 
