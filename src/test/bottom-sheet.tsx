@@ -4,6 +4,7 @@ import {
   createContext,
   Fragment,
   useContext,
+  useEffect,
   useImperativeHandle,
   useState,
   type ComponentType,
@@ -19,11 +20,13 @@ export const BottomSheetModalProvider = ({ children }: { children: ReactNode }) 
 export function BottomSheetModal({
   ref,
   children,
+  onAnimate,
   onDismiss,
   containerComponent: Container = Fragment,
 }: {
   ref?: Ref<{ present: () => void; dismiss: () => void }>;
   children: ReactNode;
+  onAnimate?: (from: number, to: number) => void;
   onDismiss?: () => void;
   containerComponent?: ComponentType<{ children?: ReactNode }>;
 }) {
@@ -33,6 +36,11 @@ export function BottomSheetModal({
     onDismiss?.();
   };
   useImperativeHandle(ref, () => ({ present: () => setShown(true), dismiss }));
+  // On its way up as soon as it is there.
+  useEffect(() => {
+    if (shown) onAnimate?.(-1, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown]);
   if (!shown) return null;
   return (
     <Container>

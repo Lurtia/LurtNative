@@ -77,33 +77,60 @@ export function BottomPanel({
   const overlay = useColor('overlay');
   const reduced = useReducedMotion();
   const visibility = useSharedValue(1);
-  const state = useRef({ open, shown: false, onOpenChange });
+  const state = useRef<{
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    stage: 'away' | 'coming' | 'there' | 'leaving';
+  }>({ open, onOpenChange, stage: 'away' });
   useLayoutEffect(() => {
     state.current.open = open;
     state.current.onOpenChange = onOpenChange;
   });
 
+  const show = useCallback(() => {
+    // One that is leaving comes back once it is gone.
+    if (state.current.stage === 'leaving') return;
+    if (state.current.stage === 'away') {
+      state.current.stage = 'coming';
+      if (reduced) visibility.set(0);
+      sheet.current?.present();
+    }
+    visibility.set(reduced ? withTiming(1, timing('slow', 'enter')) : 1);
+  }, [reduced, visibility]);
+
+  const leave = useCallback(() => {
+    state.current.stage = 'leaving';
+    sheet.current?.dismiss(springs.close);
+  }, []);
+
   useEffect(() => {
     if (open) {
-      state.current.shown = true;
-      sheet.current?.present();
-      if (reduced) {
-        visibility.value = 0;
-        visibility.value = withTiming(1, timing('slow', 'enter'));
-      }
+      show();
       return;
     }
-    if (!state.current.shown) return;
-    const dismiss = () => sheet.current?.dismiss(springs.close);
+    // One that has yet to come up cannot be dismissed; `started` does it.
+    if (state.current.stage !== 'there') return;
     if (!reduced) {
-      dismiss();
+      leave();
       return;
     }
     // Without motion nothing slides: it fades out, then goes.
-    visibility.value = withTiming(0, timing('base', 'exit'));
-    const timer = setTimeout(dismiss, durations.base);
+    visibility.set(withTiming(0, timing('base', 'exit')));
+    const timer = setTimeout(leave, durations.base);
     return () => clearTimeout(timer);
-  }, [open, reduced, visibility]);
+  }, [open, reduced, visibility, show, leave]);
+
+  const started = useCallback(
+    (_from: number, to: number) => {
+      if (state.current.stage !== 'coming' || to < 0) return;
+      state.current.stage = 'there';
+      // Closed before it came up. A frame later, so that it has left its place.
+      requestAnimationFrame(() => {
+        if (!state.current.open && state.current.stage === 'there') leave();
+      });
+    },
+    [leave],
+  );
 
   useEffect(() => {
     // The browser has no back button to listen to.
@@ -116,10 +143,18 @@ export function BottomPanel({
   }, [open]);
 
   const dismissed = useCallback(() => {
-    state.current.shown = false;
+    const asked = state.current.stage === 'leaving';
+    state.current.stage = 'away';
+    if (!state.current.open) return;
+    // Opened again while it was leaving.
+    if (asked) {
+      requestAnimationFrame(() => {
+        if (state.current.open) show();
+      });
+    }
     // Closed by a swipe or the backdrop: the caller still thinks it is open.
-    if (state.current.open) state.current.onOpenChange(false);
-  }, []);
+    else state.current.onOpenChange(false);
+  }, [show]);
 
   // Around the whole sheet: what is behind it is out of a screen reader's reach,
   // and its escape gesture closes it.
@@ -163,6 +198,7 @@ export function BottomPanel({
   return (
     <BottomSheetModal
       ref={sheet}
+      onAnimate={started}
       onDismiss={dismissed}
       // It would take the whole panel as one element for a screen reader.
       accessible={false}
