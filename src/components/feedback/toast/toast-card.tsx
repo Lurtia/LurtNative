@@ -115,7 +115,7 @@ const glide = cubicBezier(0.4, 0, 0.2, 1);
 // Made here: a gesture runs on the UI thread, which cannot call `timing` itself.
 const fadeAway = timing('base');
 // The others close the gap a toast leaves while it leaves it.
-const reflow = { duration: durations.slower, easing: curve, reduceMotion: ReduceMotion.System };
+const reflow = { duration: durations.slow, easing: curve, reduceMotion: ReduceMotion.System };
 
 function presence(direction: number, reduced: boolean) {
   if (reduced) {
@@ -128,11 +128,11 @@ function presence(direction: number, reduced: boolean) {
     entering: new Keyframe({
       0: { opacity: 0, transform: [{ translateY: direction * 80 }] },
       100: { opacity: 1, transform: [{ translateY: 0 }], easing: curve },
-    }).duration(durations.slower),
+    }).duration(durations.slow),
     exiting: new Keyframe({
       0: { opacity: 1, transform: [{ translateY: 0 }] },
       100: { opacity: 0, transform: [{ translateY: direction * 16 }], easing: curve },
-    }).duration(durations.slower),
+    }).duration(durations.slow),
   };
 }
 
