@@ -1,7 +1,9 @@
-import { cloneElement, useEffect, useRef, useState, type ReactElement } from 'react';
-import { AccessibilityInfo, RefreshControl, type RefreshControlProps } from 'react-native';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { AccessibilityInfo, Platform, type RefreshControlProps } from 'react-native';
 
-import { useColor } from '../../../theme/use-theme';
+import { GesturePull } from './gesture-pull';
+import type { List } from './list';
+import { NativePull } from './native-pull';
 
 export interface PullToRefreshProps {
   /**
@@ -25,8 +27,9 @@ export interface PullToRefreshProps {
 const shortest = 600;
 
 /**
- * Pull down to load again, with the indicator of the platform in the colours of
- * the theme.
+ * Pull down to load again, with the Spinner of the library as the indicator. On
+ * iOS the gesture is that of the platform; on Android it needs the
+ * `GestureHandlerRootView` that `LurtProvider` gives.
  */
 export function PullToRefresh({
   onRefresh,
@@ -36,8 +39,6 @@ export function PullToRefresh({
   doneLabel = 'Updated',
   children,
 }: PullToRefreshProps) {
-  const accent = useColor('accent');
-  const surface = useColor('surface-raised');
   const [busy, setBusy] = useState(false);
   const refreshing = refreshingProp ?? busy;
   const mounted = useRef(true);
@@ -72,16 +73,10 @@ export function PullToRefresh({
     void new Promise((resolve) => resolve(onRefresh())).finally(done);
   };
 
-  return cloneElement(children, {
-    refreshControl: (
-      <RefreshControl
-        refreshing={refreshing}
-        onRefresh={refresh}
-        enabled={!disabled}
-        tintColor={accent}
-        colors={[accent]}
-        progressBackgroundColor={surface}
-      />
-    ),
-  });
+  const Pull = Platform.OS === 'android' ? GesturePull : NativePull;
+  return (
+    <Pull refreshing={refreshing} onRefresh={refresh} disabled={disabled}>
+      {children as List}
+    </Pull>
+  );
 }

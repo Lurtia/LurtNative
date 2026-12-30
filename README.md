@@ -63,7 +63,7 @@ The package is not on npm yet.
 | `Stack`, `Grid`, `Container`                                | Even gaps, columns per breakpoint and page widths                   |
 | `SplitView`                                                 | A list and its detail: side by side, or one at a time               |
 | `SafeArea`, `KeyboardAvoidingContainer`                     | Room for the notch, the home indicator and the keyboard             |
-| `PullToRefresh`                                             | The platform's spinner over a list, announced                       |
+| `PullToRefresh`                                             | The `Spinner` over a list pulled down, announced                    |
 | `SheetOnPhonesProvider`                                     | Turns selects into bottom sheets on phones                          |
 | `BarChart`, `LineChart`, `ScatterChart`                     | Read by touch and by a screen reader                                |
 | `EmojiPicker`                                               | Search by name, for a sheet or a screen                             |
