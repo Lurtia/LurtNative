@@ -78,6 +78,12 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.17.0(jiti@2.7.0))
+      expo-document-picker:
+        specifier: ~58.0.5
+        version: 58.0.5(expo@58.1.5)
+      expo-image-picker:
+        specifier: ~58.0.10
+        version: 58.0.10(expo@58.1.5)
       globals:
         specifier: ^17.15.1
         version: 17.15.1
@@ -159,9 +165,15 @@ importers:
       expo:
         specifier: ~58.1.5
         version: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-document-picker:
+        specifier: ~58.0.5
+        version: 58.0.5(expo@58.1.5)
       expo-font:
         specifier: ~58.0.12
         version: 58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      expo-image-picker:
+        specifier: ~58.0.10
+        version: 58.0.10(expo@58.1.5)
       expo-status-bar:
         specifier: ~58.0.6
         version: 58.0.6(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -3077,6 +3089,11 @@ packages:
       expo: '*'
       react-native: '*'
 
+  expo-document-picker@58.0.5:
+    resolution: {integrity: sha512-DHv8GhjDwu2BbDWhV2j52iaqwWsA9P7n5nAwreiKRGQSxv0wpF/C0Cqpqj1B72io8E2KXddwxxKPWVPlV/kgtA==}
+    peerDependencies:
+      expo: '*'
+
   expo-file-system@58.0.18:
     resolution: {integrity: sha512-x8gMl8RBXXyJQQ1LYQj3QzIJEwwyKuu3FSzbUTeQRyk5qBjAZ8BfiDT2qJob45mPx5iBCPzCiQkmw4xeI3SR4Q==}
     peerDependencies:
@@ -3089,6 +3106,16 @@ packages:
       expo: '*'
       react: '*'
       react-native: '*'
+
+  expo-image-loader@58.0.3:
+    resolution: {integrity: sha512-zlHudxC8OObyqCHmvdxJqURI7886KJ0cUJyn7R/a8FOD9fP837xKDN+u4SIt7XsSSVPNXzMd4Y7mN0pmup8NGA==}
+    peerDependencies:
+      expo: '*'
+
+  expo-image-picker@58.0.10:
+    resolution: {integrity: sha512-yqQC9UYMWSUxk6U0jaS1vE1w+b9Ru0FJmQ3KjUf9Q9oVg5xBxmg8+Ts+usazMAuPoskNIXJ++VZ+uK6br9yUGQ==}
+    peerDependencies:
+      expo: '*'
 
   expo-keep-awake@58.0.4:
     resolution: {integrity: sha512-zXJJRBwMpWl2Q2Aj9rksMe1ncz6aphOPqYnG3rTkCFALZiM22xQCqpQqBloDcQ6g4RdGTy++lRnsDX7MWpK1qw==}
@@ -8245,6 +8272,10 @@ snapshots:
       - supports-color
       - typescript
 
+  expo-document-picker@58.0.5(expo@58.1.5):
+    dependencies:
+      expo: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+
   expo-file-system@58.0.18(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)):
     dependencies:
       expo: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -8255,6 +8286,15 @@ snapshots:
       expo: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       react: 19.3.0
       react-native: 0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)
+
+  expo-image-loader@58.0.3(expo@58.1.5):
+    dependencies:
+      expo: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+
+  expo-image-picker@58.0.10(expo@58.1.5):
+    dependencies:
+      expo: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-image-loader: 58.0.3(expo@58.1.5)
 
   expo-keep-awake@58.0.4(expo@58.1.5)(react@19.3.0):
     dependencies:

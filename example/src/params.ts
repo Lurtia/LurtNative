@@ -12,6 +12,8 @@ export interface ShowcaseParams {
   open?: string;
   /** The section to scroll to. */
   section?: string;
+  /** `forms` for the screen of form controls. */
+  screen?: string;
 }
 
 const argument = (name: string) => {
@@ -46,6 +48,7 @@ export function useShowcaseParams(): ShowcaseParams {
       theme: theme === 'light' || theme === 'dark' ? theme : undefined,
       open: read('open', 'lurtOpen'),
       section: read('section', 'lurtSection'),
+      screen: read('screen', 'lurtScreen'),
     };
   }, [url]);
 }

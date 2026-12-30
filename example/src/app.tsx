@@ -8,6 +8,7 @@ import { Uniwind } from 'uniwind';
 
 import '../global.css';
 import { DataScreen } from './data/screen';
+import { FormsScreen } from './forms/screen';
 import './quiet';
 import { NavigationHost } from './navigation';
 import { useShowcaseParams } from './params';
@@ -27,6 +28,8 @@ export default function App() {
   const storybook = pressed ?? params.open === 'storybook';
   const [pressedData, setData] = useState<boolean | null>(null);
   const data = pressedData ?? params.open === 'data';
+  const [chosen, setForms] = useState<boolean | null>(null);
+  const forms = chosen ?? params.screen === 'forms';
 
   useEffect(() => {
     if (params.theme) Uniwind.setTheme(params.theme);
@@ -49,11 +52,14 @@ export default function App() {
           <Storybook onClose={() => setStorybook(false)} />
         ) : data ? (
           <DataScreen section={params.section} onClose={() => setData(false)} />
+        ) : forms ? (
+          <FormsScreen params={params} onBack={() => setForms(false)} />
         ) : (
           <NavigationHost open={params.open}>
             <Showcase
               params={params}
               onData={() => setData(true)}
+              onForms={() => setForms(true)}
               onStorybook={() => setStorybook(true)}
             />
           </NavigationHost>

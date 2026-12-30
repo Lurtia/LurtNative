@@ -19,6 +19,7 @@ import {
   type ButtonVariant,
 } from './button-styles';
 import { usePressState } from './use-press-state';
+import { cornerProperties, useButtonGroup } from '../button-group/button-group-context';
 
 /** Besides these, takes every prop of React Native's `Pressable`. */
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'disabled' | 'style'> {
@@ -62,11 +63,11 @@ const boxProperties = ['backgroundColor', 'borderColor', 'boxShadow', 'opacity']
 /** A button with a label. For an icon alone use `IconButton`. */
 export function Button({
   className,
-  variant = 'primary',
-  size = 'sm',
+  variant: variantProp,
+  size: sizeProp,
   leftIcon,
   rightIcon,
-  disabled = false,
+  disabled: disabledProp = false,
   loading = false,
   loadingLabel = 'Loading',
   children,
@@ -86,6 +87,10 @@ export function Button({
   });
   // Expo's types have `hovered` in it and React Native's do not.
   const state = { pressed, hovered };
+  const group = useButtonGroup();
+  const variant = variantProp ?? group?.variant ?? 'primary';
+  const size = sizeProp ?? group?.size ?? 'sm';
+  const disabled = disabledProp || (group?.disabled ?? false);
   const inactive = disabled || loading;
   const looks = buttonLooks[variant];
   const look = loading
@@ -127,7 +132,8 @@ export function Button({
         className,
       )}
       style={[
-        stateTransition(boxProperties, pressed),
+        group?.corners,
+        stateTransition(group ? [...boxProperties, ...cornerProperties] : boxProperties, pressed),
         // An animated component takes no function, so it is called here.
         typeof style === 'function' ? style(state) : style,
       ]}

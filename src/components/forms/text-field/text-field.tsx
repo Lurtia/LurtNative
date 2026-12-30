@@ -1,13 +1,14 @@
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import {
   useImperativeHandle,
+  type ComponentProps,
   useRef,
   useState,
   type ReactNode,
   type Ref,
   type ComponentRef,
 } from 'react';
-import { Platform, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, TextInput, type TextInputProps } from 'react-native';
 import { withUniwind } from 'uniwind';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -19,6 +20,7 @@ import { useControllableState } from '../../../lib/use-controllable-state';
 import { textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { FieldBox } from '../field/field-box';
+import { useFieldControl } from '../field/field-context';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldSizes, type FieldSize } from '../field/field-styles';
 import { LoadingLine } from '../field/loading-line';
@@ -72,14 +74,32 @@ function Adornment({ icon, size, disabled }: { icon: ReactNode; size: number; di
   );
 }
 
+/** What the other fields of a single line build on. Not part of the public API. */
+export interface TextFieldBaseProps extends TextFieldProps {
+  /** Before the leading icon, as it is: an addon, or a button. */
+  startSlot?: ReactNode;
+  /** After the trailing icon, as it is. */
+  endSlot?: ReactNode;
+  /** Goes on the pill. */
+  boxClassName?: string;
+  /** Goes on the input, after its own classes. */
+  inputClassName?: string;
+  /** Goes around the input. */
+  inputStyle?: ComponentProps<typeof AnimatedView>['style'];
+}
+
 /** A single line of text with a label, helper text and an error message. */
-export function TextField({
+export function TextField(props: TextFieldProps) {
+  return <TextFieldBase {...props} />;
+}
+
+export function TextFieldBase({
   className,
   size = 'sm',
   label,
   helper,
   error,
-  loading = false,
+  loading: loadingProp,
   loadingLabel = 'Loading',
   value: valueProp,
   defaultValue = '',
@@ -89,7 +109,12 @@ export function TextField({
   onBlur,
   leadingIcon,
   trailingIcon,
-  disabled = false,
+  disabled: disabledProp = false,
+  startSlot,
+  endSlot,
+  boxClassName,
+  inputStyle,
+  inputClassName,
   multiline,
   style,
   ref,
@@ -97,17 +122,24 @@ export function TextField({
   accessibilityLabel,
   accessibilityHint,
   ...props
-}: TextFieldProps) {
+}: TextFieldBaseProps) {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   useImperativeHandle(ref, () => input.current!);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [focused, setFocused] = useState(false);
   const inSheet = useBottomSheetInternal(true) !== null;
+  const field = useFieldControl({
+    name: ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    hint: accessibilityHint ?? fieldHint({ helper, error }),
+    invalid: present(error),
+    disabled: disabledProp,
+    loading: loadingProp,
+  });
+  const { disabled, loading } = field;
   const placeholder = useColor(disabled ? 'disabled-text' : 'text-muted');
   const accent = useColor('accent');
   const sizing = fieldSizes[size];
   const Input = inSheet && Platform.OS !== 'web' ? SheetInput : TextInput;
-  const name = ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined);
 
   return (
     <FieldFrame
@@ -120,14 +152,16 @@ export function TextField({
       <FieldBox
         size={size}
         focused={focused}
-        invalid={present(error)}
+        invalid={field.invalid}
         disabled={disabled}
         // A tap anywhere in the pill types into it; the input is what is focused.
         accessible={false}
+        className={boxClassName}
         onPress={() => input.current?.focus()}
       >
+        {startSlot}
         <Adornment icon={leadingIcon} size={sizing.icon} disabled={disabled} />
-        <View className="min-w-0 flex-1 self-stretch">
+        <AnimatedView className="min-w-0 flex-1 self-stretch" style={inputStyle}>
           <Input
             ref={input}
             {...props}
@@ -146,16 +180,17 @@ export function TextField({
               onBlur?.(event);
             }}
             editable={!disabled}
-            aria-label={name}
+            aria-label={field.label}
             aria-disabled={disabled}
             aria-busy={loading}
-            accessibilityHint={accessibilityHint ?? fieldHint({ helper, error })}
+            accessibilityHint={field.hint}
             placeholderTextColor={placeholder}
             selectionColor={accent}
             cursorColor={accent}
             className={cn(
-              'flex-1 p-0 font-sans web:outline-none',
+              'flex-1 px-0 py-0 font-sans web:outline-none',
               disabled ? 'text-disabled-text' : 'text-text',
+              inputClassName,
             )}
             // No line height: it puts the text of an input off centre on iOS.
             style={[
@@ -163,8 +198,9 @@ export function TextField({
               style,
             ]}
           />
-        </View>
+        </AnimatedView>
         <Adornment icon={trailingIcon} size={sizing.icon} disabled={disabled} />
+        {endSlot}
         <LoadingLine loading={loading} label={loadingLabel} />
       </FieldBox>
     </FieldFrame>

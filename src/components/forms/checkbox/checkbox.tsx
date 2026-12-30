@@ -1,11 +1,12 @@
 import * as CheckboxPrimitive from '@rn-primitives/checkbox';
-import { type Ref, type ComponentRef } from 'react';
+import { useContext, type Ref, type ComponentRef } from 'react';
 import type { PressableProps, View } from 'react-native';
 
 import { cn } from '../../../lib/cn';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { usePressState } from '../button/use-press-state';
+import { CheckboxGroupContext, groupChoice } from '../checkbox-group/checkbox-group-context';
 import { choiceAria, ChoiceText, type ChoiceTextProps } from '../choice/choice-text';
 import { CheckboxBox, type CheckboxSize } from './checkbox-box';
 
@@ -27,6 +28,14 @@ export interface CheckboxProps
    * @default false
    */
   indeterminate?: boolean;
+  /** What it adds to the value of the `CheckboxGroup` around it. */
+  value?: string;
+  /**
+   * Stands for all of the group's `allValues`: it shows whether all, some or
+   * none are picked, and picks or drops them all.
+   * @default false
+   */
+  parent?: boolean;
   /** @default false */
   disabled?: boolean;
   ref?: Ref<ComponentRef<typeof View>>;
@@ -41,8 +50,10 @@ export function Checkbox({
   checked: checkedProp,
   defaultChecked = false,
   onCheckedChange,
-  indeterminate = false,
-  disabled = false,
+  indeterminate: indeterminateProp = false,
+  disabled: disabledProp = false,
+  value,
+  parent = false,
   onPressIn,
   onPressOut,
   onHoverIn,
@@ -51,7 +62,18 @@ export function Checkbox({
   accessibilityHint,
   ...props
 }: CheckboxProps) {
-  const [checked, setChecked] = useControllableState(checkedProp, defaultChecked, onCheckedChange);
+  const group = useContext(CheckboxGroupContext);
+  const choice = group ? groupChoice(group, { value, parent }) : null;
+  const [checked, setChecked] = useControllableState(
+    choice ? choice.checked : checkedProp,
+    defaultChecked,
+    (next: boolean) => {
+      choice?.toggle();
+      onCheckedChange?.(next);
+    },
+  );
+  const indeterminate = choice?.indeterminate || indeterminateProp;
+  const disabled = disabledProp || (group?.disabled ?? false);
   const { pressed, hovered, handlers } = usePressState({
     onPressIn,
     onPressOut,
@@ -76,6 +98,7 @@ export function Checkbox({
         'flex-row items-center gap-2.5 self-start rounded-xs web:outline-none',
         'web:focus-visible:shadow-focus-accent',
         hasText && 'min-h-11 max-w-full web:pointer-fine:min-h-0',
+        group?.layout === 'nested' && !parent && 'ms-7.5',
         className,
       )}
     >
@@ -85,6 +108,7 @@ export function Checkbox({
         indeterminate={indeterminate}
         disabled={disabled}
         active={pressed || hovered}
+        invalid={group?.invalid ?? false}
       />
       <ChoiceText label={label} description={description} disabled={disabled} />
     </CheckboxPrimitive.Root>

@@ -17,6 +17,7 @@ import { useColor } from '../../../theme/use-theme';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Text } from '../../typography/text';
 import { FieldBox } from '../field/field-box';
+import { useFieldControl } from '../field/field-context';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldSizes, type FieldSize } from '../field/field-styles';
 import { LoadingLine } from '../field/loading-line';
@@ -103,9 +104,9 @@ export function Select<Multiple extends boolean | undefined = false>({
   label,
   helper,
   error,
-  loading = false,
+  loading: loadingProp,
   loadingLabel = 'Loading',
-  disabled = false,
+  disabled: disabledProp = false,
   className,
   popupClassName,
   sheetOnPhones,
@@ -123,6 +124,14 @@ export function Select<Multiple extends boolean | undefined = false>({
   const asSheet = useSheetOnPhones(sheetOnPhones);
   const field = useRef<ComponentRef<typeof View>>(null);
   const reduced = useReducedMotion();
+  const control = useFieldControl({
+    name: ariaLabel ?? (typeof label === 'string' ? label : undefined),
+    hint: fieldHint({ helper, error }),
+    invalid: present(error),
+    disabled: disabledProp,
+    loading: loadingProp,
+  });
+  const { disabled, loading } = control;
   const chevron = useColor(disabled ? 'disabled-text' : 'text-muted');
   const muted = useColor('text-muted');
   const accent = useColor('accent');
@@ -141,7 +150,6 @@ export function Select<Multiple extends boolean | undefined = false>({
   }));
   const count = found.reduce((total, section) => total + section.options.length, 0);
   const sizing = fieldSizes[size];
-  const name = ariaLabel ?? (typeof label === 'string' ? label : undefined);
   const shownValue = text || (typeof placeholder === 'string' ? placeholder : '');
   const Input = Platform.OS === 'web' || !asSheet ? TextInput : SheetInput;
 
@@ -215,12 +223,12 @@ export function Select<Multiple extends boolean | undefined = false>({
           testID={testID}
           size={size}
           focused={open}
-          invalid={present(error)}
+          invalid={control.invalid}
           disabled={disabled}
           accessibilityRole="combobox"
-          accessibilityLabel={name}
+          accessibilityLabel={control.label}
           accessibilityValue={{ text: shownValue }}
-          accessibilityHint={fieldHint({ helper, error })}
+          accessibilityHint={control.hint}
           accessibilityState={{ expanded: open, disabled, busy: loading }}
           aria-expanded={open}
           aria-busy={loading}

@@ -5,7 +5,8 @@
     "noEmit": true,
     "types": ["uniwind/types"],
     "paths": {
-      "@lurtia/lurt-native": ["../src/index.ts"]
+      "@lurtia/lurt-native": ["../src/index.ts"],
+      "@lurtia/lurt-native/expo-pickers": ["../src/expo-pickers.ts"]
     }
   },
   "include": ["src", ".rnstorybook", "../src"],
