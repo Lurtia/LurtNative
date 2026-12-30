@@ -201,7 +201,12 @@ export function BottomPanel({
   const fadeStyle = useAnimatedStyle(() => ({ opacity: visibility.value }));
   const margin = window.width >= wide ? (window.width - widest) / 2 : floating ? 12 : 0;
   const room = window.height - insets.top - 48;
-  const snapPoints = useMemo(() => (height === undefined ? undefined : [height]), [height]);
+  const snapPoints = useMemo(() => {
+    if (height === undefined) return undefined;
+    // A share of the window: the sheet itself counts from under the status bar.
+    const share = /^([\d.]+)%$/.exec(String(height));
+    return [share ? Math.min(room, (window.height * Number(share[1])) / 100) : height];
+  }, [height, room, window.height]);
 
   return (
     <BottomSheetModal
@@ -222,6 +227,8 @@ export function BottomPanel({
       animationConfigs={springs.open}
       containerStyle={reduced ? (fadeStyle as object) : undefined}
       style={{ marginHorizontal: margin }}
+      // A tall sheet that rises for the keyboard stops under the status bar.
+      topInset={insets.top}
       detached={floating}
       bottomInset={floating ? insets.bottom + 12 : 0}
       backdropComponent={backdrop}
