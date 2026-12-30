@@ -54,6 +54,6 @@ export function BottomSheetModal({
 }
 
 export const BottomSheetScrollView = ScrollView;
-export const BottomSheetTextInput = TextInput;
+export const BottomSheetTextInput: typeof TextInput = TextInput;
 export const BottomSheetBackdrop = () => null;
 export const useBottomSheetInternal = () => useContext(Inside);

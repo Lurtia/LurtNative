@@ -205,6 +205,19 @@ export default function App() {
 
 Without Expo, leave out `useFonts` and its two imports: the linked fonts are there from the start.
 
+## Testing with Jest
+
+The components draw with native modules and ship ES modules, which Jest does not load as they are. `withLurt` adds what it takes to the app's own config: mocks of Reanimated, Worklets, Gesture Handler, the safe area and the bottom sheet, the transforms and the module paths.
+
+```js
+// jest.config.js
+const withLurt = require('@lurtia/lurt-native/jest');
+
+module.exports = withLurt({ preset: 'jest-expo' }); // without Expo: '@react-native/jest-preset'
+```
+
+A sheet is rendered only while it is open, and theme colours are those of the default theme.
+
 ## Picking files
 
 `FileUpload` and `PictureField` take a picker, one function for each place a file can come from, so the library needs no native module of its own. In an Expo app, install the two optional packages and pass the ready-made one:

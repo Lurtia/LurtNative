@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The package as a new app gets it: packed, installed into a fresh Expo app with
-# the commands of the README, type-checked and bundled for both platforms.
+# the commands of the README, type-checked, bundled for both platforms and
+# tested with Jest.
 #
 # Usage: scripts/check-consumer.sh <Expo SDK> [work directory]
 set -euo pipefail
@@ -35,5 +36,8 @@ fi
 cp "$root"/scripts/consumer/* .
 # The first bundle writes uniwind-types.d.ts, which the type check needs.
 npx expo export --platform ios --platform android --output-dir "$work/export"
+# expo-asset is what expo-font loads with, and Jest does not find the copy under expo.
+npx expo install expo-asset jest-expo jest @testing-library/react-native test-renderer
 npx tsc --noEmit
-echo "Expo SDK $sdk installs, bundles and type-checks."
+npx jest
+echo "Expo SDK $sdk installs, bundles, type-checks and tests."

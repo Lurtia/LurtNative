@@ -17,7 +17,7 @@ const targets = Object.values(manifest.exports).flatMap((entry) =>
 const documents = ['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md'];
 // Built code, its sources and the theme: nothing else belongs in the package.
 const expected =
-  /^(lib|src)\/.+\.(js|ts|tsx|css|map)$|^(package\.json|README\.md|LICENSE|CHANGELOG\.md)$/;
+  /^(lib|src)\/.+\.(js|ts|tsx|css|map)$|^jest\/.+\.cjs$|^(package\.json|README\.md|LICENSE|CHANGELOG\.md)$/;
 
 // An icon from the root of the package brings every icon into the app's bundle.
 const rootIcons = [...packed]
