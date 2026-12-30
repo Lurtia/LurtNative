@@ -8,7 +8,7 @@ import { Linking, Platform, Settings } from 'react-native';
  */
 export interface ShowcaseParams {
   theme?: 'light' | 'dark';
-  /** What to open: `sheet`, `select`, `search`, `multiple`, `toast` or `storybook`. */
+  /** What to open: `sheet`, `select`, `search`, `multiple`, `toast` or `storybook` or `rich`. */
   open?: string;
   /** The section to scroll to. */
   section?: string;

@@ -65,6 +65,13 @@ The package is not on npm yet.
 | `SafeArea`, `KeyboardAvoidingContainer`                     | Room for the notch, the home indicator and the keyboard             |
 | `PullToRefresh`                                             | The platform's spinner over a list, announced                       |
 | `SheetOnPhonesProvider`                                     | Turns selects into bottom sheets on phones                          |
+| `BarChart`, `LineChart`, `ScatterChart`                     | Read by touch and by a screen reader                                |
+| `EmojiPicker`                                               | Search by name, for a sheet or a screen                             |
+| `ChatComposer`                                              | A message with attachments                                          |
+| `CodeBlock`                                                 | Colored code, tabs, a copy button                                   |
+| `Markdown`                                                  | From `@lurtia/lurt-native/markdown`                                 |
+| `MarkdownEditor`                                            | Markdown as typed, with a toolbar, `/`, `@`, uploads and a preview  |
+| `RichTextEditor`                                            | What you see is what you get, from `.../rich-text-editor`           |
 
 ## Install
 
@@ -186,6 +193,45 @@ A `Select` opens under its field, or above it when there is no room below. To br
 
 `Combobox`, `InputAddonSelect`, the date pickers and `TimeField` follow the same setting. `SheetOnPhonesProvider` does the same for one part of the app. A window of 640px or more always gets the list by the field.
 
+### Copying and picking files
+
+React Native has no clipboard of its own, and Lurt brings none. Give it the one your app uses:
+
+```tsx
+import * as Clipboard from 'expo-clipboard';
+
+<ClipboardProvider writeText={Clipboard.setStringAsync}>
+  <CodeBlock code="pnpm add @lurtia/lurt-native" type="command" />
+</ClipboardProvider>;
+```
+
+`ChatComposer`, `MarkdownEditor` and `RichTextEditor` take `onPickFiles`, which opens a picker and answers with a list of `PickedFile` (`uri`, `name`, `size`, `mimeType`). `expoFilePicker().files` of `@lurtia/lurt-native/expo-pickers` is one: the file browser. Without it there is no attach button. Without a clipboard writer there is no copy button.
+
+`CodeBlock` draws code in `JetBrainsMono-Regular`; load it beside Inter (`@expo-google-fonts/jetbrains-mono`).
+
+### Markdown and the editors
+
+`Markdown` and `RichTextEditor` have entry points of their own, so that an app which does not use them needs neither of their packages:
+
+```sh
+npx expo install marked                              # Markdown
+npx expo install marked react-native-enriched-html@1.3   # RichTextEditor
+```
+
+```tsx
+import { Markdown } from '@lurtia/lurt-native/markdown';
+import { RichTextEditor } from '@lurtia/lurt-native/rich-text-editor';
+```
+
+`RichTextEditor` draws with the native text view of [react-native-enriched-html](https://github.com/software-mansion/react-native-enriched), so it needs a build of your own: it does not run in Expo Go. Its value is Markdown, but the view holds less than Markdown can say:
+
+- no `/` menu, and no `commands`;
+- no tables: one in the value is kept as a code block;
+- no rules: `---` stays as text;
+- lists have one level, a quote holds lines of text only, and a code block loses its language.
+
+Use `MarkdownEditor` for documents that must come back exactly as they were written.
+
 ### Themes
 
 Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')` changes it. To change a colour, redefine its variable after the import, in both themes:
@@ -231,6 +277,11 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - `VirtualList` and `Carousel` have no keyboard controls, and the thumb of a `ScrollArea` cannot be dragged.
 - Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them, and sheets and the typed lists of `TagsInput` and `Combobox` too, unless `WindowHost` goes around everything in it.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
+- `ChatComposer` sends on the send button: `sendOnEnter` is off, as a phone keyboard has no Shift+Enter.
+- `EmojiPicker` is not a popover; put it in a `Sheet`.
+- `Markdown` takes no `remarkPlugins` or `rehypePlugins`, and has no `<details>`. `components` replaces what it draws.
+- The editors have no keyboard shortcuts and no `onSubmit`, and their suggestions are listed under the text rather than at the caret.
+- In `MarkdownEditor` an edit made by a button cannot be undone with the keyboard.
 - `SidebarItem` has no `render`: with a router, go there in `onPress` and call its `event.preventDefault()`. A screen has no hover, so there is no `actionVisibility` either.
 - `Sidebar` keeps its own drawer in a `SidebarLayout`, which follows a finger from the edge of the screen; a `Drawer` only opens once it is asked to.
 - `AppBar`, `FloatingActionButton`, `SplitView`, `SafeArea`, `KeyboardAvoidingContainer` and `PullToRefresh` are for phones and tablets and have no web counterpart.
@@ -258,7 +309,9 @@ Provided by the app:
 | `react-native-gesture-handler`                     | Swipes and drags                      |
 | `@gorhom/bottom-sheet`                             | `Sheet`, and `Select` as a sheet      |
 | `react-native-safe-area-context`                   | Notch, home indicator and system bars |
-| `react-native-svg`                                 | Icons and the spinner                 |
+| `react-native-svg`                                 | Icons, the spinner and the charts     |
+| `marked` (optional)                                | Reads Markdown; plain JavaScript      |
+| `react-native-enriched-html` (optional)            | The native view of `RichTextEditor`   |
 
 Only for `@lurtia/lurt-native/expo-pickers`:
 

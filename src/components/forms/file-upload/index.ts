@@ -5,7 +5,6 @@ export {
   type FileLimits,
   type FileRejection,
   type FileRejectionReason,
-  type PickedFile,
 } from './files';
 export type { FilePicker, FileSource, PickRequest } from './picker';
 export { FilePickerProvider } from './provider';

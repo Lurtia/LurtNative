@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-import { acceptList, type PickedFile } from './files';
+import { acceptList, type PickedFile } from '../../../lib/files';
 
 export type FileSource = 'camera' | 'library' | 'files';
 

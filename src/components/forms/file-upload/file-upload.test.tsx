@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { FileUpload } from './file-upload';
-import { formatFileSize, sortFiles, type PickedFile } from './files';
+import type { PickedFile } from '../../../lib/files';
+import { formatFileSize, sortFiles } from './files';
 
 const pdf: PickedFile = { uri: 'file://a', name: 'a.pdf', size: 2048, mimeType: 'application/pdf' };
 const video: PickedFile = { uri: 'file://b', name: 'b.mp4', size: 9e6, mimeType: 'video/mp4' };

@@ -3,9 +3,8 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 
-import type { PickedFile } from './components/forms/file-upload/files';
-import { acceptList } from './components/forms/file-upload/files';
 import type { FilePicker } from './components/forms/file-upload/picker';
+import { acceptList, type PickedFile } from './lib/files';
 
 const fromImage = (asset: ImagePicker.ImagePickerAsset): PickedFile => ({
   uri: asset.uri,

@@ -9,6 +9,10 @@ export {
   cardVariants,
   type CardProps,
 } from './components/data/card';
+export * from './components/data/chart';
+export * from './components/data/chat-composer';
+export * from './components/data/code-block';
+export * from './components/data/emoji-picker';
 export * from './components/data/carousel';
 export * from './components/data/collapsible';
 export * from './components/data/color-dot';
@@ -38,6 +42,8 @@ export {
 } from './components/forms/button';
 export { Checkbox, type CheckboxProps, type CheckboxSize } from './components/forms/checkbox';
 export type { FieldProps, FieldSize } from './components/forms/field';
+export * from './components/forms/editor';
+export * from './components/forms/markdown-editor';
 export * from './components/forms/controls';
 export * from './components/forms/select';
 export { Switch, type SwitchProps, type SwitchSize } from './components/forms/switch';
@@ -61,3 +67,5 @@ export { cn } from './lib/cn';
 export { bezier, fade, layout, movement, timing, type Duration, type Ease } from './lib/motion';
 export * from './theme/tokens';
 export { useColor, useThemeName } from './theme/use-theme';
+export type { PickedFile, PickFiles, PickFilesRequest } from './lib/files';
+export { ClipboardProvider, type WriteText } from './lib/clipboard';

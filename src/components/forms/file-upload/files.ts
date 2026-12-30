@@ -1,12 +1,4 @@
-/** A file that was picked on the device. */
-export interface PickedFile {
-  /** Where it can be read and uploaded from. */
-  uri: string;
-  name: string;
-  /** In bytes, where the system tells. */
-  size?: number;
-  mimeType?: string;
-}
+import { matchesAccept, type PickedFile } from '../../../lib/files';
 
 /** Why a file was not taken: its type, its size, or there was no room for it. */
 export type FileRejectionReason = 'type' | 'size' | 'count';
@@ -27,25 +19,6 @@ export interface FileLimits {
   maxFiles?: number | undefined;
   /** Several files, or one that each choice replaces. */
   multiple: boolean;
-}
-
-export const acceptList = (accept: string | undefined) =>
-  (accept ?? '')
-    .split(',')
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-
-/** Whether `file` is one that `accept` takes. */
-export function matchesAccept(file: PickedFile, accept: string | undefined) {
-  const wanted = acceptList(accept);
-  if (!wanted.length) return true;
-  const name = file.name.toLowerCase();
-  const type = (file.mimeType ?? '').toLowerCase();
-  return wanted.some((entry) => {
-    if (entry.startsWith('.')) return name.endsWith(entry);
-    if (entry.endsWith('/*')) return type.startsWith(entry.slice(0, -1));
-    return type === entry;
-  });
 }
 
 /**

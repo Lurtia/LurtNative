@@ -73,11 +73,13 @@ export function Showcase({
   params,
   onData,
   onStorybook,
+  onRich,
   onForms,
 }: {
   params: ShowcaseParams;
   onData: () => void;
   onStorybook: () => void;
+  onRich: () => void;
   onForms: () => void;
 }) {
   const toasts = useToastManager();
@@ -389,6 +391,9 @@ export function Showcase({
             >
               <Moon />
             </IconButton>
+            <Button variant="secondary" onPress={onRich}>
+              Rich content
+            </Button>
             <Button variant="secondary" onPress={onData}>
               Data
             </Button>

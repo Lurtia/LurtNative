@@ -12,6 +12,7 @@ import { FormsScreen } from './forms/screen';
 import './quiet';
 import { NavigationHost } from './navigation';
 import { useShowcaseParams } from './params';
+import { RichScreen } from './rich/rich-screen';
 import { Showcase } from './showcase';
 import { Storybook } from './storybook';
 
@@ -31,9 +32,21 @@ export default function App() {
   const [chosen, setForms] = useState<boolean | null>(null);
   const forms = chosen ?? params.screen === 'forms';
 
+  const [richPressed, setRich] = useState<boolean | null>(null);
+  const rich = richPressed ?? params.open === 'rich';
+
   useEffect(() => {
     if (params.theme) Uniwind.setTheme(params.theme);
   }, [params.theme]);
+
+  useEffect(() => {
+    if (!rich) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      setRich(false);
+      return true;
+    });
+    return () => back.remove();
+  }, [rich]);
 
   useEffect(() => {
     if (!storybook) return;
@@ -50,6 +63,8 @@ export default function App() {
       <View className="flex-1 bg-bg">
         {!fontsLoaded ? null : storybook ? (
           <Storybook onClose={() => setStorybook(false)} />
+        ) : rich ? (
+          <RichScreen section={params.section} onClose={() => setRich(false)} />
         ) : data ? (
           <DataScreen section={params.section} onClose={() => setData(false)} />
         ) : forms ? (
@@ -61,6 +76,7 @@ export default function App() {
               onData={() => setData(true)}
               onForms={() => setForms(true)}
               onStorybook={() => setStorybook(true)}
+              onRich={() => setRich(true)}
             />
           </NavigationHost>
         )}

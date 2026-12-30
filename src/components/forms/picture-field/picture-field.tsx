@@ -13,12 +13,12 @@ import { Text } from '../../typography/text';
 import { Button } from '../button';
 import { useFieldControl } from '../field/field-context';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
+import type { PickedFile } from '../../../lib/files';
 import {
   defaultRejectionMessage,
   sortFiles,
   type FileLimits,
   type FileRejection,
-  type PickedFile,
 } from '../file-upload/files';
 import type { FilePicker } from '../file-upload/picker';
 import { usePickFiles, type SourceLabels } from '../file-upload/use-pick-files';
