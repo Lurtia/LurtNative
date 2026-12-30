@@ -302,7 +302,8 @@ export function FilterBar({
           layout={layout('base')}
           entering={swap.entering}
           exiting={swap.exiting}
-          className="justify-center"
+          // As high as a chip, or the row would jump as it joins.
+          className="h-9 justify-center"
         >
           <Button variant="ghost" size="md" onPress={() => commit({})}>
             {clearLabel}
