@@ -1,0 +1,283 @@
+import {
+  Bell,
+  CircleCheck,
+  CircleX,
+  Info,
+  LoaderCircle,
+  TriangleAlert,
+  X,
+} from 'lucide-react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  cubicBezier,
+  Easing,
+  FadeIn,
+  FadeOut,
+  Keyframe,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { AnimatedView } from '../../../lib/animated';
+import { bezier, fade, layout, timing } from '../../../lib/motion';
+import { present } from '../../../lib/present';
+import { Spinner } from '../../../lib/spinner';
+import { durations } from '../../../theme/tokens';
+import type { ColorToken } from '../../../theme/tokens';
+import { useColor } from '../../../theme/use-theme';
+import { Button } from '../../forms/button/button';
+import { IconButton } from '../../forms/button/icon-button';
+import { Text } from '../../typography/text';
+import type { ToastObject } from './toast-manager';
+
+const tones = {
+  neutral: [Bell, 'text-muted'],
+  success: [CircleCheck, 'success'],
+  warning: [TriangleAlert, 'warning'],
+  danger: [CircleX, 'danger'],
+  info: [Info, 'info'],
+  loading: [LoaderCircle, 'accent'],
+} as const satisfies Record<string, readonly [typeof Bell, ColorToken]>;
+
+type Tone = keyof typeof tones;
+
+function toneOf(type: string | undefined): Tone {
+  if (type === 'error') return 'danger';
+  return type !== undefined && type in tones ? (type as Tone) : 'neutral';
+}
+
+const swap = fade('quick', 'fast');
+
+function ToneIcon({ tone }: { tone: Tone }) {
+  const [Icon, token] = tones[tone];
+  const color = useColor(token);
+  return (
+    <View
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      className="size-5"
+    >
+      {/* The icon of a new tone cross-fades with the old one. */}
+      <AnimatedView
+        key={tone}
+        testID={`toast-icon-${tone}`}
+        entering={swap.entering}
+        exiting={swap.exiting}
+        className="absolute"
+      >
+        {tone === 'loading' ? (
+          <Spinner size={20} color={color} />
+        ) : (
+          <Icon size={20} color={color} />
+        )}
+      </AnimatedView>
+    </View>
+  );
+}
+
+/** A line of text that cross-fades with the one before it. */
+function Line({ children, title }: { children: ReactNode; title?: boolean }) {
+  return (
+    <AnimatedView
+      key={typeof children === 'string' ? children : 'node'}
+      entering={swap.entering}
+      exiting={swap.exiting}
+    >
+      {typeof children === 'string' || typeof children === 'number' ? (
+        <Text
+          size={title ? 'md' : 'sm'}
+          weight={title ? 'semibold' : 'regular'}
+          tone={title ? 'default' : 'muted'}
+          className={title ? 'leading-[18px]' : 'leading-4'}
+        >
+          {children}
+        </Text>
+      ) : (
+        children
+      )}
+    </AnimatedView>
+  );
+}
+
+// The curve of a toast coming in: the web library's, not one of the motion tokens.
+const arrive = Easing.bezier(0.4, 0, 0.2, 1);
+const glide = cubicBezier(0.4, 0, 0.2, 1);
+
+function presence(direction: number, reduced: boolean) {
+  if (reduced) {
+    return {
+      entering: FadeIn.duration(durations.quick).reduceMotion(ReduceMotion.Never),
+      exiting: FadeOut.duration(durations.fast).reduceMotion(ReduceMotion.Never),
+    };
+  }
+  return {
+    entering: new Keyframe({
+      0: { opacity: 0, transform: [{ translateY: direction * 80 }] },
+      100: { opacity: 1, transform: [{ translateY: 0 }], easing: arrive },
+    }).duration(durations.slower),
+    exiting: new Keyframe({
+      0: { opacity: 1, transform: [{ translateY: 0 }] },
+      100: { opacity: 0, transform: [{ translateY: direction * 12 }], easing: bezier('exit') },
+    }).duration(durations.base),
+  };
+}
+
+export interface ToastCardProps {
+  toast: ToastObject;
+  /** `1` for a stack at the bottom, `-1` for one at the top. */
+  direction: 1 | -1;
+  /** The side it can be swiped to: `0` is either. */
+  side: -1 | 0 | 1;
+  /** How long it stays when it does not say. */
+  timeout: number;
+  closeLabel: string;
+  width: number;
+  close: (id: string) => void;
+}
+
+export function ToastCard({
+  toast,
+  direction,
+  side,
+  timeout,
+  closeLabel,
+  width,
+  close,
+}: ToastCardProps) {
+  const { id, title, description, type, actionProps, data, priority, updateKey } = toast;
+  const reduced = useReducedMotion();
+  const [touched, setTouched] = useState(false);
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  const gone = useSharedValue(1);
+
+  const duration = toast.timeout ?? timeout;
+  const stays = type === 'loading' || duration === 0;
+  const remaining = useRef(duration);
+  useEffect(() => {
+    remaining.current = duration;
+  }, [duration, updateKey]);
+  // The clock stops while a finger rests on it.
+  useEffect(() => {
+    if (stays || touched) return;
+    const started = Date.now();
+    const timer = setTimeout(() => close(id), remaining.current);
+    return () => {
+      clearTimeout(timer);
+      remaining.current -= Date.now() - started;
+    };
+  }, [stays, touched, id, close, duration, updateKey]);
+
+  const said = [title, description].filter((part) => typeof part === 'string').join('. ');
+  useEffect(() => {
+    if (!said) return;
+    AccessibilityInfo.announceForAccessibilityWithOptions(said, { queue: priority !== 'high' });
+  }, [said, priority]);
+
+  const dismiss = () => close(id);
+
+  const swipe = usePanGesture({
+    // A tap on the buttons stays a tap.
+    activeOffsetX: [-12, 12],
+    activeOffsetY: [-12, 12],
+    onUpdate: (event) => {
+      'worklet';
+      const across = Math.abs(event.translationX) > Math.abs(event.translationY);
+      const wrongSide = side !== 0 && event.translationX * side < 0;
+      x.value = across && !wrongSide ? event.translationX : 0;
+      y.value = !across && event.translationY * direction > 0 ? event.translationY : 0;
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      const config = { duration: durations.base, reduceMotion: ReduceMotion.System };
+      const far =
+        !event.canceled &&
+        (Math.abs(x.value) > 48 ||
+          Math.abs(y.value) > 32 ||
+          (x.value !== 0 && Math.abs(event.velocityX) > 500) ||
+          (y.value !== 0 && Math.abs(event.velocityY) > 500));
+      if (!far) {
+        x.value = withTiming(0, config);
+        y.value = withTiming(0, config);
+        return;
+      }
+      if (x.value !== 0) x.value = withTiming(Math.sign(x.value) * (width + 32), config);
+      else y.value = withTiming(direction * 120, config);
+      gone.value = withTiming(0, timing('base', 'exit'), () => {
+        scheduleOnRN(dismiss);
+      });
+    },
+  });
+
+  const dragged = useAnimatedStyle(() => ({
+    opacity: gone.value,
+    transform: [{ translateX: x.value }, { translateY: y.value }],
+  }));
+
+  const motion = presence(direction, reduced);
+  const label = actionProps?.children;
+
+  return (
+    <AnimatedView
+      entering={motion.entering}
+      exiting={motion.exiting}
+      layout={layout('base')}
+      style={{ width }}
+    >
+      <GestureDetector gesture={swipe}>
+        <Animated.View
+          style={dragged}
+          onTouchStart={() => setTouched(true)}
+          onTouchEnd={() => setTouched(false)}
+          onTouchCancel={() => setTouched(false)}
+        >
+          <AnimatedView
+            testID="toast"
+            onAccessibilityEscape={dismiss}
+            className="flex-row items-center gap-3 rounded-xl bg-surface-raised py-3 pe-3.5 ps-4 shadow-soft-4"
+            style={{
+              transitionProperty: ['height'],
+              transitionDuration: reduced ? 0 : durations.base,
+              transitionTimingFunction: glide,
+            }}
+          >
+            <ToneIcon tone={toneOf(type)} />
+            <View className="min-w-0 flex-1 gap-0.5">
+              {present(title) ? <Line title>{title}</Line> : null}
+              {present(description) ? <Line>{description}</Line> : null}
+            </View>
+            {present(label) && actionProps ? (
+              <AnimatedView entering={swap.entering} exiting={swap.exiting}>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  {...actionProps}
+                  onPress={(event) => {
+                    actionProps.onPress?.(event);
+                    actionProps.onClick?.(event);
+                  }}
+                >
+                  {label}
+                </Button>
+              </AnimatedView>
+            ) : null}
+            {data?.close === false ? null : (
+              <AnimatedView entering={swap.entering} exiting={swap.exiting}>
+                <IconButton variant="ghost-neutral" aria-label={closeLabel} onPress={dismiss}>
+                  <X />
+                </IconButton>
+              </AnimatedView>
+            )}
+          </AnimatedView>
+        </Animated.View>
+      </GestureDetector>
+    </AnimatedView>
+  );
+}
