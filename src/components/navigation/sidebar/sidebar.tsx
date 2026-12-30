@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronLeft, Menu, Search } from 'lucide-react-native';
 import {
+  Children,
   createContext,
   useContext,
   useEffect,
@@ -11,7 +12,7 @@ import {
 } from 'react';
 import {
   I18nManager,
-  Pressable,
+  Linking,
   ScrollView,
   StyleSheet,
   View,
@@ -25,11 +26,14 @@ import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/anim
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, moveTransition, stateTransition } from '../../../lib/motion';
+import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
+import { Backdrop } from '../../overlays/shared/backdrop';
 import { Indicator } from '../internal/indicator';
 import { InkIcon } from '../internal/ink';
+import { RowContext, SidebarAction, SidebarActions } from './sidebar-action';
 import {
   LayoutContext,
   SidebarContext,
@@ -40,6 +44,7 @@ import {
 } from './sidebar-context';
 import { Entries, Fold, OffsetContext } from './sidebar-fold';
 import { arrival, useTravel } from './use-travel';
+import { Wash } from './wash';
 
 /** How tall and roomy the rows are. */
 export type SidebarDensity = 'default' | 'compact';
@@ -200,7 +205,7 @@ export function Sidebar({
 
   return (
     <SidebarContext value={state}>
-      {drawer && layout ? <Backdrop layout={layout} /> : null}
+      {drawer && layout ? <Shade layout={layout} /> : null}
       <Panel
         layout={drawer ? layout : null}
         style={[
@@ -290,25 +295,21 @@ function Panel({
   );
 }
 
-function Backdrop({ layout }: { layout: LayoutState }) {
-  const overlay = useColor('overlay');
-  const { progress } = layout;
-  const shade = useAnimatedStyle(() => ({ opacity: progress.value }));
-
+/** The one of the drawers, under this one and over the page. */
+function Shade({ layout }: { layout: LayoutState }) {
   return (
-    <Animated.View
+    <View
+      style={styles.backdrop}
       pointerEvents={layout.open ? 'auto' : 'none'}
       accessibilityElementsHidden={!layout.open}
       importantForAccessibility={layout.open ? 'auto' : 'no-hide-descendants'}
-      style={[styles.backdrop, { backgroundColor: overlay }, shade]}
     >
-      <Pressable
-        role="button"
-        aria-label="Close sidebar"
-        style={StyleSheet.absoluteFill}
+      <Backdrop
+        progress={layout.progress}
+        label="Close sidebar"
         onPress={() => layout.setOpen(false)}
       />
-    </Animated.View>
+    </View>
   );
 }
 
@@ -316,31 +317,6 @@ const styles = StyleSheet.create({
   drawer: { position: 'absolute', top: 0, bottom: 0, start: 0, zIndex: 20 },
   backdrop: { ...StyleSheet.absoluteFill, zIndex: 10 },
 });
-
-/**
- * A fill that fades in behind what it belongs to. A background that turned from
- * `transparent` would pass through a darker grey on the way.
- */
-function Wash({
-  shown,
-  className,
-  pressed = false,
-  instant = false,
-}: {
-  shown: boolean;
-  className: string;
-  pressed?: boolean;
-  instant?: boolean;
-}) {
-  return (
-    <AnimatedView
-      aria-hidden
-      pointerEvents="none"
-      className={cn('absolute inset-0', className)}
-      style={[{ opacity: shown ? 1 : 0 }, !instant && stateTransition(['opacity'], pressed)]}
-    />
-  );
-}
 
 /** A label that fades out in the rail, and never wraps or cuts off with dots on the way. */
 function RailText({ className, children }: { className: string; children: ReactNode }) {
@@ -426,7 +402,7 @@ export function SidebarHeader({
   );
 }
 
-export interface SidebarTriggerProps extends Omit<PressableProps, 'children'> {
+export interface SidebarTriggerProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
 }
 
@@ -490,7 +466,7 @@ export function SidebarTrigger({ className, onPress, ...props }: SidebarTriggerP
   );
 }
 
-export interface SidebarSearchProps extends Omit<PressableProps, 'children'> {
+export interface SidebarSearchProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
   /** An 18px icon. @default a magnifier */
   icon?: ReactNode;
@@ -602,15 +578,32 @@ export interface SidebarGroupProps extends Omit<ViewProps, 'children'> {
   label?: ReactNode;
   /** A few letters or a small icon in place of `label` in the rail, such as `WEB`. */
   mark?: ReactNode;
+  /**
+   * Buttons at the end of the header, such as a `SidebarAction`. They leave with
+   * it in the rail.
+   */
+  action?: ReactNode;
   children?: ReactNode;
 }
 
 /** A list of SidebarItems. Items added or removed later grow in and fold away. */
-export function SidebarGroup({ label, mark, className, children, ...props }: SidebarGroupProps) {
+export function SidebarGroup({
+  label,
+  mark,
+  action,
+  className,
+  children,
+  ...props
+}: SidebarGroupProps) {
   const { collapsed, compact, docked } = useSidebarContext('SidebarGroup');
   const railMark =
     mark ?? (docked ? <View className="h-0.5 w-5 rounded-full bg-neutral-soft" /> : null);
-  const titled = Boolean(label);
+  const reduced = useReducedMotion();
+  const acts = present(action);
+  const titled = Boolean(label) || acts;
+  const [trailing, setTrailing] = useState(acts ? Children.count(action) * 32 : 0);
+  // As tall as a row where there is something to press.
+  const height = acts ? row : compact ? 20 : 24;
   const overline = cn(
     'text-overline-sm uppercase',
     docked ? 'text-text-muted' : 'text-text-subtle',
@@ -623,12 +616,19 @@ export function SidebarGroup({ label, mark, className, children, ...props }: Sid
       style={[{ paddingBottom: sizes[compact ? 'compact' : 'default'].groupGap }, props.style]}
     >
       <Fold open={titled && (!collapsed || Boolean(railMark))}>
-        <View className={cn('justify-start', compact ? 'h-5' : 'h-6')}>
+        <AnimatedView
+          className={acts ? 'justify-center' : 'justify-start'}
+          style={[{ height }, moveTransition(['height'], 'base', reduced)]}
+        >
           <AnimatedView
             accessibilityElementsHidden={collapsed}
             importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
             style={[
-              { paddingStart: compact ? 10 : 16, opacity: collapsed ? 0 : 1 },
+              {
+                paddingStart: compact ? 10 : 16,
+                paddingEnd: acts ? trailing + 8 : 0,
+                opacity: collapsed ? 0 : 1,
+              },
               moveTransition(['opacity'], 'base', false),
             ]}
           >
@@ -648,7 +648,10 @@ export function SidebarGroup({ label, mark, className, children, ...props }: Sid
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               pointerEvents="none"
-              className="absolute start-0 top-0 w-11 items-center"
+              className={cn(
+                'absolute start-0 top-0 w-11 items-center',
+                acts && 'bottom-0 justify-center',
+              )}
               style={[{ opacity: collapsed ? 1 : 0 }, moveTransition(['opacity'], 'base', false)]}
             >
               {typeof railMark === 'string' ? (
@@ -658,7 +661,10 @@ export function SidebarGroup({ label, mark, className, children, ...props }: Sid
               )}
             </AnimatedView>
           ) : null}
-        </View>
+          <SidebarActions hidden={collapsed} end={6} onWidth={setTrailing}>
+            {action}
+          </SidebarActions>
+        </AnimatedView>
       </Fold>
       <Entries>{children}</Entries>
     </View>
@@ -676,7 +682,7 @@ function initials(label: ReactNode) {
   ).toUpperCase();
 }
 
-export interface SidebarItemProps extends Omit<PressableProps, 'children'> {
+export interface SidebarItemProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
   /**
    * A 20px icon, or a mark of up to three letters, such as `"IOS"`. It is all a
@@ -685,10 +691,24 @@ export interface SidebarItemProps extends Omit<PressableProps, 'children'> {
   icon?: ReactNode;
   /** A badge after the label. The rail hides it. */
   badge?: ReactNode;
-  /** Matches the Sidebar's `value`. @default the label */
+  /**
+   * Buttons at the end of the row, beside its own press and not inside it, such
+   * as a `SidebarAction` that opens a menu. The rail shows none.
+   */
+  action?: ReactNode;
+  /**
+   * An address or a deep link: the item is a link, and a press opens it with
+   * `Linking`. With a router, go there in `onPress` and call its
+   * `event.preventDefault()`.
+   */
+  href?: string;
+  /** Matches the Sidebar's `value`. @default `href`, else the label */
   value?: string;
   disabled?: boolean;
-  /** SidebarItems nested under this one, which a press shows and hides. */
+  /**
+   * SidebarItems nested under this one, which a press shows and hides. With
+   * `href` the item stays a link, and a button beside it opens them.
+   */
   items?: ReactNode;
   /** Whether the nested items are shown, when controlled. */
   open?: boolean;
@@ -696,6 +716,11 @@ export interface SidebarItemProps extends Omit<PressableProps, 'children'> {
   defaultOpen?: boolean;
   /** Called when the item asks to show or hide its nested items. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * The name of the button beside a link with nested items.
+   * @default `Toggle ${label}`
+   */
+  toggleLabel?: string;
   children?: ReactNode;
 }
 
@@ -704,12 +729,15 @@ export function SidebarItem({
   className,
   icon,
   badge,
+  action,
+  href,
   value,
   disabled = false,
   items,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  toggleLabel,
   onPress,
   children,
   ...props
@@ -720,12 +748,15 @@ export function SidebarItem({
   const offset = useContext(OffsetContext);
   const reduced = useReducedMotion();
   const id = useId();
-  const key = value ?? (typeof children === 'string' ? children : id);
+  const key = value ?? href ?? (typeof children === 'string' ? children : id);
   const active = sidebar.value === key;
   const depth = parent?.depth ?? 0;
   const visible = parent?.visible ?? true;
 
   const branch = Boolean(items);
+  // A link keeps leading somewhere, so the nested items get a button of their own.
+  const ownToggle = branch && href !== undefined;
+  const rowToggle = branch && !ownToggle;
   // The floating rail shows no nested items; a docked one keeps them.
   const tucked = sidebar.collapsed && !sidebar.docked;
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
@@ -769,6 +800,14 @@ export function SidebarItem({
   const tone = filled ? 'on-accent' : disabled ? 'disabled-text' : 'text-muted';
   const textColor = filled ? 'text-on-accent' : disabled ? 'text-disabled-text' : 'text-text-muted';
   const chevron = useColor(tone);
+  // What lies at the end of the row, for the label to keep clear of. The size of
+  // the buttons is a good guess until it is measured.
+  const [trailing, setTrailing] = useState(
+    ((present(action) ? Children.count(action) : 0) + (ownToggle ? 1 : 0)) * 32,
+  );
+  // They stay once there were some, to have somewhere to fade out of.
+  const [acted, setActed] = useState(trailing > 0);
+  if (!acted && (present(action) || ownToggle)) setActed(true);
   const { pressed, hovered, handlers } = usePressState(props);
   const touched = (pressed || hovered) && !disabled && !filled;
   const move = (names: string[]) => moveTransition(names, 'base', reduced);
@@ -776,7 +815,7 @@ export function SidebarItem({
 
   const item = (
     <AnimatedPressable
-      role="button"
+      role={href === undefined ? 'button' : 'link'}
       // Without it the mark would be read as part of the name.
       aria-label={typeof children === 'string' && (rail || !badge) ? children : undefined}
       {...props}
@@ -785,11 +824,15 @@ export function SidebarItem({
       accessibilityState={{
         selected: filled,
         disabled,
-        ...(branch && { expanded: shown }),
+        ...(rowToggle && { expanded: shown }),
       }}
       onPress={(event) => {
         onPress?.(event);
-        if (!branch) return sidebar.select(key);
+        if (!rowToggle) {
+          sidebar.select(key);
+          if (href !== undefined && !event?.defaultPrevented) void Linking.openURL(href);
+          return;
+        }
         // Opening its items opens the rail.
         if (tucked) sidebar.setCollapsed(false);
         if (tucked && open) return;
@@ -872,34 +915,76 @@ export function SidebarItem({
             {badge}
           </AnimatedView>
         ) : null}
-        {branch ? (
-          <AnimatedView
-            aria-hidden
-            className="ms-2 size-6 items-center justify-center"
-            style={[
-              { transform: [{ rotate: shown ? '0deg' : I18nManager.isRTL ? '90deg' : '-90deg' }] },
-              move(['transform']),
-            ]}
-          >
-            <ChevronDown size={14} color={chevron} />
-          </AnimatedView>
+        <AnimatedView style={[{ width: rail ? 0 : trailing }, move(['width'])]} />
+        {rowToggle ? (
+          <View aria-hidden className="ms-2 size-6 items-center justify-center">
+            <Chevron open={shown} color={chevron} />
+          </View>
         ) : null}
       </AnimatedView>
     </AnimatedPressable>
   );
 
-  // The room between rows is part of each, so that it folds away with it.
-  if (!branch) return <View className={sidebar.compact ? 'pb-0.5' : 'pb-1'}>{item}</View>;
+  const actions = Children.toArray(action);
+  if (ownToggle) {
+    actions.push(
+      <SidebarAction
+        key="toggle"
+        aria-label={
+          toggleLabel ?? (typeof children === 'string' ? `Toggle ${children}` : 'Toggle section')
+        }
+        accessibilityState={{ expanded: shown, disabled }}
+        disabled={disabled}
+        onPress={() => setOpen(!open)}
+      >
+        <Chevron open={shown} />
+      </SidebarAction>,
+    );
+  }
+  const line = (
+    // The room between rows is part of each, so that it folds away with it.
+    <View className={sidebar.compact ? 'pb-0.5' : 'pb-1'}>
+      {item}
+      {acted ? (
+        <RowContext value={{ filled, ink: ink(['opacity']) }}>
+          <SidebarActions
+            hidden={rail}
+            // Before the chevron of a row that opens by itself.
+            end={rowToggle ? size.end + 24 : 6}
+            onWidth={setTrailing}
+          >
+            {actions}
+          </SidebarActions>
+        </RowContext>
+      ) : null}
+    </View>
+  );
+  if (!branch) return line;
 
   return (
     <View>
-      <View className={sidebar.compact ? 'pb-0.5' : 'pb-1'}>{item}</View>
+      {line}
       <Fold open={shown}>
         <BranchContext value={{ depth: depth + 1, mark, visible: visible && shown }}>
           <Entries>{items}</Entries>
         </BranchContext>
       </Fold>
     </View>
+  );
+}
+
+/** Points along the reading direction while closed, and down while open. */
+function Chevron({ open, color }: { open: boolean; color?: string; size?: number }) {
+  const reduced = useReducedMotion();
+  return (
+    <AnimatedView
+      style={[
+        { transform: [{ rotate: open ? '0deg' : I18nManager.isRTL ? '90deg' : '-90deg' }] },
+        moveTransition(['transform'], 'base', reduced),
+      ]}
+    >
+      <ChevronDown size={14} color={color} />
+    </AnimatedView>
   );
 }
 

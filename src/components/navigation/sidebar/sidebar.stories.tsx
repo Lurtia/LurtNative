@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { Calendar, Folder, House, Mail, Settings } from 'lucide-react-native';
+import { Calendar, Ellipsis, Folder, House, Mail, Plus, Settings } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Badge } from '../../data/badge';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import { Text } from '../../typography/text';
 import {
   Sidebar,
@@ -15,6 +16,7 @@ import {
   SidebarTrigger,
   type SidebarProps,
 } from './sidebar';
+import { SidebarAction } from './sidebar-action';
 import { SidebarContent, SidebarLayout } from './sidebar-layout';
 
 function App(props: SidebarProps) {
@@ -92,6 +94,56 @@ export const Layout: Story = {
           </View>
         </SidebarContent>
       </SidebarLayout>
+    </View>
+  ),
+};
+
+/** Buttons beside a row and in a header, and a link whose nested items have their own button. */
+export const Actions: Story = {
+  args: { defaultValue: 'https://lurt.dev' },
+  render: (args) => (
+    <View className="h-[640px] flex-row">
+      <Sidebar {...args}>
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup
+            label="Projects"
+            action={
+              <SidebarAction aria-label="Add a project">
+                <Plus />
+              </SidebarAction>
+            }
+          >
+            <SidebarItem
+              icon={<Folder />}
+              href="https://lurt.dev"
+              toggleLabel="Pages of the website"
+              items={[
+                <SidebarItem key="docs">Docs</SidebarItem>,
+                <SidebarItem key="blog">Blog</SidebarItem>,
+              ]}
+            >
+              Website
+            </SidebarItem>
+            <SidebarItem
+              icon={<House />}
+              action={
+                <Menu>
+                  <MenuTrigger render={<SidebarAction aria-label="Options of the app" />}>
+                    <Ellipsis />
+                  </MenuTrigger>
+                  <MenuContent>
+                    <MenuItem>Rename</MenuItem>
+                    <MenuItem>Leave</MenuItem>
+                  </MenuContent>
+                </Menu>
+              }
+            >
+              Mobile app
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
     </View>
   ),
 };

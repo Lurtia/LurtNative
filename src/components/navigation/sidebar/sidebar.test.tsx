@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Folder, House } from 'lucide-react-native';
-import { Text, useWindowDimensions } from 'react-native';
+import type { ReactNode } from 'react';
+import { Keyboard, Linking, Text, useWindowDimensions } from 'react-native';
 
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import {
   Sidebar,
   SidebarAccount,
@@ -13,6 +15,7 @@ import {
   SidebarTrigger,
   type SidebarProps,
 } from './sidebar';
+import { SidebarAction } from './sidebar-action';
 import { SidebarContent, SidebarLayout, type SidebarLayoutProps } from './sidebar-layout';
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -20,6 +23,7 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   default: jest.fn(),
 }));
 jest.mock('react-native-gesture-handler', () => ({
+  GestureHandlerRootView: ({ children }: { children: unknown }) => children,
   GestureDetector: ({ children }: { children: unknown }) => children,
   usePanGesture: () => ({}),
 }));
@@ -154,4 +158,120 @@ test('stays beside the page on a tablet, where the page can work it too', async 
   for (const each of screen.getAllByRole('button', { name: 'Toggle sidebar' })) {
     expect(each).toBeCollapsed();
   }
+});
+
+describe('links and actions', () => {
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  beforeEach(() => openURL.mockClear());
+
+  const nav = (children: ReactNode, props?: SidebarProps) => (
+    <Sidebar {...props}>
+      <SidebarNav>{children}</SidebarNav>
+    </Sidebar>
+  );
+  const link = (name: string) => screen.getByRole('link', { name });
+
+  test('opens the address of a link, which is also its value', async () => {
+    const onValueChange = jest.fn();
+    await render(nav(<SidebarItem href="lurt://home">Home</SidebarItem>, { onValueChange }));
+
+    await fireEvent.press(link('Home'));
+
+    expect(openURL).toHaveBeenCalledWith('lurt://home');
+    expect(onValueChange).toHaveBeenCalledWith('lurt://home');
+    expect(link('Home')).toBeSelected();
+  });
+
+  test('leaves the way to a router that prevents the default', async () => {
+    await render(
+      nav(
+        <SidebarItem href="/home" onPress={(event) => event.preventDefault()}>
+          Home
+        </SidebarItem>,
+      ),
+    );
+    const event = {
+      defaultPrevented: false,
+      preventDefault() {
+        this.defaultPrevented = true;
+      },
+    };
+    await fireEvent.press(link('Home'), event);
+    expect(link('Home')).toBeSelected();
+    expect(openURL).not.toHaveBeenCalled();
+  });
+
+  test('gives the nested items of a link a button of their own', async () => {
+    const onOpenChange = jest.fn();
+    const branch = (toggleLabel?: string) =>
+      nav(
+        <SidebarItem
+          href="lurt://team"
+          toggleLabel={toggleLabel}
+          onOpenChange={onOpenChange}
+          items={<SidebarItem>Issues</SidebarItem>}
+        >
+          Team
+        </SidebarItem>,
+      );
+    const rendered = await render(branch());
+
+    await fireEvent.press(link('Team'));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(item('Toggle Team')).toBeCollapsed();
+
+    await fireEvent.press(item('Toggle Team'));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(item('Toggle Team')).toBeExpanded();
+    expect(item('Issues')).toBeOnTheScreen();
+
+    await rendered.rerender(branch('Team pages'));
+    expect(item('Team pages')).toBeOnTheScreen();
+  });
+
+  test('has actions beside an item and a group, which the rail hides', async () => {
+    const onAdd = jest.fn();
+    const onValueChange = jest.fn();
+    const view = (collapsed: boolean) =>
+      nav(
+        <SidebarGroup
+          label="Workspace"
+          action={<SidebarAction aria-label="Add a page" onPress={onAdd} />}
+        >
+          <SidebarItem
+            action={
+              <Menu>
+                <MenuTrigger render={<SidebarAction aria-label="Options of Home" />} />
+                <MenuContent>
+                  <MenuItem>Rename</MenuItem>
+                </MenuContent>
+              </Menu>
+            }
+          >
+            Home
+          </SidebarItem>
+        </SidebarGroup>,
+        { collapsed, onValueChange },
+      );
+    const rendered = await render(view(false));
+
+    await fireEvent.press(item('Add a page'));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    await fireEvent.press(item('Options of Home'));
+    expect(screen.getByText('Rename')).toBeOnTheScreen();
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await rendered.rerender(view(true));
+    expect(screen.queryByRole('button', { name: 'Add a page' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Options of Home' })).toBeNull();
+  });
+});
+
+test('puts the keyboard away as the drawer opens', async () => {
+  windowOf(390);
+  const dismiss = jest.spyOn(Keyboard, 'dismiss');
+  await render(<Screen />);
+  expect(dismiss).not.toHaveBeenCalled();
+  await fireEvent.press(item('Open sidebar'));
+  expect(dismiss).toHaveBeenCalledTimes(1);
 });

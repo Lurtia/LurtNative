@@ -2,6 +2,7 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import {
   BackHandler,
   I18nManager,
+  Keyboard,
   Platform,
   useWindowDimensions,
   View,
@@ -77,6 +78,11 @@ export function SidebarLayout({
     );
   }, [shown, swipes, reduced, progress]);
 
+  // It would lie over the drawer.
+  useEffect(() => {
+    if (shown) Keyboard.dismiss();
+  }, [shown]);
+
   useEffect(() => {
     if (!shown || Platform.OS === 'web') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -87,7 +93,8 @@ export function SidebarLayout({
   }, [shown, setOpen]);
 
   const settle = (to: boolean) => {
-    setOpen(to);
+    // One that went back to where it was changed nothing.
+    if (to !== open) setOpen(to);
     setSwipes((count) => count + 1);
   };
 
