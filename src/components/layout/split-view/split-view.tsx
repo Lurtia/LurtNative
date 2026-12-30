@@ -114,7 +114,8 @@ export function SplitView({
   }, [narrow, open, setOpen]);
 
   const settle = (to: boolean) => {
-    setOpen(to);
+    // One that went back to where it was changed nothing.
+    if (to !== open) setOpen(to);
     setSwipes((count) => count + 1);
   };
 
