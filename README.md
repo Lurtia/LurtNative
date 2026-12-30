@@ -385,6 +385,10 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 ## Differences from the web library
 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
+- These web components are not here: `Tooltip`, `HoverCard`, `ContextMenu`, `NavigationMenu`, `SplitButton`, `DockedDrawer`, `ResizeHandle`, `TabLinks`, `KeyboardKey`, `Form`, `Dropzone`, `FileRowList`, `TimeSlot` (give a `TimePicker` its `slots`), `Presence` and `useIndicator`.
+- `onValueChange`, `onCheckedChange`, `onOpenChange` and the like get the new value only: there is no `eventDetails`, so no `cancel()`. To turn a change down, control the value and leave it as it is.
+- `render`, which most web components take, is only on `Text`, `Heading`, `Stack`, `Grid`, `Container`, `CollapsibleTrigger` and the triggers and close buttons of the overlays.
+- `BarChart` and `LineChart` have no `categoryLabel`, `keepMounted` is only on `TabsPanel` and `CollapsiblePanel`, and `headingLevel` only on `Markdown`.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
 - `FileUpload` and `PictureField` pick from the camera, the photo library or the files instead of taking drops, and their value is a `PickedFile` (`uri`, `name`, `size`, `mimeType`) rather than a `File`.
