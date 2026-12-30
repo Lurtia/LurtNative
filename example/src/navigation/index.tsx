@@ -2,6 +2,9 @@ import { Button, Card, Heading } from '@lurtia/lurt-native';
 import { useEffect, type ComponentType, type ReactNode } from 'react';
 import { BackHandler, View } from 'react-native';
 import { BottomScreen } from './bottom-screen';
+import { KeyboardScreen } from './keyboard-screen';
+import { LayoutScreen } from './layout-screen';
+import { RefreshScreen } from './refresh-screen';
 import { create } from './store';
 import { SegmentedScreen } from './segmented-screen';
 import { SidebarScreen } from './sidebar-screen';
@@ -14,6 +17,9 @@ const screens: Record<string, ComponentType<{ onBack: () => void }>> = {
   bottom: BottomScreen,
   sidebar: SidebarScreen,
   trail: TrailScreen,
+  layout: LayoutScreen,
+  keyboard: KeyboardScreen,
+  refresh: RefreshScreen,
 };
 
 const titles: Record<string, string> = {
@@ -22,6 +28,9 @@ const titles: Record<string, string> = {
   bottom: 'BottomNavigation',
   sidebar: 'Sidebar',
   trail: 'Breadcrumbs, Pagination',
+  layout: 'Stack, Grid, Container',
+  keyboard: 'SafeArea, keyboard',
+  refresh: 'PullToRefresh',
 };
 
 const current = create<string | null>(null);
