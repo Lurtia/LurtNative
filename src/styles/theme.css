@@ -277,6 +277,28 @@
   --container-page-2xl: 1440px;
 }
 
+/* `font-semibold` and the like pick the face of the weight. The heaviest face
+   loaded is SemiBold: `font-bold` takes `--font-sans-bold` once an app sets it. */
+@utility font-normal {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+@utility font-medium {
+  font-family: var(--font-sans-medium);
+  font-weight: 500;
+}
+
+@utility font-semibold {
+  font-family: var(--font-sans-semibold);
+  font-weight: 600;
+}
+
+@utility font-bold {
+  font-family: var(--font-sans-bold, var(--font-sans-semibold));
+  font-weight: 700;
+}
+
 /* The text styles. A utility, not `--text-*`, to set the family of the weight. */
 @utility text-display-2xl {
   font-family: var(--font-sans-semibold);

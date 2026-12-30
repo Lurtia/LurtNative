@@ -3,6 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { compile } from 'tailwindcss';
 
 const read = (file: string) => readFileSync(join(__dirname, '../styles', file), 'utf8');
 const theme = read('theme.css');
@@ -48,6 +49,32 @@ describe.each(['light', 'dark'] as const)('the %s theme', (name) => {
       expect(base.has(key)).toBe(true);
       expect(value).toContain('var(--color-accent)');
     }
+  });
+});
+
+describe('the weight utilities', () => {
+  async function css(...classes: string[]) {
+    // Uniwind declares the two variants the theme is written in.
+    const variants = ['light', 'dark'].map(
+      (name) => `@custom-variant ${name} (&:where(.${name}));`,
+    );
+    const { build } = await compile([...variants, theme, '@tailwind utilities;'].join('\n'));
+    return build(classes);
+  }
+
+  test.each([
+    ['font-normal', 'var(--font-sans)'],
+    ['font-medium', 'var(--font-sans-medium)'],
+    ['font-semibold', 'var(--font-sans-semibold)'],
+    ['font-bold', 'var(--font-sans-bold, var(--font-sans-semibold))'],
+  ])('%s picks the face of its weight', async (name, face) => {
+    expect(await css(name)).toContain(`font-family: ${face};`);
+  });
+
+  test('leave a code font alone', async () => {
+    const out = await css('font-semibold', 'font-mono');
+    // The later rule wins.
+    expect(out.indexOf('.font-mono')).toBeGreaterThan(out.indexOf('.font-semibold'));
   });
 });
 
