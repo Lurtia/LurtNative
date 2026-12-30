@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
+import { Avatar } from '../../data/avatar';
 import { defaultEditorLabels as labels } from './labels';
 import { SuggestionMenu } from './suggestion-menu';
 import { EditorToolbar } from './toolbar';
@@ -48,6 +49,25 @@ test('offers its rows, says how many there are and closes', async () => {
   expect(onPick).toHaveBeenCalledWith('ada');
   expect(onClose).toHaveBeenCalled();
   expect(announce).toHaveBeenLastCalledWith('1 suggestion');
+});
+
+test('leaves an avatar its own size and colour', async () => {
+  await render(
+    <SuggestionMenu
+      open
+      items={[{ key: 'ada', label: 'Ada', icon: <Avatar testID="face" size="sm" initials="AL" /> }]}
+      label="People"
+      loading={false}
+      loadingLabel="Searching…"
+      closeLabel="Close suggestions"
+      announcement=""
+      onPick={() => {}}
+      onClose={() => {}}
+    />,
+  );
+  const face = screen.getByTestId('face', { includeHiddenElements: true });
+  expect(face.props.className).toContain('size-6');
+  expect(face.props.className).toContain('bg-neutral-soft');
 });
 
 test('sends a file, reports how far it is and drops the row when it is done', async () => {
