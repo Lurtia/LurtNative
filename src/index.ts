@@ -32,6 +32,7 @@ export * from './components/overlays/alert-dialog';
 export * from './components/overlays/drawer';
 export * from './components/overlays/menu';
 export * from './components/overlays/modal';
+export * from './components/overlays/picker';
 export * from './components/overlays/popover';
 export * from './components/overlays/sheet';
 export * from './components/typography/text';
