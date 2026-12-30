@@ -46,3 +46,23 @@ jobs:
       - run: pnpm --filter example generate
       - run: pnpm exec expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
         working-directory: example
+
+  # The packed package in a fresh app, on the oldest and the newest Expo SDK the
+  # README names.
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [55, 58]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: scripts/check-consumer.sh ${{ matrix.sdk }} "$RUNNER_TEMP/consumer"
