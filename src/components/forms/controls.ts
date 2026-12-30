@@ -3,3 +3,4 @@ export * from './password-input';
 export * from './search-input';
 export * from './input-group';
 export * from './textarea';
+export * from './number-input';
