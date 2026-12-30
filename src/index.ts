@@ -16,6 +16,7 @@ export * from './components/data/divider';
 export * from './components/data/list';
 export * from './components/data/reactions';
 export * from './components/data/scroll-area';
+export * from './components/data/sortable-list';
 export * from './components/data/swipeable-row';
 export * from './components/data/table';
 export * from './components/data/tag';
