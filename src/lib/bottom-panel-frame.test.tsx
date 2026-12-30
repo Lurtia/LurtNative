@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type * as React from 'react';
 import type * as ReactNative from 'react-native';
 import { useEffect } from 'react';
-import { Dimensions, Keyboard, Platform, StyleSheet, Text } from 'react-native';
+import { Dimensions, Keyboard, Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { BottomPanel, type BottomPanelProps } from './bottom-panel';
 import { PanelHost } from './panel-stack';
@@ -191,6 +191,34 @@ test.each([
 
   expect(mockSheet.end).toHaveBeenCalledTimes(1);
 });
+
+test('takes no press on its way out, which would act twice', async () => {
+  const onPress = jest.fn();
+  const view = await render(<Acting open onPress={onPress} />);
+  await comesUp();
+  await fireEvent.press(screen.getByText('Act'));
+
+  await view.rerender(<Acting open={false} onPress={onPress} />);
+  await fireEvent.press(screen.getByText('Act', { includeHiddenElements: true }));
+
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+function Acting({ open, onPress }: { open: boolean; onPress: () => void }) {
+  return (
+    <BottomPanel
+      open={open}
+      onOpenChange={() => {}}
+      header={
+        <Pressable onPress={onPress}>
+          <Text>Act</Text>
+        </Pressable>
+      }
+    >
+      <Text>Body</Text>
+    </BottomPanel>
+  );
+}
 
 test('is not a slider of its own to a screen reader', async () => {
   await render(panel(true));

@@ -491,9 +491,20 @@ export function BottomPanel({
         }}
       >
         {header ? (
-          <View className={cn('bg-surface-raised', contentClassName)}>{header}</View>
+          // On its way out it takes no more presses: they would act twice.
+          <View
+            pointerEvents={open ? 'auto' : 'none'}
+            className={cn('bg-surface-raised', contentClassName)}
+          >
+            {header}
+          </View>
         ) : null}
-        <View testID="panel-content" onLayout={resized} className={contentClassName}>
+        <View
+          testID="panel-content"
+          pointerEvents={open ? 'auto' : 'none'}
+          onLayout={resized}
+          className={contentClassName}
+        >
           <ViewportContext value={viewport}>{children}</ViewportContext>
         </View>
         <FitInsets top={insets.top} bottom={bottomInset} />
