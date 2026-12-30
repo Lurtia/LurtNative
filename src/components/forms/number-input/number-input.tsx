@@ -17,6 +17,7 @@ import { cn } from '../../../lib/cn';
 import { bezier, fade, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { unseen } from '../../../lib/unseen';
 import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
@@ -350,7 +351,7 @@ export function NumberInput({
                 includeFontPadding: false,
                 // While it is not typed in, the text over it draws the value,
                 // so that it can roll.
-                color: focused ? ink : 'transparent',
+                color: focused ? ink : unseen,
               },
               style,
             ]}

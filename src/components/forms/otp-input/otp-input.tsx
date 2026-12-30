@@ -14,6 +14,7 @@ import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, moveTransition, stateTransition, usePresenceMotion } from '../../../lib/motion';
 import { present } from '../../../lib/present';
+import { unseen } from '../../../lib/unseen';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useCycle } from '../../../lib/use-cycle';
@@ -303,7 +304,7 @@ export function OtpInput({
           className="absolute inset-0 p-0 web:outline-none"
           // The text itself is not seen. It is tiny, so that a press anywhere
           // puts the insertion point after it.
-          style={{ color: 'transparent', fontSize: 1 }}
+          style={{ color: unseen, fontSize: 1 }}
         />
       </View>
     </FieldFrame>
