@@ -16,6 +16,15 @@ The package is not on npm yet.
 | `Card`, `CardTitle`, `CardDescription`, `CardActions`    | Four looks; can be one big button                                   |
 | `Badge`                                                  | Tones, variants, a status dot                                       |
 | `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`    | The web `Drawer` from the bottom edge                               |
+| `Modal`, `AlertDialog`                                   | A dialog, and one that asks to confirm                              |
+| `Drawer`                                                 | A panel from any edge, swiped away                                  |
+| `Menu`                                                   | Actions from the bottom on phones, by the trigger on tablets        |
+| `Popover`, `Picker`                                      | A small panel, and a searchable list, by any element                |
+| `ActionSheet`                                            | A short list of actions with a way out                              |
+| `CommandPalette`                                         | Search and run anything, full screen on phones                      |
+| `Alert`, `EmptyState`                                    | A message in the screen, and what shows where there is nothing      |
+| `ProgressBar`, `ProgressCircle`                          | Progress of a known length                                          |
+| `Spinner`, `Skeleton`, `SkeletonContent`                 | Waiting, and the outline of what is loading                         |
 | `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
 | `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
 | `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
