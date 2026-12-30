@@ -13,6 +13,7 @@ export * from './components/data/collapsible';
 export * from './components/data/color-dot';
 export * from './components/data/divider';
 export * from './components/data/list';
+export * from './components/data/swipeable-row';
 export * from './components/data/tag';
 export * from './components/feedback/toast';
 export {
