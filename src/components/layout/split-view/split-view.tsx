@@ -233,10 +233,12 @@ export function SplitViewDetail({
 
   const slide = useAnimatedStyle(() => {
     if (!narrow) return { opacity: 1, transform: [{ translateX: 0 }] };
+    // Far enough to take its shadow with it.
+    const away = (width + 40) * side;
     // Under reduced motion it fades where it is.
     return reduced
-      ? { opacity: progress.get(), transform: [{ translateX: progress.get() ? 0 : width * side }] }
-      : { opacity: 1, transform: [{ translateX: (1 - progress.get()) * width * side }] };
+      ? { opacity: progress.get(), transform: [{ translateX: progress.get() ? 0 : away }] }
+      : { opacity: 1, transform: [{ translateX: (1 - progress.get()) * away }] };
   });
 
   return (
