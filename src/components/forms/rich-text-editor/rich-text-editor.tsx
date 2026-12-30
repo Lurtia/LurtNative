@@ -262,6 +262,8 @@ export function RichTextEditor({
   // so the address is asked for once the form is in its place.
   const [settled, setSettled] = useState(false);
   if (!linking && settled) setSettled(false);
+  // The same on the way out: back to the text once the form has closed.
+  const returning = useRef(false);
 
   // What is typed after an `@`, as the view reports it.
   const [trigger, setTrigger] = useState<Trigger | null>(null);
@@ -323,12 +325,13 @@ export function RichTextEditor({
     if (files?.length) uploads.add(files);
   };
 
+  const closeLink = () => {
+    returning.current = true;
+    setLinking(undefined);
+  };
   const openLink = () => {
-    if (linking) {
-      setLinking(undefined);
-      input.current?.focus();
-      return;
-    }
+    if (linking) return closeLink();
+    returning.current = false;
     const link = under.current;
     const on = state?.link.isActive && link.url !== '';
     const { url, ...at } = on ? link : { url: '', ...selection.current };
@@ -339,14 +342,12 @@ export function RichTextEditor({
     const { start, end, text: said } = linking;
     // Nothing selected: the address is its own text.
     input.current?.setLink(start, end, said || href, href);
-    setLinking(undefined);
-    input.current?.focus();
+    closeLink();
   };
   const removeLink = () => {
     if (!linking) return;
     input.current?.removeLink(linking.start, linking.end);
-    setLinking(undefined);
-    input.current?.focus();
+    closeLink();
   };
 
   const item = (key: Format | 'mention' | 'attach'): ToolbarItem => {
@@ -460,7 +461,14 @@ export function RichTextEditor({
             className="px-1.5 pt-1.5"
           />
         ) : null}
-        <Collapse open={Boolean(linking) && editable} onOpened={() => setSettled(true)}>
+        <Collapse
+          open={Boolean(linking) && editable}
+          onOpened={() => setSettled(true)}
+          onClosed={() => {
+            if (returning.current) input.current?.focus();
+            returning.current = false;
+          }}
+        >
           {linking ? (
             <LinkForm
               key={`${linking.start} ${linking.href}`}

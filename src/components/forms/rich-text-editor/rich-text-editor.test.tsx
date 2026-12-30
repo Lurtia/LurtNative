@@ -111,6 +111,8 @@ describe('RichTextEditor', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
     expect(enriched.setLink).toHaveBeenCalledWith(0, 4, 'here', 'https://example.com');
     expect(screen.queryByLabelText('Link address')).toBeNull();
+    // Back to the text.
+    expect(enriched.focus).toHaveBeenCalled();
   });
 
   it('offers people after an @ and puts the picked one in', async () => {
