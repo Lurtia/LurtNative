@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import type { PickedFile } from '../../../lib/files';
+import { pickFake, uploadFake } from '../../../test/story-uploads';
 import { Markdown } from '../../typography/markdown/markdown';
-import type { EditorTrigger, EditorUpload } from '../editor/types';
+import type { EditorTrigger } from '../editor/types';
 import { MarkdownEditor } from './markdown-editor';
 
 const mentions = [
@@ -20,28 +20,6 @@ const issues = [
 const triggers: EditorTrigger[] = [
   { character: '#', label: 'Issues', items: issues, allowSpaces: true },
 ];
-
-/** A picker that answers at once, and an upload that takes a moment. */
-let picked = 0;
-export const pickFake = (): PickedFile[] => {
-  picked += 1;
-  return [{ name: `notes-${picked}.pdf`, uri: `file:///notes-${picked}.pdf` }];
-};
-export const uploadFake: EditorUpload = (file, { signal, onProgress }) =>
-  new Promise((resolve, reject) => {
-    let percent = 0;
-    const timer = setInterval(() => {
-      percent += 10;
-      onProgress(percent);
-      if (percent < 100) return;
-      clearInterval(timer);
-      resolve({ url: `https://example.com/${file.name}` });
-    }, 200);
-    signal.addEventListener('abort', () => {
-      clearInterval(timer);
-      reject(new Error('aborted'));
-    });
-  });
 
 const sample = `## Plan
 
