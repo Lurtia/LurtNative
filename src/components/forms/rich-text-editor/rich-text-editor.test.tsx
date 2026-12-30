@@ -62,6 +62,7 @@ describe('RichTextEditor', () => {
     await render(<RichTextEditor />);
     await fireEvent.press(screen.getByRole('button', { name: 'Bold' }));
     expect(enriched.toggleBold).toHaveBeenCalled();
+    await fireEvent(view(), 'focus');
     await fireEvent(
       view(),
       'changeState',

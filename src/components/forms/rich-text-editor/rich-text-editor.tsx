@@ -186,6 +186,8 @@ export function RichTextEditor({
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const editable = !disabled && !readOnly;
   const [focused, setFocused] = useState(false);
+  // Before anybody has been in the text, the caret at its end says nothing.
+  const [visited, setVisited] = useState(false);
 
   // The sizes and alt texts of the images, which only one side of each holds.
   const [images] = useState<Images>(() => new Map());
@@ -327,7 +329,8 @@ export function RichTextEditor({
       key,
       label: key === 'heading2' ? labels.heading : labels[key],
       icon: icons[key],
-      pressed: key === 'mention' || key === 'attach' ? undefined : Boolean(style?.isActive),
+      pressed:
+        key === 'mention' || key === 'attach' ? undefined : visited && Boolean(style?.isActive),
       disabled: style?.isBlocking,
     };
   };
@@ -485,6 +488,7 @@ export function RichTextEditor({
             onEndMention={() => setTrigger(null)}
             onFocus={(event) => {
               setFocused(true);
+              setVisited(true);
               onFocus?.(event);
             }}
             onBlur={(event) => {
