@@ -7,9 +7,7 @@ const decrease = () => screen.getByRole('button', { name: 'Decrease' });
 
 test('steps with its buttons and commits each press', async () => {
   const onValueCommitted = jest.fn();
-  await render(
-    <NumberInput label="Guests" defaultValue={2} onValueCommitted={onValueCommitted} />,
-  );
+  await render(<NumberInput label="Guests" defaultValue={2} onValueCommitted={onValueCommitted} />);
 
   await fireEvent.press(increase());
   await fireEvent.press(increase());

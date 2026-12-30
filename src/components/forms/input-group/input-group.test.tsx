@@ -29,9 +29,11 @@ test('disables its addons with itself', async () => {
     <InputGroup
       aria-label="Price"
       disabled
-      trailingAddon={<InputAddonIconButton aria-label="Clear">
+      trailingAddon={
+        <InputAddonIconButton aria-label="Clear">
           <X />
-        </InputAddonIconButton>}
+        </InputAddonIconButton>
+      }
     />,
   );
 
@@ -62,5 +64,7 @@ test('picks a value in its select', async () => {
   await fireEvent.press(screen.getByRole('radio', { name: 'PLN' }));
 
   expect(onValueChange).toHaveBeenCalledWith('pln');
-  expect(screen.getByRole('combobox', { includeHiddenElements: true }).props.accessibilityValue).toEqual({ text: 'PLN' });
+  expect(
+    screen.getByRole('combobox', { includeHiddenElements: true }).props.accessibilityValue,
+  ).toEqual({ text: 'PLN' });
 });

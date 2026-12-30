@@ -1,11 +1,5 @@
 import { Search, X } from 'lucide-react-native';
-import {
-  useImperativeHandle,
-  useRef,
-  type ComponentRef,
-  type ReactNode,
-  type Ref,
-} from 'react';
+import { useImperativeHandle, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
 import type { TextInput } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 
@@ -91,9 +85,7 @@ export function SearchInput({
       readOnly={readOnly}
       leadingIcon={<Search />}
       boxClassName={
-        variant === 'filled' && !props.error
-          ? 'border-transparent bg-row pe-[3px]'
-          : 'pe-[3px]'
+        variant === 'filled' && !props.error ? 'border-transparent bg-row pe-[3px]' : 'pe-[3px]'
       }
       endSlot={
         <AnimatedView layout={layout('quick')} className="flex-row items-center justify-end">

@@ -39,7 +39,12 @@ export function InputAddon({ type = 'text', className, children, ...props }: Inp
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
         {...props}
-        className={cn('items-center justify-center', addonHeights[size], iconPadding[size], className)}
+        className={cn(
+          'items-center justify-center',
+          addonHeights[size],
+          iconPadding[size],
+          className,
+        )}
       >
         <IconSwap name={icon ?? 'icon'}>{renderIcon(children, { size: 16, color })}</IconSwap>
       </View>

@@ -1,11 +1,5 @@
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import {
-  useImperativeHandle,
-  useRef,
-  useState,
-  type ComponentRef,
-  type Ref,
-} from 'react';
+import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 import {
   interpolate,

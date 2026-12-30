@@ -166,7 +166,7 @@ export function Slider<Picked extends SliderValue = number>({
     targets.forEach((target, index) => {
       // A dragged thumb that follows the finger is already there.
       if (drag.current?.thumb === index && continuous) return;
-      spots[index]!.value = withTiming(target, movement('quick'));
+      spots[index]!.set(withTiming(target, movement('quick')));
     });
   }, [targets.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -186,7 +186,7 @@ export function Slider<Picked extends SliderValue = number>({
     if (continuous) {
       const low = current.thumb > 0 ? fraction(next[0]!, scaleOf) : 0;
       const high = current.thumb === 0 && range ? fraction(next[1]!, scaleOf) : 1;
-      spots[current.thumb]!.value = Math.min(high, Math.max(low, to.at));
+      spots[current.thumb]!.set(Math.min(high, Math.max(low, to.at)));
     }
     if (next[current.thumb] !== current.values[current.thumb]) {
       current.values = next;
@@ -204,9 +204,8 @@ export function Slider<Picked extends SliderValue = number>({
     setHeld(null);
     if (!current) return;
     // It settles on the step it stands for.
-    spots[current.thumb]!.value = withTiming(
-      fraction(current.values[current.thumb]!, scaleOf),
-      movement('quick'),
+    spots[current.thumb]!.set(
+      withTiming(fraction(current.values[current.thumb]!, scaleOf), movement('quick')),
     );
     onValueCommitted?.(emit(current.values));
   };

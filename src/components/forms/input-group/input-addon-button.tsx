@@ -32,11 +32,7 @@ export type InputAddonIconButtonProps = Omit<
 >;
 
 /** A grey icon button inside an `InputGroup`. Name it with `aria-label`. */
-export function InputAddonIconButton({
-  className,
-  disabled,
-  ...props
-}: InputAddonIconButtonProps) {
+export function InputAddonIconButton({ className, disabled, ...props }: InputAddonIconButtonProps) {
   const group = useContext(InputGroupContext);
   return (
     <IconButton

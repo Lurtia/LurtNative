@@ -5,7 +5,12 @@ import { Field } from './field';
 
 test('names and describes the control inside it', async () => {
   await render(
-    <Field label="Email" description="We only write about orders" message="Looks good" state="valid">
+    <Field
+      label="Email"
+      description="We only write about orders"
+      message="Looks good"
+      state="valid"
+    >
       <TextField />
     </Field>,
   );

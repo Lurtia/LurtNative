@@ -13,8 +13,7 @@ import { RadioGroupContext } from './radio-group';
 /** The circle: 16px or 20px. */
 export type RadioSize = 'sm' | 'md';
 
-export interface RadioProps
-  extends Omit<PressableProps, 'children' | 'disabled'>, ChoiceTextProps {
+export interface RadioProps extends Omit<PressableProps, 'children' | 'disabled'>, ChoiceTextProps {
   className?: string;
   /** What the `RadioGroup` around it holds while this one is picked. */
   value: string;
