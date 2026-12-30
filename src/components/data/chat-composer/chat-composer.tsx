@@ -202,7 +202,7 @@ function Sent({
       accessibilityElementsHidden
       pointerEvents="none"
       // The last lines, as an input scrolled to the caret shows them.
-      className="absolute inset-x-0 bottom-0 justify-end overflow-hidden"
+      className="absolute inset-x-0 top-0 justify-end overflow-hidden"
       style={[{ maxHeight }, fading]}
     >
       <NativeText className="shrink-0 font-sans text-text" style={textStyle}>

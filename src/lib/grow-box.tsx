@@ -8,8 +8,8 @@ import { moveTransition } from './motion';
 
 /**
  * Eases the height around a text input that grows with its text. The content is
- * held by the bottom edge, so the line being typed stays in sight while the box
- * catches up with it.
+ * held by the top edge: the lines already there do not move, and a new one comes
+ * into sight as the box makes room for it.
  */
 export function GrowBox({
   initialHeight,
@@ -29,7 +29,7 @@ export function GrowBox({
       style={[{ height }, moveTransition(['height'], 'base', reduced)]}
     >
       <View
-        className="absolute inset-x-0 bottom-0"
+        className="absolute inset-x-0 top-0"
         onLayout={(event) => {
           const next = event.nativeEvent.layout.height;
           if (next > 0) setHeight(next);
