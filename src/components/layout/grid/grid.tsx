@@ -9,6 +9,7 @@ import {
 import {
   useWindowDimensions,
   View,
+  type PressableProps,
   type StyleProp,
   type ViewProps,
   type ViewStyle,
@@ -64,8 +65,15 @@ export function columnsAt(columns: NonNullable<GridProps['columns']>, width: num
 
 /** The items of a row are as tall as the tallest, as in a grid on the web. */
 function stretch(child: ReactNode) {
-  if (!isValidElement<{ style?: StyleProp<ViewStyle> }>(child)) return child;
-  return cloneElement(child, { style: [{ flexGrow: 1 }, child.props.style] });
+  if (!isValidElement<{ style?: StyleProp<ViewStyle> | PressableProps['style'] }>(child)) {
+    return child;
+  }
+  const { style } = child.props;
+  const grow = { flexGrow: 1 };
+  return cloneElement(child, {
+    // A Pressable may take a function of its state.
+    style: typeof style === 'function' ? (state) => [grow, style(state)] : [grow, style],
+  });
 }
 
 /**
