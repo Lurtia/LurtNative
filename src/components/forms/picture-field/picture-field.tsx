@@ -3,11 +3,16 @@ import Upload from 'lucide-react-native/icons/upload';
 import User from 'lucide-react-native/icons/user';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Image, Pressable, View, type ViewProps } from 'react-native';
-import { LayoutAnimationConfig } from 'react-native-reanimated';
+import {
+  LayoutAnimationConfig,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
-import { fade } from '../../../lib/motion';
+import { fade, timing } from '../../../lib/motion';
 import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
@@ -79,6 +84,22 @@ const sizes = {
 } as const;
 
 const motion = fade('base', 'quick');
+
+/** A picture, faded in once there is something to draw. */
+function Photo({ source }: { source: string }) {
+  const opacity = useSharedValue(0);
+  const faded = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return (
+    <AnimatedView className="size-full bg-row" style={faded}>
+      <Image
+        source={{ uri: source }}
+        className="size-full"
+        fadeDuration={0}
+        onLoad={() => opacity.set(withTiming(1, timing('base', 'enter')))}
+      />
+    </AnimatedView>
+  );
+}
 
 /**
  * Picks the picture of a person or a thing: shows it, and replaces or removes it.
@@ -182,13 +203,8 @@ export function PictureField({
             {/* The picture fades in over what stood there, and out again. */}
             <LayoutAnimationConfig skipEntering>
               {source ? (
-                <AnimatedView
-                  key={source}
-                  entering={motion.entering}
-                  exiting={motion.exiting}
-                  className="absolute inset-0 bg-row"
-                >
-                  <Image source={{ uri: source }} className="size-full" fadeDuration={0} />
+                <AnimatedView key={source} exiting={motion.exiting} className="absolute inset-0">
+                  <Photo source={source} />
                 </AnimatedView>
               ) : null}
             </LayoutAnimationConfig>
