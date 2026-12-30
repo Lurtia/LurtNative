@@ -188,7 +188,7 @@ export function TextFieldBase({
             selectionColor={accent}
             cursorColor={accent}
             className={cn(
-              'flex-1 p-0 font-sans web:outline-none',
+              'flex-1 px-0 py-0 font-sans web:outline-none',
               disabled ? 'text-disabled-text' : 'text-text',
               inputClassName,
             )}
