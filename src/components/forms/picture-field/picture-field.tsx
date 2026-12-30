@@ -5,7 +5,7 @@ import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
-import { fade, layout } from '../../../lib/motion';
+import { fade } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
@@ -195,23 +195,17 @@ export function PictureField({
           <FieldFrame helper={helper} error={shown ?? error} disabled={disabled}>
             <View className="flex-row flex-wrap items-center gap-2">
               <LayoutAnimationConfig skipEntering>
-                <AnimatedView layout={layout('quick')}>
-                  <Button
-                    variant={value === null ? 'primary' : 'secondary'}
-                    {...(value === null && { leftIcon: <Upload /> })}
-                    disabled={disabled}
-                    onPress={start}
-                    accessibilityHint={control.label}
-                  >
-                    {value === null ? uploadLabel : changeLabel}
-                  </Button>
-                </AnimatedView>
+                <Button
+                  variant={value === null ? 'primary' : 'secondary'}
+                  {...(value === null && { leftIcon: <Upload /> })}
+                  disabled={disabled}
+                  onPress={start}
+                  accessibilityHint={control.label}
+                >
+                  {value === null ? uploadLabel : changeLabel}
+                </Button>
                 {value !== null ? (
-                  <AnimatedView
-                    entering={motion.entering}
-                    exiting={motion.exiting}
-                    layout={layout('quick')}
-                  >
+                  <AnimatedView entering={motion.entering} exiting={motion.exiting}>
                     <Button
                       variant="ghost"
                       disabled={disabled}
