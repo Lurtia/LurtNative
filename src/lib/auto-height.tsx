@@ -19,8 +19,14 @@ export function AutoHeight({ children }: { children: ReactNode }) {
       className="w-full overflow-hidden"
       style={measured ? [{ height }, moveTransition(['height'], 'base', reduced)] : undefined}
     >
-      {/* It does not shrink to the height set on its parent, so it measures itself. */}
-      <View className="shrink-0" onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
+      {/*
+        Out of the flow once measured: in it, Yoga lays nested views out within the
+        height of the parent, and a parent at 0 would keep them at 0.
+      */}
+      <View
+        className={measured ? 'absolute inset-x-0 top-0' : undefined}
+        onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+      >
         {children}
       </View>
     </AnimatedView>
