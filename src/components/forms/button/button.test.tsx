@@ -130,3 +130,20 @@ test('an icon button swaps its icon for the spinner and back', async () => {
   expect(spinner()).not.toBeOnTheScreen();
   expect(screen.getByTestId('plus', { includeHiddenElements: true })).toBeOnTheScreen();
 });
+
+test.each([
+  ['button', <Button style={({ pressed }) => ({ marginTop: pressed ? 2 : 1 })}>Save</Button>],
+  [
+    'icon button',
+    <IconButton aria-label="Save" style={({ pressed }) => ({ marginTop: pressed ? 2 : 1 })}>
+      <Plus />
+    </IconButton>,
+  ],
+])('a %s takes a style that depends on the press', async (_name, button) => {
+  await render(button);
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveStyle({ marginTop: 1 });
+
+  await fireEvent(screen.getByRole('button', { name: 'Save' }), 'pressIn');
+
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveStyle({ marginTop: 2 });
+});

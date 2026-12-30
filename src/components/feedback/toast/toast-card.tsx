@@ -169,6 +169,7 @@ export function ToastCard({
   const { id, title, description, type, actionProps, data, priority, updateKey } = toast;
   const reduced = useReducedMotion();
   const [touched, setTouched] = useState(false);
+  const [swiped, setSwiped] = useState(false);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const gone = useSharedValue(1);
@@ -185,14 +186,14 @@ export function ToastCard({
   }, [duration, updateKey]);
   // The clock stops while a finger rests on it.
   useEffect(() => {
-    if (stays || touched) return;
+    if (stays || touched || swiped) return;
     const started = Date.now();
     const timer = setTimeout(() => close(id), remaining.current);
     return () => {
       clearTimeout(timer);
       remaining.current -= Date.now() - started;
     };
-  }, [stays, touched, id, close, duration, updateKey]);
+  }, [stays, touched, swiped, id, close, duration, updateKey]);
 
   const said = [title, description].filter((part) => typeof part === 'string').join('. ');
   useEffect(() => {
@@ -206,6 +207,15 @@ export function ToastCard({
     // A tap on the buttons stays a tap.
     activeOffsetX: [-12, 12],
     activeOffsetY: [-12, 12],
+    // From here on the touch is the gesture's, and the view hears it as cancelled.
+    onActivate: () => {
+      'worklet';
+      scheduleOnRN(setSwiped, true);
+    },
+    onFinalize: () => {
+      'worklet';
+      scheduleOnRN(setSwiped, false);
+    },
     onUpdate: (event) => {
       'worklet';
       const across = Math.abs(event.translationX) > Math.abs(event.translationY);
