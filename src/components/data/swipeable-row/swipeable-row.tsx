@@ -12,6 +12,7 @@ import {
   type Ref,
 } from 'react';
 import {
+  I18nManager,
   Pressable,
   StyleSheet,
   View,
@@ -47,7 +48,7 @@ export interface SwipeAction {
   /** @default 'neutral', or 'danger' for a destructive one */
   tone?: SwipeActionTone;
   onPress: () => void;
-  /** It takes the row away: the row slides out before `onPress`. @default false */
+  /** It takes the row away: the row slides out as `onPress` runs. @default false */
   destructive?: boolean;
 }
 
@@ -160,6 +161,8 @@ export function SwipeableRow({
   // Destructive actions run so far.
   const [sent, setSent] = useState(0);
 
+  // Which way a swipe towards the end goes: `x` counts from the left either way.
+  const forward = I18nManager.isRTL ? -1 : 1;
   const leading = leadingActions.length;
   const trailing = trailingActions.length;
 
@@ -220,12 +223,12 @@ export function SwipeableRow({
   }, [sent, close]);
 
   const commit = (from: 1 | -1) => {
-    const action = from === 1 ? leadingActions[0] : trailingActions[0];
+    const action = from === forward ? leadingActions[0] : trailingActions[0];
     if (action) run(action, from);
   };
 
   useAnimatedReaction(
-    () => (x.value > 0.5 ? 'leading' : x.value < -0.5 ? 'trailing' : null),
+    () => (Math.abs(x.value) <= 0.5 ? null : x.value * forward > 0 ? 'leading' : 'trailing'),
     (now, before) => {
       if (now !== before) scheduleOnRN(setSide, now);
     },
@@ -243,7 +246,7 @@ export function SwipeableRow({
     onUpdate: (event) => {
       'worklet';
       let next = start.value + event.translationX;
-      const actions = next > 0 ? leading : trailing;
+      const actions = next * forward > 0 ? leading : trailing;
       const room = actions * actionWidth;
       // Where there is nothing to show, or no further to go, it resists.
       if (actions === 0) next *= 0.15;
@@ -260,7 +263,7 @@ export function SwipeableRow({
     onDeactivate: (event) => {
       'worklet';
       const from = x.value > 0 ? 1 : -1;
-      const actions = from === 1 ? leading : trailing;
+      const actions = from === forward ? leading : trailing;
       const room = actions * actionWidth;
       if (past.value && !event.canceled) {
         past.set(false);
@@ -278,7 +281,7 @@ export function SwipeableRow({
           reduceMotion: ReduceMotion.System,
         }),
       );
-      scheduleOnRN(settle, stays ? (from === 1 ? 'leading' : 'trailing') : null);
+      scheduleOnRN(settle, stays ? (from === forward ? 'leading' : 'trailing') : null);
     },
   });
 
@@ -289,7 +292,8 @@ export function SwipeableRow({
     onAccessibilityAction: (event: AccessibilityActionEvent) => {
       const action = actions.find((each) => each.label === event.nativeEvent.actionName);
       if (!action) return;
-      if (action.destructive) run(action, leadingActions.includes(action) ? 1 : -1);
+      if (action.destructive)
+        run(action, leadingActions.includes(action) === (forward === 1) ? 1 : -1);
       else action.onPress();
     },
   };
@@ -300,12 +304,12 @@ export function SwipeableRow({
       : children;
 
   const actionsOf = (name: SwipeSide, list: readonly SwipeAction[]) => {
-    const from = name === 'leading' ? 1 : -1;
+    const from = (name === 'leading') === (forward === 1) ? 1 : -1;
     return side === name ? (
       <View
         className={cn(
           'absolute inset-y-0',
-          from === 1 ? 'start-0 flex-row' : 'end-0 flex-row-reverse',
+          name === 'leading' ? 'start-0 flex-row' : 'end-0 flex-row-reverse',
         )}
         // While closed its buttons are not there to be found.
         aria-hidden={open !== name}
