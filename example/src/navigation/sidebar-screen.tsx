@@ -4,8 +4,13 @@ import {
   Card,
   Heading,
   IconButton,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
   Sidebar,
   SidebarAccount,
+  SidebarAction,
   SidebarContent,
   SidebarGroup,
   SidebarHeader,
@@ -22,11 +27,13 @@ import {
 import {
   ArrowLeft,
   Calendar,
+  Ellipsis,
   FileText,
   Folder,
   House,
   LogOut,
   Mail,
+  Plus,
   Settings,
   Users,
 } from 'lucide-react-native';
@@ -53,7 +60,14 @@ export function SidebarScreen({ onBack }: { onBack: () => void }) {
         <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
         <SidebarSearch />
         <SidebarNav>
-          <SidebarGroup label="Workspace">
+          <SidebarGroup
+            label="Workspace"
+            action={
+              <SidebarAction aria-label="Add drafts" onPress={() => setExtra(true)}>
+                <Plus />
+              </SidebarAction>
+            }
+          >
             <SidebarItem icon={<House />}>Home</SidebarItem>
             <SidebarItem
               icon={<Folder />}
@@ -66,7 +80,22 @@ export function SidebarScreen({ onBack }: { onBack: () => void }) {
             >
               Projects
             </SidebarItem>
-            <SidebarItem icon={<Calendar />}>Calendar</SidebarItem>
+            <SidebarItem
+              icon={<Calendar />}
+              action={
+                <Menu>
+                  <MenuTrigger render={<SidebarAction aria-label="Options of Calendar" />}>
+                    <Ellipsis />
+                  </MenuTrigger>
+                  <MenuContent>
+                    <MenuItem>Rename</MenuItem>
+                    <MenuItem onPress={() => setPage('Home')}>Leave</MenuItem>
+                  </MenuContent>
+                </Menu>
+              }
+            >
+              Calendar
+            </SidebarItem>
             {extra ? (
               <SidebarItem key="drafts" icon={<FileText />}>
                 Drafts
@@ -77,7 +106,14 @@ export function SidebarScreen({ onBack }: { onBack: () => void }) {
             </SidebarItem>
           </SidebarGroup>
           <SidebarGroup label="Manage">
-            <SidebarItem icon={<Users />}>Team</SidebarItem>
+            <SidebarItem
+              icon={<Users />}
+              href="lurtnative://showcase?open=nav-sidebar"
+              value="Team"
+              items={<SidebarItem>Members</SidebarItem>}
+            >
+              Team
+            </SidebarItem>
             <SidebarItem icon={<Settings />}>Settings</SidebarItem>
             <SidebarItem disabled icon={<FileText />}>
               Billing
