@@ -66,8 +66,8 @@ export function moveTransition(properties: string[], duration: Duration, reduced
  * them.
  */
 export const springs = {
-  open: { mass: 1, stiffness: 160, damping: 26, overshootClamping: true },
-  close: { mass: 1, stiffness: 220, damping: 30, overshootClamping: true },
+  open: { mass: 1, stiffness: 320, damping: 36, overshootClamping: true },
+  close: { mass: 1, stiffness: 380, damping: 39, overshootClamping: true },
 } as const;
 
 /** Fades in and out, the `motion-fade` of the web library. Exits are shorter. */
