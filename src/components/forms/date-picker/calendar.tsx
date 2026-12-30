@@ -310,6 +310,7 @@ export function Calendar(props: CalendarProps) {
 
   const swipe = usePanGesture({
     testID: 'calendar-swipe',
+    enabled: !disabled,
     runOnJS: true,
     // Across it turns the month; a tap picks, and up and down scrolls.
     activeOffsetX: [-16, 16],
@@ -471,7 +472,7 @@ export function Calendar(props: CalendarProps) {
             {labels.cancel}
           </Button>
           <Button
-            disabled={disabled || start === null || end === null}
+            disabled={disabled || readOnly || start === null || end === null}
             onPress={() => {
               const result = { start: fromDay(start!), end: fromDay(end!) };
               setValue(result);
