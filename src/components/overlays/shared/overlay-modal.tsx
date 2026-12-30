@@ -6,6 +6,7 @@ import { useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { timing, type Duration, type Ease } from '../../../lib/motion';
 import { durations } from '../../../theme/tokens';
+import { WindowToasts } from '../../feedback/toast/toast-stack';
 
 /** True while `open`, and after that for as long as it takes to leave. */
 export function useLingering(open: boolean, exit: number) {
@@ -56,8 +57,8 @@ export interface OverlayModalProps {
 /**
  * The window that dialogs, drawers and anchored popups are drawn in: above
  * everything, and the only thing a screen reader reaches. It draws nothing of
- * its own and animates nothing; what is inside does. Sheets and gestures work
- * inside it as outside.
+ * its own but the toasts, which it would cover, and animates nothing; what is
+ * inside does. Sheets and gestures work inside it as outside.
  */
 export function OverlayModal({
   open,
@@ -66,6 +67,8 @@ export function OverlayModal({
   children,
 }: OverlayModalProps) {
   const mounted = useLingering(open, durations[exit]);
+  const [onScreen, setOnScreen] = useState(false);
+  if (!mounted && onScreen) setOnScreen(false);
   if (!mounted) return null;
   return (
     <Modal
@@ -81,20 +84,20 @@ export function OverlayModal({
         'landscape-right',
       ]}
       onRequestClose={onRequestClose}
+      onShow={() => setOnScreen(true)}
     >
       <GestureHandlerRootView style={styles.fill}>
-        <BottomSheetModalProvider>
-          <View
-            testID="overlay"
-            style={styles.fill}
-            // On its way out it takes no more presses: they would act twice.
-            pointerEvents={open ? 'box-none' : 'none'}
-            accessibilityViewIsModal
-            onAccessibilityEscape={onRequestClose}
-          >
-            {children}
-          </View>
-        </BottomSheetModalProvider>
+        <View
+          testID="overlay"
+          style={styles.fill}
+          // On its way out it takes no more presses: they would act twice.
+          pointerEvents={open ? 'box-none' : 'none'}
+          accessibilityViewIsModal
+          onAccessibilityEscape={onRequestClose}
+        >
+          <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+          <WindowToasts open={open && onScreen} />
+        </View>
       </GestureHandlerRootView>
     </Modal>
   );
