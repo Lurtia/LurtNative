@@ -14,14 +14,20 @@ const targets = Object.values(manifest.exports).flatMap((entry) =>
   typeof entry === 'string' ? [entry] : Object.values(entry),
 );
 
+const documents = ['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md'];
+// Built code, its sources and the theme: nothing else belongs in the package.
+const expected =
+  /^(lib|src)\/.+\.(js|ts|tsx|css|map)$|^(package\.json|README\.md|LICENSE|CHANGELOG\.md)$/;
+
 const problems = [
   ...targets
     .map((target) => posix.normalize(target))
     .filter((target) => !packed.has(target))
     .map((target) => `exported but not packed: ${target}`),
   ...[...packed]
-    .filter((path) => /\.(test|stories)\.|^src\/test\//.test(path))
+    .filter((path) => /\.(test|stories)\.|^src\/test\//.test(path) || !expected.test(path))
     .map((path) => `should not be packed: ${path}`),
+  ...documents.filter((path) => !packed.has(path)).map((path) => `not packed: ${path}`),
 ];
 if (problems.length > 0) {
   console.error(problems.join('\n'));

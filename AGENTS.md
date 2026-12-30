@@ -8,6 +8,7 @@ Lurt Native (`@lurtia/lurt-native`) is the React Native version of [Lurt](https:
 - Everything in the repository, commits and pull requests is written in English.
 - Split work into logical commits; never a whole pull request in one commit. Merge with a merge commit, never squash.
 - Branch from `dev` and open pull requests into `dev`.
+- Commit messages follow Conventional Commits: the versions and the changelog are made from them (`docs/releasing.md`).
 - Every component works on both iOS and Android and adapts to tablets.
 - Every element animates: nothing appears or disappears abruptly. Respect reduced motion.
 - Every component has stories, tests and an accessible label, role and state.

@@ -1,0 +1,74 @@
+# Tags, releases and publishes to npm once a release pull request is merged into
+# main. How to open one, and what has to be set up first: docs/releasing.md.
+#
+# npm trusts this file by name: renaming it breaks publishing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      # The first version is published by hand: npm can only be told to trust
+      # this workflow for a package that exists. Until then, do nothing.
+      - name: Is the package on npm?
+        id: npm
+        run: |
+          if output=$(npm view @lurtia/lurt-native version 2>&1); then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          elif grep -q E404 <<< "$output"; then
+            echo "::notice::@lurtia/lurt-native is not on npm yet, so there is nothing to release. See docs/releasing.md."
+          else
+            echo "$output"
+            exit 1
+          fi
+      - uses: googleapis/release-please-action@v5
+        id: release
+        if: steps.npm.outputs.published == 'true'
+        # The organisation does not let Actions open pull requests, so a
+        # maintainer opens it with the same tool: docs/releasing.md.
+        with:
+          skip-github-pull-request: true
+
+  # Publishes without a token: npm checks the OIDC identity of this workflow.
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: pnpm/action-setup@v6
+      # Trusted publishing needs npm 11.5.1 or later, which Node 24 brings. No
+      # cache: nothing from another run goes into a release.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      # prepublishOnly type-checks, tests, builds and checks the package first.
+      - run: npm publish

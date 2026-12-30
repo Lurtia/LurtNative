@@ -84,7 +84,7 @@ export function Card({
     interactive && !disabled && hovered && hoveredLooks[variant],
     interactive && !disabled && pressed && pressedLooks[variant],
     interactive && 'web:outline-none web:focus-visible:shadow-focus-accent',
-    disabled && 'opacity-45',
+    interactive && disabled && 'opacity-45',
     className,
   );
 
