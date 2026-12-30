@@ -153,6 +153,7 @@ export function Slider<Picked extends SliderValue = number>({
   const { disabled, invalid } = control;
 
   const [held, setHeld] = useState<number | null>(null);
+  const [releases, setReleases] = useState(0);
   const width = useSharedValue(0);
   const first = useSharedValue(fraction(values[0]!, scaleOf));
   const second = useSharedValue(fraction(values[1] ?? values[0]!, scaleOf));
@@ -168,7 +169,8 @@ export function Slider<Picked extends SliderValue = number>({
       if (drag.current?.thumb === index && continuous) return;
       spots[index]!.set(withTiming(target, movement('quick')));
     });
-  }, [targets.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+    // A release settles it on its value, also where the app has refused the new one.
+  }, [targets.join(), releases]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const emit = (next: number[]) => (range ? next : next[0]!) as Picked;
   const valueAt = (x: number) => {
@@ -178,12 +180,12 @@ export function Slider<Picked extends SliderValue = number>({
     return { at, value: snap(min + at * (max - min), scaleOf) };
   };
 
-  const move = (x: number) => {
+  const move = (x: number, follow = true) => {
     const current = drag.current;
     if (!current) return;
     const to = valueAt(x);
     const next = moved(current.values, current.thumb, to.value);
-    if (continuous) {
+    if (follow && continuous) {
       const low = current.thumb > 0 ? fraction(next[0]!, scaleOf) : 0;
       const high = current.thumb === 0 && range ? fraction(next[1]!, scaleOf) : 1;
       spots[current.thumb]!.set(Math.min(high, Math.max(low, to.at)));
@@ -203,10 +205,7 @@ export function Slider<Picked extends SliderValue = number>({
     drag.current = null;
     setHeld(null);
     if (!current) return;
-    // It settles on the step it stands for.
-    spots[current.thumb]!.set(
-      withTiming(fraction(current.values[current.thumb]!, scaleOf), movement('quick')),
-    );
+    setReleases((count) => count + 1);
     onValueCommitted?.(emit(current.values));
   };
 
@@ -231,7 +230,8 @@ export function Slider<Picked extends SliderValue = number>({
     onDeactivate: (event) => {
       if (event.canceled) return;
       start(event.x);
-      move(event.x);
+      // The thumb is somewhere else, so it eases there.
+      move(event.x, false);
       end();
     },
   });
