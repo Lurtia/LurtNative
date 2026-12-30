@@ -67,10 +67,16 @@ function transition(open: boolean, placed: boolean, reduced: boolean) {
   } as object;
 }
 
-function Panel({ open, onClose, anchor, className, children }: FloatingPopupProps) {
+function Panel({
+  open,
+  onClose,
+  anchor,
+  className,
+  children,
+  keyboard,
+}: FloatingPopupProps & { keyboard: number }) {
   const root = useRef<ComponentRef<typeof View>>(null);
   const insets = useSafeAreaInsets();
-  const keyboard = useKeyboardHeight();
   const reduced = useReducedMotion();
   const [screen, setScreen] = useState<Box | null>(null);
   const [at, setAt] = useState<Box | null>(null);
@@ -208,6 +214,9 @@ export function FloatingPopup(props: FloatingPopupProps) {
   const { open } = props;
   // It stays for as long as it takes to leave.
   const [mounted, setMounted] = useState(open);
+  // Heard from here, which is there before the list: iOS says that the keyboard
+  // is coming as it sets off, and a list opened by it would be told too late.
+  const keyboard = useKeyboardHeight();
   if (open && !mounted) setMounted(true);
   useEffect(() => {
     if (open || !mounted) return;
@@ -218,7 +227,7 @@ export function FloatingPopup(props: FloatingPopupProps) {
   if (!mounted) return null;
   return (
     <Portal>
-      <Panel {...props} />
+      <Panel {...props} keyboard={keyboard} />
     </Portal>
   );
 }
