@@ -39,6 +39,16 @@ export interface TableSelection {
   renderCheckbox: ((props: TableCheckboxProps) => ReactNode) | undefined;
   selectAllLabel: string;
   selectRowLabel: (label: string) => string;
+  /** Says that a body row is there, until it calls what this returns. */
+  join: ((value: string) => () => void) | undefined;
+}
+
+/** What the screen reader says about a sort button. */
+export interface TableSortLabels {
+  /** Names the button, given the column. */
+  sortBy: (column: string) => string;
+  /** Its state. */
+  state: Record<'none' | TableSort['direction'], string>;
 }
 
 /** A column, read from its `TableHead`. */
@@ -63,11 +73,24 @@ export interface TableContextValue {
   /** Draws the checkboxes: kept while the check column closes. */
   drawCheckbox: ((props: TableCheckboxProps) => ReactNode) | undefined;
   status: TableStatus;
+  sortLabels: TableSortLabels;
   loadingLabel: string;
   selectionColumnLabel: string;
 }
 
 export const TableContext = createContext<TableContextValue | null>(null);
+
+/**
+ * The `TableContainer` around a table: what the table's body shows, for what is
+ * beside the table, such as the selection bar.
+ */
+export const TableContainerContext = createContext<{
+  status: TableStatus;
+  report: (status: TableStatus) => void;
+} | null>(null);
+
+/** False in rows, or in a whole body, that are on their way out. */
+export const TablePresenceContext = createContext(true);
 
 /** Which part of the table a row is in. */
 export const TableSectionContext = createContext<'header' | 'body'>('body');

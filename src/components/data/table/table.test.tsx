@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
 import { Checkbox } from '../../forms/checkbox';
 import { Table, TableBody, TableHeader, type TableProps } from './table';
 import { TableCell, TableHead } from './table-cell';
-import { TableEmpty, TableSelectionBar } from './table-container';
+import { TableContainer, TableEmpty, TableSelectionBar } from './table-container';
 import { TableRow } from './table-row';
 
 const people = [
@@ -96,4 +96,137 @@ test('says that there is nothing in place of the rows', async () => {
 
   expect(screen.getByText('No members')).toBeOnTheScreen();
   expect(screen.queryByText('Anna Kowalska')).toBeNull();
+});
+
+test('selects all the rows, also those a component of the caller draws', async () => {
+  const onSelectedKeysChange = jest.fn();
+  function Person({ id, disabled }: { id: string; disabled?: boolean }) {
+    return (
+      <TableRow value={id} {...(disabled && { disabled })}>
+        <TableCell>{id}</TableCell>
+      </TableRow>
+    );
+  }
+  const table = (ids: string[]) => (
+    <Table
+      aria-label="Members"
+      layout="table"
+      renderCheckbox={(checkbox) => <Checkbox {...checkbox} />}
+      onSelectedKeysChange={onSelectedKeysChange}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {ids.map((id) => (
+          <Person key={id} id={id} disabled={id === 'ewa'} />
+        ))}
+      </TableBody>
+    </Table>
+  );
+  const view = await render(table(['anna', 'marek', 'ewa']));
+  const all = () => screen.getByRole('checkbox', { name: 'Select all rows' });
+
+  await fireEvent.press(all());
+  expect(onSelectedKeysChange).toHaveBeenLastCalledWith(['anna', 'marek']);
+
+  // A row that is on its way out is no longer one of all.
+  await fireEvent.press(all());
+  await view.rerender(table(['anna', 'ewa']));
+  await fireEvent.press(all());
+  expect(onSelectedKeysChange).toHaveBeenLastCalledWith(['anna']);
+});
+
+test('keeps the cells as it starts to scroll sideways', async () => {
+  const gone = jest.fn();
+  function Probe() {
+    useEffect(() => gone, []);
+    return <Text>Probe</Text>;
+  }
+  await render(
+    <Table aria-label="Wide" testID="table" layout="table">
+      <TableHeader>
+        <TableRow>
+          <TableHead>A</TableHead>
+          <TableHead>B</TableHead>
+          <TableHead>C</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>
+            <Probe />
+          </TableCell>
+          <TableCell>b</TableCell>
+          <TableCell>c</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const resize = (width: number) =>
+    fireEvent(screen.getByTestId('table'), 'layout', {
+      nativeEvent: { layout: { width, height: 100 } },
+    });
+
+  await resize(2000);
+  await resize(200);
+  await resize(2000);
+
+  expect(gone).not.toHaveBeenCalled();
+});
+
+test('puts the selection bar away while the rows are loading or lost', async () => {
+  jest.useFakeTimers();
+  const table = (state: { loading?: boolean; error?: React.ReactNode }) => (
+    <TableContainer>
+      <TableSelectionBar count={1} />
+      <Table aria-label="Members">
+        <TableBody {...state}>
+          <TableRow value="anna">
+            <TableCell>Anna</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+  const bar = () => screen.queryByText('1 selected on this page');
+  const settle = () => act(async () => jest.advanceTimersByTime(600));
+  const view = await render(table({}));
+  expect(bar()).toBeOnTheScreen();
+
+  await view.rerender(table({ loading: true }));
+  await settle();
+  expect(bar()).toBeNull();
+
+  await view.rerender(table({}));
+  await settle();
+  expect(bar()).toBeOnTheScreen();
+
+  await view.rerender(table({ error: <TableEmpty tone="danger" title="No connection" /> }));
+  await settle();
+  expect(bar()).toBeNull();
+});
+
+test('takes the words of the sort buttons', async () => {
+  await render(
+    <Members
+      layout="table"
+      sortByLabel={(column) => `Sortuj według: ${column}`}
+      sortStateLabels={{ none: 'Bez sortowania', ascending: 'rosnąco' }}
+    />,
+  );
+  const sort = screen.getByRole('button', { name: 'Sortuj według: Name' });
+  expect(sort.props.accessibilityValue).toEqual({ text: 'Bez sortowania' });
+
+  await fireEvent.press(sort);
+
+  expect(sort.props.accessibilityValue).toEqual({ text: 'rosnąco' });
+});
+
+test('takes the words of the sort buttons over cards', async () => {
+  await render(<Members layout="cards" sortByLabel={(column) => `Sortuj: ${column}`} />);
+
+  expect(screen.getByRole('button', { name: 'Sortuj: Name' })).toBeOnTheScreen();
 });
