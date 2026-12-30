@@ -338,9 +338,15 @@ Use `MarkdownEditor` for documents that must come back exactly as they were writ
 
 ### Themes
 
-Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')` changes it. To change a colour, redefine its variable after the import, in both themes:
+Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')` changes it. To change a colour, redefine its variable after the imports, in both themes. For the accent, import `accent.css` too: the hover and pressed states, soft fills, selected rows, focus rings, accent text and the first chart colour are then mixed from `--color-accent`, so that is the one variable to set.
 
 ```css
+/* global.css */
+@import 'tailwindcss';
+@import 'uniwind';
+@import '@lurtia/lurt-native/theme.css';
+@import '@lurtia/lurt-native/accent.css';
+
 @layer theme {
   :root {
     @variant light {
@@ -352,6 +358,17 @@ Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')
   }
 }
 ```
+
+Text on an accent fill is `--color-on-accent`, white on light and nearly black on dark. Unlike the web library, nothing here checks contrast: set that variable, or `--color-accent-text`, where your accent does not read. Without `accent.css` every shade keeps its hand-picked value and is a variable of its own.
+
+The status colours have no such stylesheet. To change one, redefine all of its variables, each a `--color-...`:
+
+| Colour  | Variables                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| danger  | `danger`, `on-danger`, `danger-hover`, `danger-pressed`, `danger-soft`, `danger-field`, `alert-danger`, `progress-danger`, `shadow-focus-danger` |
+| success | `success`, `on-success`, `success-soft`, `alert-success`, `progress-success`                                                                     |
+| warning | `warning`, `warning-soft`, `alert-warning`, `progress-warning`                                                                                   |
+| info    | `info`, `info-soft`, `alert-info`                                                                                                                |
 
 `useColor('accent')` returns a theme colour as a value, for icons, SVG and native props.
 
