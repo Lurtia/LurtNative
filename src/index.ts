@@ -1,3 +1,4 @@
+export * from './components/data/accordion';
 export * from './components/data/avatar';
 export { Badge, badgeVariants, type BadgeProps } from './components/data/badge';
 export {
