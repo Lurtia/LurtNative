@@ -20,6 +20,7 @@ import {
   SidebarSearch,
   SidebarTrigger,
   Text,
+  useSidebar,
   type SidebarDensity,
   type SidebarMode,
   type SidebarVariant,
@@ -37,8 +38,95 @@ import {
   Settings,
   Users,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+
+/** About what the drawer takes to come in. */
+const arrival = 350;
+
+function Controls({
+  extra,
+  onExtraChange,
+  variant,
+  onVariantChange,
+  density,
+  onDensityChange,
+  mode,
+  onModeChange,
+}: {
+  extra: boolean;
+  onExtraChange: (extra: boolean) => void;
+  variant: SidebarVariant;
+  onVariantChange: (variant: SidebarVariant) => void;
+  density: SidebarDensity;
+  onDensityChange: (density: SidebarDensity) => void;
+  mode: SidebarMode;
+  onModeChange: (mode: SidebarMode) => void;
+}) {
+  const { drawer, setOpen } = useSidebar();
+  // What Show brings back: the sidebar or its rail.
+  const [before, setBefore] = useState<SidebarMode>('expanded');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // What these change is in the drawer, out of sight on a phone: it comes in
+  // first, and changes where that can be seen.
+  const show = (change: () => void) => {
+    if (!drawer) {
+      change();
+      return;
+    }
+    setOpen(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(change, arrival);
+  };
+
+  return (
+    <Card className="gap-3">
+      <Text size="md" tone="muted">
+        On a phone the sidebar is a drawer: swipe from the left edge. On a tablet it stays beside
+        the page.
+      </Text>
+      <View className="flex-row flex-wrap gap-2">
+        <Button variant="secondary" onPress={() => show(() => onExtraChange(!extra))}>
+          {extra ? 'Remove drafts' : 'Add drafts'}
+        </Button>
+        <Button
+          variant="secondary"
+          onPress={() => show(() => onDensityChange(density === 'default' ? 'compact' : 'default'))}
+        >
+          {density === 'default' ? 'Compact' : 'Default'}
+        </Button>
+      </View>
+      <Text size="sm" tone="muted">
+        Tablet only: a phone's drawer has nothing to dock or hide.
+      </Text>
+      <View className="flex-row flex-wrap gap-2">
+        <Button
+          variant="secondary"
+          disabled={drawer}
+          onPress={() => onVariantChange(variant === 'floating' ? 'docked' : 'floating')}
+        >
+          {variant === 'floating' ? 'Docked' : 'Floating'}
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={drawer}
+          onPress={() => {
+            if (mode === 'hidden') {
+              onModeChange(before);
+              return;
+            }
+            setBefore(mode);
+            onModeChange('hidden');
+          }}
+        >
+          {mode === 'hidden' ? 'Show' : 'Hide'}
+        </Button>
+      </View>
+    </Card>
+  );
+}
 
 export function SidebarScreen({ onBack }: { onBack: () => void }) {
   const [page, setPage] = useState('Home');
@@ -144,34 +232,16 @@ export function SidebarScreen({ onBack }: { onBack: () => void }) {
             </IconButton>
             <Heading level="h3">{page}</Heading>
           </View>
-          <Card className="gap-3">
-            <Text size="md" tone="muted">
-              On a phone, swipe from the left edge. On a tablet the sidebar stays.
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              <Button variant="secondary" onPress={() => setExtra(!extra)}>
-                {extra ? 'Remove drafts' : 'Add drafts'}
-              </Button>
-              <Button
-                variant="secondary"
-                onPress={() => setVariant(variant === 'floating' ? 'docked' : 'floating')}
-              >
-                {variant === 'floating' ? 'Docked' : 'Floating'}
-              </Button>
-              <Button
-                variant="secondary"
-                onPress={() => setDensity(density === 'default' ? 'compact' : 'default')}
-              >
-                {density === 'default' ? 'Compact' : 'Default'}
-              </Button>
-              <Button
-                variant="secondary"
-                onPress={() => setMode(mode === 'hidden' ? 'expanded' : 'hidden')}
-              >
-                {mode === 'hidden' ? 'Show' : 'Hide'}
-              </Button>
-            </View>
-          </Card>
+          <Controls
+            extra={extra}
+            onExtraChange={setExtra}
+            variant={variant}
+            onVariantChange={setVariant}
+            density={density}
+            onDensityChange={setDensity}
+            mode={mode}
+            onModeChange={setMode}
+          />
         </ScrollView>
       </SidebarContent>
     </SidebarLayout>
