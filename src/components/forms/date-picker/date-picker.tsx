@@ -3,6 +3,7 @@ import CalendarIcon from 'lucide-react-native/icons/calendar';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { PickerField, type PickerFieldProps } from '../field/picker-field';
 import { Calendar, type CalendarOptions } from './calendar';
+import { toDay } from './dates';
 import type { DateRange, DateRangeSelection } from './types';
 
 /** 280px of days and 16px on either side. */
@@ -94,7 +95,8 @@ export function DatePicker({
       open={open}
       onOpenChange={setOpen}
       icon={<CalendarIcon />}
-      text={value ? format.format(value) : ''}
+      // A date made of a text that was none is shown as no date.
+      text={toDay(value) === null ? '' : format.format(value!)}
       placeholder={placeholder}
       popupWidth={popupWidth}
       popupHeight={popupHeight}
@@ -129,7 +131,10 @@ export function DateRangePicker({
   );
   const { open, setOpen, options, field, format } = useDatePicker(props);
   // Without `formatRange`, which Hermes does not have everywhere.
-  const text = value ? `${format.format(value.start)} – ${format.format(value.end)}` : '';
+  const text =
+    value && toDay(value.start) !== null && toDay(value.end) !== null
+      ? `${format.format(value.start)} – ${format.format(value.end)}`
+      : '';
 
   return (
     <PickerField

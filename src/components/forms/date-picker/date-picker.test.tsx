@@ -94,3 +94,14 @@ test('writes a range in the field', async () => {
     text: 'December 14, 2026 – December 18, 2026',
   });
 });
+
+test('shows a date that is none as no date', async () => {
+  const none = new Date('nope');
+  await draw(<DatePicker aria-label="Day" locale={locale} value={none} />);
+  await draw(
+    <DateRangePicker aria-label="Stay" locale={locale} value={{ start: none, end: today }} />,
+  );
+  await draw(<Calendar locale={locale} today={none} month={none} defaultMonth={today} />);
+
+  expect(screen.getByText('December 2026')).toBeOnTheScreen();
+});

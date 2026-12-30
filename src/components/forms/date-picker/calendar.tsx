@@ -97,11 +97,16 @@ const width = cell * 7;
 
 function picked(value: Date | DateRangeSelection | null | undefined): Picked {
   if (value && !(value instanceof Date)) {
-    return { start: toDay(value.start), end: toDay(value.end) };
+    const start = toDay(value.start);
+    return start === null ? { start, end: null } : { start, end: toDay(value.end) };
   }
   const day = toDay(value);
   return { start: day, end: null };
 }
+
+/** The new month comes once the old one is gone: two are not read over each other. */
+const leaving = fade('quick', 'instant').exiting;
+const arriving = fade('quick').entering.delay(durations.instant);
 
 /** The new month comes from the side it was on. */
 function slide(direction: number) {
@@ -109,10 +114,10 @@ function slide(direction: number) {
   return new Keyframe({
     0: { opacity: 0, transform: [{ translateX: from }] },
     100: { opacity: 1, transform: [{ translateX: 0 }], easing: bezier('emphasized') },
-  }).duration(durations.base);
+  })
+    .duration(durations.base)
+    .delay(durations.instant);
 }
-
-const motion = fade('quick', 'fast');
 
 function Day({
   day,
@@ -237,7 +242,7 @@ export function Calendar(props: CalendarProps) {
     undefined,
   );
   const reduced = useReducedMotion();
-  const today = toDay(todayProp ?? new Date())!;
+  const today = toDay(todayProp) ?? toDay(new Date())!;
 
   const emit = onValueChange as ((next: Date | DateRangeSelection) => void) | undefined;
   // With a footer the range is a draft until Apply.
@@ -251,7 +256,7 @@ export function Calendar(props: CalendarProps) {
   const { start, end } = draft ?? committed;
 
   const [month, setMonth] = useControllableState<number>(
-    monthProp ? monthOf(toDay(monthProp)!) : undefined,
+    toDay(monthProp) === null ? undefined : monthOf(toDay(monthProp)!),
     monthOf(toDay(defaultMonth) ?? committed.start ?? today),
     (next) => onMonthChange?.(fromDay(firstOfMonth(next))),
   );
@@ -345,8 +350,8 @@ export function Calendar(props: CalendarProps) {
           <LayoutAnimationConfig skipEntering>
             <AnimatedView
               key={month}
-              entering={motion.entering}
-              exiting={motion.exiting}
+              entering={arriving}
+              exiting={leaving}
               className="absolute inset-0 items-center justify-center"
             >
               <Text
@@ -408,8 +413,8 @@ export function Calendar(props: CalendarProps) {
           <LayoutAnimationConfig skipEntering>
             <AnimatedView
               key={month}
-              entering={direction === 0 || reduced ? motion.entering : slide(direction)}
-              exiting={motion.exiting}
+              entering={direction === 0 || reduced ? arriving : slide(direction)}
+              exiting={leaving}
               className="absolute start-0 top-0"
               style={{ width }}
             >
