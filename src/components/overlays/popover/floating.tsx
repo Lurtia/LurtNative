@@ -25,6 +25,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AnimatedView } from '../../../lib/animated';
 import { AutoHeight } from '../../../lib/auto-height';
+import { useViewport, ViewportContext } from '../../../lib/windowed';
 import { cn } from '../../../lib/cn';
 import { useKeyboardHeight } from '../../../lib/use-keyboard-height';
 import { durations, easings } from '../../../theme/tokens';
@@ -137,6 +138,7 @@ function Panel({
   const root = useRef<ComponentRef<typeof View>>(null);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [natural, setNatural] = useState<number | null>(null);
+  const viewport = useViewport();
   const [chosen, setChosen] = useState<Placement | null>(null);
   const [placed, setPlaced] = useState(false);
 
@@ -255,8 +257,13 @@ function Panel({
             bounces={false}
             className="shrink grow-0"
             contentContainerClassName={contentClassName}
+            onLayout={viewport.onLayout}
+            onScroll={viewport.onScroll}
+            scrollEventThrottle={16}
           >
-            <AutoHeight>{children}</AutoHeight>
+            <ViewportContext value={viewport}>
+              <AutoHeight>{children}</AutoHeight>
+            </ViewportContext>
           </ScrollView>
           {footer}
         </View>

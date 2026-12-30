@@ -16,6 +16,7 @@ import { durations, easings } from '../theme/tokens';
 import { AnimatedView } from './animated';
 import { cn } from './cn';
 import { useKeyboardHeight } from './use-keyboard-height';
+import { useViewport, ViewportContext } from './windowed';
 
 /** Between the popup and what it opens from. */
 const sideOffset = 8;
@@ -97,6 +98,7 @@ function Panel({
   const [natural, setNatural] = useState<number | null>(null);
   const [chosen, setChosen] = useState<Side | null>(null);
   const [placed, setPlaced] = useState(false);
+  const viewport = useViewport();
   // What scrolls, the view it scrolls in, and what the panel holds besides that.
   const [content, setContent] = useState<number | null>(null);
   const [view, setView] = useState<number | null>(null);
@@ -220,10 +222,13 @@ function Panel({
           onLayout={(event) => {
             const measured = event.nativeEvent.layout.height;
             setView((before) => before ?? measured);
+            viewport.onLayout(event);
           }}
           onContentSizeChange={(_width, measured) => setContent(measured)}
+          onScroll={viewport.onScroll}
+          scrollEventThrottle={16}
         >
-          {children}
+          <ViewportContext value={viewport}>{children}</ViewportContext>
         </ScrollView>
       </AnimatedView>
     );

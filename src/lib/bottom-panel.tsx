@@ -27,6 +27,7 @@ import { durations } from '../theme/tokens';
 import { useColor } from '../theme/use-theme';
 import { cn } from './cn';
 import { springs, timing } from './motion';
+import { useViewport, ViewportContext } from './windowed';
 
 /** From this width the sheet keeps to the middle instead of spanning the screen. */
 const wide = 640;
@@ -90,6 +91,7 @@ export function BottomPanel({
   const window = useWindowDimensions();
   const overlay = useColor('overlay');
   const reduced = useReducedMotion();
+  const viewport = useViewport();
   const visibility = useSharedValue(1);
   const [swipes, countSwipe] = useReducer((count: number) => count + 1, 0);
   const state = useRef<{
@@ -163,6 +165,8 @@ export function BottomPanel({
   const dismissed = useCallback(() => {
     const asked = state.current.stage === 'leaving';
     state.current.stage = 'away';
+    // What comes back starts at the top.
+    viewport.reset();
     if (!state.current.open) return;
     // Opened again while it was leaving.
     if (asked) {
@@ -175,7 +179,7 @@ export function BottomPanel({
       state.current.onOpenChange(false);
       countSwipe();
     }
-  }, [show]);
+  }, [show, viewport]);
 
   // Around the whole sheet: what is behind it is out of a screen reader's reach,
   // and its escape gesture closes it.
@@ -258,6 +262,7 @@ export function BottomPanel({
       <BottomSheetScrollView
         stickyHeaderIndices={header ? [0] : undefined}
         keyboardShouldPersistTaps="handled"
+        onScroll={viewport.onScroll}
         contentContainerStyle={{
           paddingTop: handle ? 0 : 20,
           paddingBottom: floating ? 20 : Math.max(insets.bottom, Platform.OS === 'web' ? 16 : 20),
@@ -266,7 +271,9 @@ export function BottomPanel({
         {header ? (
           <View className={cn('bg-surface-raised', contentClassName)}>{header}</View>
         ) : null}
-        <View className={contentClassName}>{children}</View>
+        <View className={contentClassName}>
+          <ViewportContext value={viewport}>{children}</ViewportContext>
+        </View>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

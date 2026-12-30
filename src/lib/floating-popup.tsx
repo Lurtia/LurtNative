@@ -15,6 +15,7 @@ import { AnimatedView } from './animated';
 import { cn } from './cn';
 import { Portal } from './portal';
 import { useKeyboardHeight } from './use-keyboard-height';
+import { useViewport, ViewportContext } from './windowed';
 
 /** Between the popup and what it opens from. */
 const sideOffset = 8;
@@ -82,6 +83,7 @@ function Panel({
   const [at, setAt] = useState<Box | null>(null);
   const [natural, setNatural] = useState<number | null>(null);
   const [placed, setPlaced] = useState(false);
+  const viewport = useViewport();
 
   // What it opens from moves: the keyboard comes, the field grows by a row. So
   // it is followed frame by frame for as long as the popup is there.
@@ -183,9 +185,15 @@ function Panel({
             transition(open, placed, reduced),
           ]}
         >
-          <ScrollView keyboardShouldPersistTaps="always" bounces={false}>
+          <ScrollView
+            keyboardShouldPersistTaps="always"
+            bounces={false}
+            onLayout={viewport.onLayout}
+            onScroll={viewport.onScroll}
+            scrollEventThrottle={16}
+          >
             <View onLayout={(event) => setNatural(event.nativeEvent.layout.height)}>
-              {children}
+              <ViewportContext value={viewport}>{children}</ViewportContext>
             </View>
           </ScrollView>
         </AnimatedView>
