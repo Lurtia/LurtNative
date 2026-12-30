@@ -6,12 +6,14 @@ import { create } from './store';
 import { SegmentedScreen } from './segmented-screen';
 import { SidebarScreen } from './sidebar-screen';
 import { TabsScreen } from './tabs-screen';
+import { TrailScreen } from './trail-screen';
 
 const screens: Record<string, ComponentType<{ onBack: () => void }>> = {
   tabs: TabsScreen,
   segmented: SegmentedScreen,
   bottom: BottomScreen,
   sidebar: SidebarScreen,
+  trail: TrailScreen,
 };
 
 const titles: Record<string, string> = {
@@ -19,6 +21,7 @@ const titles: Record<string, string> = {
   segmented: 'SegmentedControl',
   bottom: 'BottomNavigation',
   sidebar: 'Sidebar',
+  trail: 'Breadcrumbs, Pagination',
 };
 
 const current = create<string | null>(null);
