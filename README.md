@@ -19,6 +19,16 @@ The package is not on npm yet.
 | `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
 | `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
 | `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
+| `Tabs`, `SegmentedControl`                               | An indicator that slides to the choice                              |
+| `BottomNavigation`                                       | Destinations at the bottom, with an optional action                 |
+| `Sidebar`, `SidebarLayout`                               | A drawer on phones, a column that folds to a rail on tablets        |
+| `Breadcrumbs`, `Pagination`                              | The path to a page, and the pages of a list                         |
+| `AppBar`, `AppBarLargeTitle`                             | The top bar, with a large title that hands over on scroll           |
+| `FloatingActionButton`                                   | The main action of a screen, which folds its label away             |
+| `Stack`, `Grid`, `Container`                             | Even gaps, columns per breakpoint and page widths                   |
+| `SplitView`                                              | A list and its detail: side by side, or one at a time               |
+| `SafeArea`, `KeyboardAvoidingContainer`                  | Room for the notch, the home indicator and the keyboard             |
+| `PullToRefresh`                                          | The platform's spinner over a list, announced                       |
 | `SheetOnPhonesProvider`                                  | Turns selects into bottom sheets on phones                          |
 
 ## Install
@@ -159,6 +169,8 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - `sheetOnPhones` and `SheetOnPhonesProvider` reach only `Select` so far; the other popups they cover on the web are not here yet.
 - The `unavailable` prop of the web components is not here yet.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
+- `Sidebar` has no `SidebarAction`, item or group `action`, `href` or `toggleLabel` yet.
+- `AppBar`, `FloatingActionButton`, `SplitView`, `SafeArea`, `KeyboardAvoidingContainer` and `PullToRefresh` are for phones and tablets and have no web counterpart.
 
 ## Why Uniwind
 
