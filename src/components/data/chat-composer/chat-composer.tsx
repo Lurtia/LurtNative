@@ -38,6 +38,7 @@ import { matchesAccept, type PickedFile, type PickFiles } from '../../../lib/fil
 import { GrowBox } from '../../../lib/grow-box';
 import { stateTransition, timing } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { useOneAtATime } from '../../../lib/use-one-at-a-time';
 import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { IconButton } from '../../forms/button/icon-button';
@@ -314,8 +315,9 @@ export function ChatComposer({
   }, [attachments.length]);
 
   const added = useRef(0);
+  const oneAtATime = useOneAtATime();
   const pick = async () => {
-    const picked = await onPickFiles?.({ accept, multiple });
+    const picked = await oneAtATime(() => onPickFiles?.({ accept, multiple }));
     if (!mounted.current || !picked) return;
     const next = picked
       .filter((file) => matchesAccept(file, accept))
@@ -356,12 +358,18 @@ export function ChatComposer({
     setPending(true);
     result.then(
       () => {
-        if (mounted.current) clear(message);
+        // Also once the composer is gone: the app may still hold what was sent.
+        clear(message);
         release();
       },
       () => release(),
     );
   };
+
+  // iOS reads the placeholder of an empty field after its name: a name that is
+  // the placeholder would be said twice.
+  const name = ariaLabel ?? (placeholder || 'Message');
+  const echoed = Platform.OS === 'ios' && text === '' && name === placeholder;
 
   const attaching = attachments.length > 0;
   const radius = attaching ? 28 : 22;
@@ -462,7 +470,7 @@ export function ChatComposer({
               placeholderTextColor={sent ? 'transparent' : muted}
               selectionColor={accent}
               cursorColor={accent}
-              aria-label={ariaLabel ?? (placeholder || 'Message')}
+              aria-label={echoed ? undefined : name}
               aria-disabled={disabled}
               aria-busy={busy}
               textAlignVertical="center"

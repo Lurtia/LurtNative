@@ -4,7 +4,7 @@ import { AccessibilityInfo } from 'react-native';
 import { matchesAccept } from '../../../lib/files';
 import { ChatComposer } from './chat-composer';
 
-const input = () => screen.getByLabelText('Message');
+const input = () => screen.getByPlaceholderText('Message');
 const type = (value: string) => fireEvent.changeText(input(), value);
 const send = () => fireEvent.press(screen.getByRole('button', { name: 'Send message' }));
 const isDisabled = () =>
@@ -148,4 +148,44 @@ test('cannot be typed into when disabled', async () => {
   await render(<ChatComposer disabled defaultValue="Hi" />);
   expect(input().props.editable).toBe(false);
   expect(isDisabled()).toBe(true);
+});
+
+test('says its name once while iOS reads the placeholder with it', async () => {
+  await render(<ChatComposer />);
+  expect(input().props['aria-label']).toBeUndefined();
+
+  await type('Hello');
+  expect(input().props['aria-label']).toBe('Message');
+});
+
+test('empties a draft that was sent after the composer had gone', async () => {
+  let resolve = () => {};
+  const onSend = () => new Promise<void>((done) => (resolve = done));
+  const onValueChange = jest.fn();
+  const view = await render(
+    <ChatComposer value="Hello" onValueChange={onValueChange} onSend={onSend} />,
+  );
+  await send();
+  await view.unmount();
+  await act(async () => resolve());
+
+  expect(onValueChange).toHaveBeenLastCalledWith('');
+});
+
+test('opens one picker at a time, and survives one that fails', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  let fail: (error: Error) => void = () => {};
+  const onPickFiles = jest.fn(() => new Promise<never>((_, reject) => (fail = reject)));
+  await render(<ChatComposer onPickFiles={onPickFiles} />);
+  const attach = () => fireEvent.press(screen.getByRole('button', { name: 'Attach file' }));
+
+  await attach();
+  await attach();
+  expect(onPickFiles).toHaveBeenCalledTimes(1);
+  await act(async () => fail(new Error('denied')));
+  expect(warn).toHaveBeenCalled();
+
+  await attach();
+  expect(onPickFiles).toHaveBeenCalledTimes(2);
+  warn.mockRestore();
 });
