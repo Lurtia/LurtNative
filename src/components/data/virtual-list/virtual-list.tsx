@@ -1,6 +1,8 @@
 import {
   useEffect,
+  useEffectEvent,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentRef,
@@ -19,6 +21,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -27,6 +30,7 @@ import { cn } from '../../../lib/cn';
 import { Collapse } from '../../../lib/collapse';
 import { fade, layout, timing } from '../../../lib/motion';
 import { present } from '../../../lib/present';
+import { durations } from '../../../theme/tokens';
 import { useRowPresence, type Row } from './use-row-presence';
 
 export type ScrollAlign = 'auto' | 'start' | 'center' | 'end';
@@ -89,6 +93,8 @@ export interface VirtualListProps<Item> extends Omit<
 
 const appear = fade('base', 'fast');
 const places = { start: 0, center: 0.5, end: 1 };
+/** A scroll over more views than this would pass over rows that are not drawn yet. */
+const reach = 2;
 
 /**
  * A long list that draws only the rows near the view. Rows added or removed grow
@@ -109,19 +115,28 @@ export function VirtualList<Item>({
   'aria-label': label,
   ...props
 }: VirtualListProps<Item>) {
-  const { rows, replaced, reordered, exited } = useRowPresence(items, getKey);
+  const { rows, reordered, swapping, exited, swap } = useRowPresence(items, getKey);
   const reduced = useReducedMotion();
   const list = useRef<ComponentRef<typeof FlatList<Row<Item>>>>(null);
   const elements = useRef(new Map<string, ComponentRef<typeof View>>());
   const [height, setHeight] = useState(0);
 
-  // Another list altogether fades in rather than swapping in place.
+  // Another list altogether fades over rather than swapping in place.
   const opacity = useSharedValue(1);
+  const taken = useEffectEvent(swap);
   useEffect(() => {
-    if (replaced === 0) return;
-    opacity.value = 0;
-    opacity.value = withTiming(1, timing('base', 'enter'));
-  }, [replaced, opacity]);
+    if (swapping) {
+      opacity.set(withTiming(0, timing('fast', 'exit')));
+      const timer = setTimeout(taken, durations.fast);
+      return () => clearTimeout(timer);
+    }
+    // Two frames on: a fade that starts while the new rows are still being
+    // mounted is over before any of it is drawn.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => opacity.set(withTiming(1, timing('base', 'enter'))));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [swapping, opacity]);
   const faded = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   const seen = useRef<{ first: number; last: number }>({ first: 0, last: 0 });
@@ -134,8 +149,27 @@ export function VirtualList<Item>({
       },
     },
   ]);
+  // The rows as they are by the time a jump is made, which a change may have beaten.
+  const latest = useRef(rows);
+  useLayoutEffect(() => {
+    latest.current = rows;
+  }, [rows]);
   const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(retry.current), []);
+  const jump = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(retry.current);
+      clearTimeout(jump.current);
+    },
+    [],
+  );
+  /** Brings the list back should a jump be called off while it is faded out. */
+  const stay = () => {
+    if (jump.current === undefined) return;
+    clearTimeout(jump.current);
+    jump.current = undefined;
+    opacity.set(withTiming(1, timing('fast', 'enter')));
+  };
 
   const scrollToIndex = (index: number, align: ScrollAlign = 'auto') => {
     if (index < 0 || index >= items.length) return;
@@ -147,7 +181,21 @@ export function VirtualList<Item>({
     } else viewPosition = places[align];
     // The rows also hold what is still on its way out.
     const at = rows.findIndex((row) => !row.leaving && row.index === index);
-    list.current?.scrollToIndex({ index: at, viewPosition, animated: !reduced });
+    stay();
+    const { first, last } = seen.current;
+    const view = Math.ceil((height || 600) / ((itemSize ?? estimateSize) + gap));
+    if (index >= first - reach * view && index <= last + reach * view) {
+      list.current?.scrollToIndex({ index: at, viewPosition, animated: !reduced });
+      return;
+    }
+    // Too far to scroll: fade out, go there at once, and fade in once it is drawn.
+    opacity.set(withTiming(0, timing('fast', 'exit')));
+    jump.current = setTimeout(() => {
+      jump.current = undefined;
+      const now = latest.current.findIndex((row) => !row.leaving && row.index === index);
+      if (now >= 0) list.current?.scrollToIndex({ index: now, viewPosition, animated: false });
+      opacity.set(withDelay(durations.fast, withTiming(1, timing('base', 'enter'))));
+    }, durations.fast);
   };
   useImperativeHandle(actionsRef, () => ({
     scrollToIndex: (index, options) => scrollToIndex(index, options?.align),
@@ -189,6 +237,7 @@ export function VirtualList<Item>({
         onScrollBeginDrag={(event) => {
           // A finger on the list ends the search for a far row.
           clearTimeout(retry.current);
+          stay();
           props.onScrollBeginDrag?.(event);
         }}
         onScrollToIndexFailed={(info) => {
