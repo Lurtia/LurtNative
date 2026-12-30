@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -237,7 +238,10 @@ export function AnchoredPopup(props: AnchoredPopupProps) {
       ]}
       onRequestClose={() => onOpenChange(false)}
     >
-      <Panel {...props} />
+      {/* On Android a modal is a window of its own, which needs its own root for gestures. */}
+      <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+        <Panel {...props} />
+      </GestureHandlerRootView>
     </Modal>
   );
 }
