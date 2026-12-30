@@ -143,16 +143,18 @@ export function DrawerPanel({
     ? { top: floating ? insets.top + margin : 0, left: margin, maxHeight: window.height - 48 }
     : {
         top: floating ? insets.top + margin : 0,
-        bottom: Math.max(floating ? insets.bottom + margin : 0, keyboard),
+        bottom: 0,
         [side]: margin,
       };
+
+  const bottom = vertical ? 0 : Math.max(floating ? insets.bottom + margin : 0, keyboard);
 
   return (
     <>
       <Backdrop progress={shown} onPress={dismissible ? onClose : undefined} />
       <AnimatedView
         pointerEvents="box-none"
-        style={[StyleSheet.absoluteFill, moveTransition(['bottom'], 'base', reduced)]}
+        style={[StyleSheet.absoluteFill, { bottom }, moveTransition(['bottom'], 'base', reduced)]}
       >
         <GestureDetector gesture={swipe}>
           <Animated.View style={[{ position: 'absolute', width: panelWidth }, place, motion]}>

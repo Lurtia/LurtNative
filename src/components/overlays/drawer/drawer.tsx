@@ -47,8 +47,7 @@ export interface DrawerProps {
    */
   variant?: DrawerVariant;
   /**
-   * A press outside and a swipe leave it open. From the bottom edge it is a
-   * sheet, which always closes on both.
+   * A press outside and a swipe leave it open.
    * @default false
    */
   disablePointerDismissal?: boolean;
@@ -124,7 +123,12 @@ export function DrawerContent({
 
   if (drawer.side === 'bottom') {
     return (
-      <Sheet open={drawer.open} onOpenChange={drawer.setOpen} variant={drawer.variant}>
+      <Sheet
+        open={drawer.open}
+        onOpenChange={drawer.setOpen}
+        variant={drawer.variant}
+        disablePointerDismissal={drawer.disablePointerDismissal}
+      >
         <SheetContent
           {...props}
           className={className}
