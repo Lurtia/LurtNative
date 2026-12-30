@@ -8,7 +8,7 @@ import { fade, stateTransition } from '../../../lib/motion';
 import { Text } from '../../typography/text';
 import { AXIS_HEIGHT, BottomLabels, ValueAxis } from './axes';
 import { ChartFrame } from './frame';
-import { along, axis, formatNumber, gutterFor, isValue } from './scale';
+import { along, axis, formatNumber, gutterFor, isValue, uniqueKeys } from './scale';
 import { useSeriesColors } from './series-colors';
 import { TooltipRows, TooltipValue, type TooltipPoint } from './tooltip';
 import type { ChartBaseProps, ChartDatum, ChartSeries } from './types';
@@ -140,9 +140,9 @@ export function BarChart({
   const painted = useSeriesColors(series);
   const [width, setWidth] = useState(0);
   const count = data.length;
-  const single = series.length === 1;
+  const single = painted.length === 1;
   // How many bars stand side by side in a category.
-  const beside = stacked ? 1 : Math.max(1, series.length);
+  const beside = stacked ? 1 : Math.max(1, painted.length);
 
   // Where each value starts and ends on the value axis: a stack builds up from
   // zero, upwards and downwards apart.
@@ -177,7 +177,7 @@ export function BarChart({
   const span = Math.max(0, width - gutter - (horizontal ? end : 0));
   const plotHeight = height - AXIS_HEIGHT - (horizontal ? 0 : top);
 
-  const keyOf = (datum: ChartDatum) => datum.key ?? datum.label;
+  const keys = uniqueKeys(data.map((datum) => datum.key ?? datum.label));
   const titleOf = (datum: ChartDatum) => datum.title ?? datum.label;
   const read = (index: number) =>
     painted.map((each, at) => {
@@ -185,7 +185,7 @@ export function BarChart({
       return { ...each, text: value ? formatValue(value.value) : '–' };
     });
 
-  const bars = data.flatMap((each, index) =>
+  const bars = data.flatMap((_, index) =>
     painted.flatMap((one, at) => {
       const value = spans[index]![at];
       if (!value) return [];
@@ -230,7 +230,7 @@ export function BarChart({
           : down
             ? 'rounded-b-md'
             : 'rounded-t-md';
-      return [{ key: `${keyOf(each)}|${one.key}`, series: one, index, rect, from, corners }];
+      return [{ key: `${keys[index]}|${one.key}`, series: one, index, rect, from, corners }];
     }),
   );
 
@@ -283,7 +283,7 @@ export function BarChart({
     const reach = Math.max(0, ...spans[index]!.map((each) => each?.to ?? 0));
     const at = along(reach, scale);
     tooltip = {
-      id: `${keyOf(picked)}|${titleOf(picked)}|${marked}|${rows.map((row) => `${row.name}${row.text}`)}`,
+      id: `${keys[index]}|${titleOf(picked)}|${marked}|${rows.map((row) => `${row.name}${row.text}`)}`,
       // Over a tall stack it would hide the segments there are to pick from.
       placement: selectable && stacked && !horizontal ? 'side' : 'above',
       inverse: single,
@@ -367,7 +367,7 @@ export function BarChart({
             </View>
             {(empty ? [] : data).map((each, index) => (
               <Category
-                key={keyOf(each)}
+                key={keys[index]}
                 label={each.label}
                 at={index * rowHeight}
                 height={rowHeight}
@@ -390,7 +390,7 @@ export function BarChart({
               <BottomLabels
                 width={span}
                 labels={(empty ? [] : data).map((each, index) => ({
-                  key: keyOf(each),
+                  key: keys[index]!,
                   label: each.label,
                   at: (index + 0.5) / count,
                 }))}

@@ -20,6 +20,19 @@ function roundStep(rough: number, integer: boolean) {
   return 10 * magnitude;
 }
 
+/**
+ * A key of its own for each of these names: one that comes again, such as two
+ * columns labelled "Mon", is numbered.
+ */
+export function uniqueKeys(names: readonly string[]) {
+  const seen = new Map<string, number>();
+  return names.map((name) => {
+    const times = seen.get(name) ?? 0;
+    seen.set(name, times + 1);
+    return times === 0 ? name : `${name}#${times + 1}`;
+  });
+}
+
 export interface Axis {
   min: number;
   max: number;
