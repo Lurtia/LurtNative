@@ -1,4 +1,5 @@
 import {
+  ANIMATION_SOURCE,
   BottomSheetBackdrop,
   BottomSheetModal,
   BottomSheetScrollView,
@@ -91,15 +92,36 @@ function FitInsets({ top, bottom }: { top: number; bottom: number }) {
  * one taller than the screen, lifting the content out of sight. And Android
  * takes the focus off a field as the screen turns but leaves the keyboard up,
  * which the sheet does not heed with no field focused: it would stay under it.
+ * Nor does it always move to where its new height and the keyboard put it, when
+ * the one is known after the other: it could end off the screen.
  */
 function FitKeyboard() {
-  const keyboard = useBottomSheetInternal(true)?.animatedKeyboardState;
+  const internal = useBottomSheetInternal(true);
+  const keyboard = internal?.animatedKeyboardState;
+  const detents = internal?.animatedDetentsState;
+  const move = internal?.animateToPosition;
   const [taken, setTaken] = useState<number>();
+  const [turned, setTurned] = useState(false);
+
+  // Where it belongs above the keyboard, which it is sent to as that changes.
+  useAnimatedReaction(
+    () => {
+      const state = keyboard?.get();
+      const up = detents?.get().highestDetentPosition;
+      if (!turned || state?.status !== KEYBOARD_STATUS.SHOWN || up === undefined) return undefined;
+      return Math.max(0, up - state.heightWithinContainer);
+    },
+    (to, before) => {
+      if (to !== undefined && to !== before) move?.(to, ANIMATION_SOURCE.SNAP_POINT_CHANGE);
+    },
+    [turned, keyboard, detents, move],
+  );
 
   useEffect(() => {
     let turned = false;
     const turns = Dimensions.addEventListener('change', () => {
       turned = true;
+      setTurned(true);
     });
     const shown = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',

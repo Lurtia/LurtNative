@@ -31,8 +31,9 @@ const mockSheet = {
   dismiss: jest.fn(),
   snapToIndex: jest.fn(),
   position: 0,
+  move: jest.fn(),
   keyboard: {
-    get: () => ({ status: 1, height: 696 }),
+    get: () => ({ status: 1, height: 696, heightWithinContainer: 224 }),
     set: jest.fn<void, [{ height: number }]>(),
   },
   layout: {
@@ -75,6 +76,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
     BottomSheetScrollView: ScrollView,
     useGestureEventsHandlersDefault: () => ({ handleOnEnd: mockSheet.end }),
     KEYBOARD_STATUS: { SHOWN: 1 },
+    ANIMATION_SOURCE: { SNAP_POINT_CHANGE: 2 },
     useBottomSheetInternal: () => ({
       enablePanDownToClose: true,
       animatedPosition: { get: () => mockSheet.position },
@@ -83,6 +85,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
       },
       animatedKeyboardState: mockSheet.keyboard,
       animatedLayoutState: mockSheet.layout,
+      animateToPosition: mockSheet.move,
     }),
   };
 });
@@ -331,7 +334,7 @@ test('follows content that changes its height while it is up', async () => {
   expect(last().animationConfigs).toBe(spring);
 });
 
-// The two below make up for what the sheet itself gets wrong after a rotation.
+// Those below make up for what the sheet itself gets wrong after a rotation.
 
 test('keeps the sheet to the area that is left of its insets as they change', async () => {
   await render(panel(true, { floating: true }));
@@ -361,5 +364,28 @@ test('takes the keyboard for as tall as it is on the screen as it now stands', a
 
   await act(async () => shown({ endCoordinates: { screenY: 178 } } as never));
 
-  expect(mockSheet.keyboard.set).toHaveBeenLastCalledWith({ status: 1, height: 224 });
+  expect(mockSheet.keyboard.set).toHaveBeenLastCalledWith(
+    expect.objectContaining({ status: 1, height: 224 }),
+  );
+});
+
+test('after a rotation, sends the sheet to where it belongs above the keyboard', async () => {
+  jest
+    .spyOn(require('react-native-reanimated'), 'useAnimatedReaction')
+    .mockImplementation((...args: unknown[]) => {
+      const [prepare, react] = args as [() => unknown, (now: unknown, before: unknown) => void];
+      useEffect(() => react(prepare(), null));
+    });
+  const listen = jest.spyOn(Dimensions, 'addEventListener');
+  await render(panel(true));
+  expect(mockSheet.move).not.toHaveBeenCalled();
+
+  await act(async () => {
+    listen.mock.calls.forEach(([, turned]) =>
+      turned({ window: Dimensions.get('window'), screen: Dimensions.get('screen') }),
+    );
+  });
+
+  // As high as its new height reaches, less the keyboard.
+  expect(mockSheet.move).toHaveBeenLastCalledWith(400 - 224, 2);
 });
