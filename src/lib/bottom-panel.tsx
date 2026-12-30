@@ -136,8 +136,10 @@ export function BottomPanel({
     // `swipes`: it comes back when the caller keeps it open after one.
   }, [open, swipes, reduced, visibility, show, leave]);
 
+  // It has left its place. Under reduce motion the sheet is there before it can
+  // report a move, so only the change of its index is heard of.
   const started = useCallback(
-    (_from: number, to: number) => {
+    (to: number) => {
       if (state.current.stage !== 'coming' || to < 0) return;
       state.current.stage = 'there';
       // Closed before it came up. A frame later, so that it has left its place.
@@ -224,7 +226,8 @@ export function BottomPanel({
   return (
     <BottomSheetModal
       ref={sheet}
-      onAnimate={started}
+      onAnimate={(_from, to) => started(to)}
+      onChange={started}
       onDismiss={dismissed}
       // It would take the whole panel as one element for a screen reader.
       accessible={false}

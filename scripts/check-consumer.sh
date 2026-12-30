@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# The package as a new app gets it: packed, installed into a fresh Expo app with
+# the commands of the README, type-checked and bundled for both platforms.
+#
+# Usage: scripts/check-consumer.sh <Expo SDK> [work directory]
+set -euo pipefail
+
+sdk=${1:?Usage: check-consumer.sh <Expo SDK> [work directory]}
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=${2:-$(mktemp -d)}
+app="$work/app"
+mkdir -p "$work"
+rm -rf "$app"
+
+# The package ships what `pnpm build` wrote, so build before this.
+cd "$root"
+tarball="$work/$(npm pack --silent --ignore-scripts --pack-destination "$work" | tail -1)"
+
+cd "$work"
+npx --yes create-expo-app@latest app --template "blank-typescript@sdk-$sdk" --no-install
+cd "$app"
+npm install
+npx expo install uniwind tailwindcss @gorhom/bottom-sheet \
+  react-native-gesture-handler react-native-reanimated react-native-worklets \
+  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter
+# After the others, so that npm does not pick their newest versions for it.
+npm install "$tarball"
+
+cp "$root"/scripts/consumer/* .
+# The first bundle writes uniwind-types.d.ts, which the type check needs.
+npx expo export --platform ios --platform android --output-dir "$work/export"
+npx tsc --noEmit
+echo "Expo SDK $sdk installs, bundles and type-checks."

@@ -73,7 +73,7 @@ The React Native version of [Lurt](https://github.com/Lurtia/Lurt), for iOS and 
 
 ## Install
 
-Lurt Native needs React 19.2 or later, React Native 0.83 or later and the New Architecture. It is tried with Expo SDK 58 (React Native 0.88) and with React Native 0.89 without Expo.
+Lurt Native needs React 19.2 or later, React Native 0.83 or later, Gesture Handler 2.30 or later and the New Architecture. It is tried with Expo SDK 55 to 58 (React Native 0.83 to 0.88) and with React Native 0.89 without Expo.
 
 In an Expo app:
 

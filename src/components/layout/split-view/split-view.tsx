@@ -7,7 +7,7 @@ import {
   View,
   type ViewProps,
 } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
   useAnimatedStyle,
   useReducedMotion,
@@ -119,29 +119,28 @@ export function SplitView({
     setSwipes((count) => count + 1);
   };
 
-  const swipe = usePanGesture({
-    enabled: narrow && open,
-    hitSlop: side > 0 ? { left: 0, width: swipeEdgeWidth } : { right: 0, width: swipeEdgeWidth },
-    activeOffsetX: 16 * side,
-    failOffsetY: [-16, 16],
-    onActivate: () => {
+  const swipe = Gesture.Pan()
+    .enabled(narrow && open)
+    .hitSlop(side > 0 ? { left: 0, width: swipeEdgeWidth } : { right: 0, width: swipeEdgeWidth })
+    .activeOffsetX(16 * side)
+    .failOffsetY([-16, 16])
+    .onStart(() => {
       'worklet';
       start.set(progress.get());
-    },
-    onUpdate: (event) => {
+    })
+    .onUpdate((event) => {
       'worklet';
       const next = start.get() - (side * event.translationX) / width;
       progress.set(Math.min(1, Math.max(0, next)));
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((event, success) => {
       'worklet';
       const speed = side * event.velocityX;
-      const to = event.canceled ? true : Math.abs(speed) > 500 ? speed < 0 : progress.get() > 0.5;
+      const to = !success ? true : Math.abs(speed) > 500 ? speed < 0 : progress.get() > 0.5;
       const velocity = -speed / width;
       progress.set(withSpring(to ? 1 : 0, { ...(to ? springs.open : springs.close), velocity }));
       scheduleOnRN(settle, to);
-    },
-  });
+    });
 
   return (
     <SplitContext value={{ narrow, open, setOpen, progress, width, primaryWidth }}>

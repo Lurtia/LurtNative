@@ -10,6 +10,7 @@ const mockSheet = {
   present: jest.fn(),
   dismiss: jest.fn(),
   onAnimate: jest.fn<void, [from: number, to: number]>(),
+  onChange: jest.fn<void, [index: number]>(),
   onDismiss: jest.fn<void, []>(),
 };
 jest.mock('@gorhom/bottom-sheet', () => {
@@ -18,14 +19,17 @@ jest.mock('@gorhom/bottom-sheet', () => {
     BottomSheetModal: ({
       ref,
       onAnimate,
+      onChange,
       onDismiss,
     }: {
       ref: React.Ref<unknown>;
       onAnimate: typeof mockSheet.onAnimate;
+      onChange: typeof mockSheet.onChange;
       onDismiss: typeof mockSheet.onDismiss;
       children: React.ReactNode;
     }) => {
       mockSheet.onAnimate = onAnimate;
+      mockSheet.onChange = onChange;
       mockSheet.onDismiss = onDismiss;
       useImperativeHandle(ref, () => ({
         present: mockSheet.present,
@@ -121,4 +125,27 @@ test('swiped away while its caller keeps it open, it comes back', async () => {
 
   expect(onOpenChange).toHaveBeenCalledTimes(1);
   expect(mockSheet.present).toHaveBeenCalledTimes(2);
+});
+
+// Under reduce motion the real sheet is in place before it can report a move:
+// all it says is that its index changed.
+test('a sheet that only reports the change of its index can still be closed', async () => {
+  const view = await render(panel(true));
+  await step(() => mockSheet.onChange(0));
+
+  await view.rerender(panel(false));
+  await act(() => jest.advanceTimersByTime(500));
+
+  expect(mockSheet.dismiss).toHaveBeenCalledTimes(1);
+});
+
+test('and so can one under reduce motion', async () => {
+  jest.spyOn(require('react-native-reanimated'), 'useReducedMotion').mockReturnValue(true);
+  const view = await render(panel(true));
+  await step(() => mockSheet.onChange(0));
+
+  await view.rerender(panel(false));
+  await act(() => jest.advanceTimersByTime(500));
+
+  expect(mockSheet.dismiss).toHaveBeenCalledTimes(1);
 });

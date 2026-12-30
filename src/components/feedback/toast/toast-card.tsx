@@ -9,7 +9,7 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cubicBezier,
   Easing,
@@ -221,32 +221,32 @@ export function ToastCard({
 
   const dismiss = () => close(id);
 
-  const swipe = usePanGesture({
+  const swipe = Gesture.Pan()
     // A tap on the buttons stays a tap.
-    activeOffsetX: [-12, 12],
-    activeOffsetY: [-12, 12],
+    .activeOffsetX([-12, 12])
+    .activeOffsetY([-12, 12])
     // From here on the touch is the gesture's, and the view hears it as cancelled.
-    onActivate: () => {
+    .onStart(() => {
       'worklet';
       scheduleOnRN(setSwiped, true);
-    },
-    onFinalize: () => {
+    })
+    .onFinalize(() => {
       'worklet';
       scheduleOnRN(setSwiped, false);
-    },
-    onUpdate: (event) => {
+    })
+    .onUpdate((event) => {
       'worklet';
       const across = Math.abs(event.translationX) > Math.abs(event.translationY);
       const wrongSide = side !== 0 && event.translationX * side < 0;
       x.value = across && !wrongSide ? event.translationX : 0;
       y.value = !across && event.translationY * direction > 0 ? event.translationY : 0;
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((event, success) => {
       'worklet';
       const across = { ...springs.close, velocity: event.velocityX };
       const along = { ...springs.close, velocity: event.velocityY };
       const far =
-        !event.canceled &&
+        success &&
         (Math.abs(x.value) > 48 ||
           Math.abs(y.value) > 32 ||
           (x.value !== 0 && Math.abs(event.velocityX) > 500) ||
@@ -262,8 +262,7 @@ export function ToastCard({
       gone.value = withTiming(0, fadeAway, () => {
         scheduleOnRN(dismiss);
       });
-    },
-  });
+    });
 
   const placed = useAnimatedStyle(() =>
     direction === 1 ? { bottom: from.value } : { top: from.value },

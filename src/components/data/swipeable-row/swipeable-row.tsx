@@ -19,7 +19,7 @@ import {
   type AccessibilityActionEvent,
   type ViewProps,
 } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   ReduceMotion,
   useAnimatedReaction,
@@ -234,16 +234,16 @@ export function SwipeableRow({
     },
   );
 
-  const pan = usePanGesture({
-    enabled: !disabled && leading + trailing > 0,
-    activeOffsetX: [-12, 12],
-    failOffsetY: [-12, 12],
-    onActivate: () => {
+  const pan = Gesture.Pan()
+    .enabled(!disabled && leading + trailing > 0)
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-12, 12])
+    .onStart(() => {
       'worklet';
       start.set(x.value);
       past.set(false);
-    },
-    onUpdate: (event) => {
+    })
+    .onUpdate((event) => {
       'worklet';
       let next = start.value + event.translationX;
       const actions = next * forward > 0 ? leading : trailing;
@@ -259,20 +259,20 @@ export function SwipeableRow({
         past.set(far);
         armed.set(withTiming(far ? 1 : 0, arm));
       }
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((event, success) => {
       'worklet';
       const from = x.value > 0 ? 1 : -1;
       const actions = from === forward ? leading : trailing;
       const room = actions * actionWidth;
-      if (past.value && !event.canceled) {
+      if (past.value && success) {
         past.set(false);
         scheduleOnRN(commit, from);
         return;
       }
       // Where the finger would have sent it.
       const reach = (x.value + event.velocityX * 0.1) * from;
-      const stays = !event.canceled && actions > 0 && reach > room / 2;
+      const stays = success && actions > 0 && reach > room / 2;
       armed.set(withTiming(0, arm));
       x.set(
         withSpring(stays ? from * room : 0, {
@@ -282,8 +282,7 @@ export function SwipeableRow({
         }),
       );
       scheduleOnRN(settle, stays ? (from === forward ? 'leading' : 'trailing') : null);
-    },
-  });
+    });
 
   const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const actions = [...leadingActions, ...trailingActions];
