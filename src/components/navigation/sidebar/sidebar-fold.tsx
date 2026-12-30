@@ -12,6 +12,7 @@ import {
 import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { cn } from '../../../lib/cn';
 import { AnimatedView } from '../../../lib/animated';
 import { moveTransition } from '../../../lib/motion';
 import { durations } from '../../../theme/tokens';
@@ -107,7 +108,7 @@ export function Fold({
         limit what it measures: in a closed box it has to find its full one.
       */}
       <View
-        className={free ? undefined : 'absolute inset-x-0 top-0'}
+        className={cn(!free && 'absolute inset-x-0 top-0')}
         onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
       >
         <OffsetContext value={parent === undefined || y === undefined ? undefined : parent + y}>

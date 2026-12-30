@@ -295,7 +295,7 @@ export function BottomNavigationItem({
       entering={appear}
       exiting={fade('base').exiting}
       onLayout={bar.measure(key)}
-      className={dock ? undefined : 'w-20 shrink'}
+      className={cn(!dock && 'w-20 shrink')}
     >
       <Pressable
         {...props}
