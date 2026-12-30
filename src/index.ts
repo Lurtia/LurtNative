@@ -7,6 +7,7 @@ export {
   cardVariants,
   type CardProps,
 } from './components/data/card';
+export * from './components/feedback/progress';
 export * from './components/feedback/skeleton';
 export * from './components/feedback/spinner';
 export * from './components/feedback/toast';
