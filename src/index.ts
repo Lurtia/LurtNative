@@ -25,7 +25,7 @@ export type { FieldProps, FieldSize } from './components/forms/field';
 export * from './components/forms/editor';
 export * from './components/forms/markdown-editor';
 export * from './components/forms/select';
-export { Switch, type SwitchProps } from './components/forms/switch';
+export { Switch, type SwitchProps, type SwitchSize } from './components/forms/switch';
 export { TextField, type TextFieldProps } from './components/forms/text-field';
 export * from './components/layout/keyboard';
 export * from './components/layout/provider';
