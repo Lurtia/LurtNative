@@ -30,6 +30,7 @@ export * from './components/layout/keyboard';
 export * from './components/layout/provider';
 export * from './components/overlays/alert-dialog';
 export * from './components/overlays/drawer';
+export * from './components/overlays/menu';
 export * from './components/overlays/modal';
 export * from './components/overlays/popover';
 export * from './components/overlays/sheet';
