@@ -24,6 +24,8 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
+import { FeedbackShowcase } from './feedback-showcase';
+import { OverlaysShowcase } from './overlays-showcase';
 import type { ShowcaseParams } from './params';
 
 const fruit = [
@@ -325,15 +327,30 @@ export function Showcase({
     badges,
     cards,
     overlays,
+    dialogs: <OverlaysShowcase open={params.open} />,
+    feedback: <FeedbackShowcase open={params.open} />,
   };
   type Name = keyof typeof sections;
   // A tablet has room for two columns.
   const layout: Name[][] = wide
     ? [
-        ['typography', 'buttons', 'overlays', 'select', 'badges'],
-        ['fields', 'choices', 'cards'],
+        ['typography', 'buttons', 'overlays', 'select', 'badges', 'dialogs'],
+        ['fields', 'choices', 'cards', 'feedback'],
       ]
-    : [['typography', 'buttons', 'fields', 'choices', 'select', 'badges', 'cards', 'overlays']];
+    : [
+        [
+          'typography',
+          'buttons',
+          'fields',
+          'choices',
+          'select',
+          'badges',
+          'cards',
+          'overlays',
+          'dialogs',
+          'feedback',
+        ],
+      ];
   // `section=buttons,fields` shows only those, for a picture of them.
   const only = params.section?.split(',').filter((name): name is Name => name in sections);
   // The chosen ones are dealt over the same number of columns.

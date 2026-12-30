@@ -7,7 +7,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -136,8 +136,21 @@ function presence(direction: number, reduced: boolean) {
   };
 }
 
+/** What a toast keeps when it is drawn in another window: see `ToastStack`. */
+export interface ToastClock {
+  /** How long it still stays. */
+  left: number;
+  /** The `updateKey` and the duration that is for. */
+  of: string;
+  /** What a screen reader was last told. */
+  said: string;
+}
+
 export interface ToastCardProps {
   toast: ToastObject;
+  clocks: Map<string, ToastClock>;
+  /** Whether its clock runs and it is announced: one of its copies does so. */
+  live: boolean;
   /** `1` for a stack at the bottom, `-1` for one at the top. */
   direction: 1 | -1;
   /** How far from the edge it sits, past the ones nearer to it. */
@@ -156,6 +169,8 @@ export interface ToastCardProps {
 
 export function ToastCard({
   toast,
+  clocks,
+  live,
   direction,
   offset,
   onHeight,
@@ -169,6 +184,7 @@ export function ToastCard({
   const { id, title, description, type, actionProps, data, priority, updateKey } = toast;
   const reduced = useReducedMotion();
   const [touched, setTouched] = useState(false);
+  const [swiped, setSwiped] = useState(false);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const gone = useSharedValue(1);
@@ -179,26 +195,29 @@ export function ToastCard({
 
   const duration = toast.timeout ?? timeout;
   const stays = type === 'loading' || duration === 0;
-  const remaining = useRef(duration);
-  useEffect(() => {
-    remaining.current = duration;
-  }, [duration, updateKey]);
+  const said = [title, description].filter((part) => typeof part === 'string').join('. ');
   // The clock stops while a finger rests on it.
   useEffect(() => {
-    if (stays || touched) return;
+    if (!live) return;
+    const of = `${updateKey} ${duration}`;
+    const clock = clocks.get(id) ?? { left: duration, of, said: '' };
+    clocks.set(id, clock);
+    if (clock.of !== of) Object.assign(clock, { left: duration, of });
+    if (stays || touched || swiped) return;
     const started = Date.now();
-    const timer = setTimeout(() => close(id), remaining.current);
+    const timer = setTimeout(() => close(id), clock.left);
     return () => {
       clearTimeout(timer);
-      remaining.current -= Date.now() - started;
+      clock.left -= Date.now() - started;
     };
-  }, [stays, touched, id, close, duration, updateKey]);
+  }, [live, clocks, stays, touched, swiped, id, close, duration, updateKey]);
 
-  const said = [title, description].filter((part) => typeof part === 'string').join('. ');
   useEffect(() => {
-    if (!said) return;
+    const clock = clocks.get(id);
+    if (!live || !said || !clock || clock.said === said) return;
+    clock.said = said;
     AccessibilityInfo.announceForAccessibilityWithOptions(said, { queue: priority !== 'high' });
-  }, [said, priority]);
+  }, [live, clocks, id, said, priority]);
 
   const dismiss = () => close(id);
 
@@ -206,6 +225,15 @@ export function ToastCard({
     // A tap on the buttons stays a tap.
     activeOffsetX: [-12, 12],
     activeOffsetY: [-12, 12],
+    // From here on the touch is the gesture's, and the view hears it as cancelled.
+    onActivate: () => {
+      'worklet';
+      scheduleOnRN(setSwiped, true);
+    },
+    onFinalize: () => {
+      'worklet';
+      scheduleOnRN(setSwiped, false);
+    },
     onUpdate: (event) => {
       'worklet';
       const across = Math.abs(event.translationX) > Math.abs(event.translationY);
