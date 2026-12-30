@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Camera, Folder, House, Plus } from 'lucide-react-native';
 import { useState } from 'react';
+import { Text } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import {
@@ -164,4 +165,53 @@ test('lets the old icon of the action leave before the new one comes', async () 
   expect(icon('camera')).toBeOnTheScreen();
   expect(icon('plus')).not.toBeOnTheScreen();
   spy.mockRestore();
+});
+
+test('draws a label with a value in it and stays selected when the value changes', async () => {
+  function Inbox({ count }: { count: number }) {
+    return (
+      <BottomNavigation>
+        <BottomNavigationItem key="home" icon={<House />}>
+          Home
+        </BottomNavigationItem>
+        <BottomNavigationItem key="inbox" icon={<Folder />}>
+          Inbox {count}
+        </BottomNavigationItem>
+      </BottomNavigation>
+    );
+  }
+  const view = await render(<Inbox count={3} />);
+  await fireEvent.press(tab('Inbox 3'));
+
+  await view.rerender(<Inbox count={4} />);
+
+  expect(tab('Inbox 4')).toBeSelected();
+  expect(tab('Home')).not.toBeSelected();
+});
+
+test('draws a label made of text and an element', async () => {
+  await render(
+    <BottomNavigation>
+      <BottomNavigationItem key="inbox" value="inbox" icon={<Folder />}>
+        Inbox <Text>3</Text>
+      </BottomNavigationItem>
+    </BottomNavigation>,
+  );
+
+  expect(screen.getAllByText('Inbox ').length).toBeGreaterThan(0);
+  expect(screen.getByText('3')).toBeOnTheScreen();
+});
+
+test('tells icon-only destinations apart by their names', async () => {
+  await render(
+    <BottomNavigation variant="dock">
+      <BottomNavigationItem aria-label="Home" icon={<House />} />
+      <BottomNavigationItem aria-label="Files" icon={<Folder />} />
+    </BottomNavigation>,
+  );
+
+  await fireEvent.press(tab('Home'));
+
+  expect(tab('Home')).toBeSelected();
+  expect(tab('Files')).not.toBeSelected();
 });

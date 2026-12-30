@@ -1,5 +1,4 @@
 import {
-  Children,
   createContext,
   useCallback,
   useContext,
@@ -19,6 +18,7 @@ import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
+import { textRuns } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { fade, layout, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
@@ -207,8 +207,6 @@ export function Segment({
       : touched
         ? 'text-text'
         : 'text-text-muted';
-  const parts = Children.toArray(children);
-  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
 
   return (
     <AnimatedView
@@ -255,16 +253,19 @@ export function Segment({
             active={active}
           />
         ) : null}
-        {!isText ? (
-          children
-        ) : parts.length > 0 ? (
-          <AnimatedText
-            className={cn('shrink text-center', sizing.text, inkClass)}
-            style={[{ includeFontPadding: false }, inkTransition(active)]}
-          >
-            {parts.join('')}
-          </AnimatedText>
-        ) : null}
+        {textRuns(children).map((run, index) =>
+          typeof run === 'string' ? (
+            <AnimatedText
+              key={`text-${index}`}
+              className={cn('shrink text-center', sizing.text, inkClass)}
+              style={[{ includeFontPadding: false }, inkTransition(active)]}
+            >
+              {run}
+            </AnimatedText>
+          ) : (
+            run
+          ),
+        )}
       </Pressable>
     </AnimatedView>
   );

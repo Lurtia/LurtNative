@@ -12,6 +12,7 @@ import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/anim
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { bezier, fade, layout, stateTransition } from '../../../lib/motion';
+import { plainText, textRuns } from '../../../lib/plain-text';
 import { durations } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
@@ -109,7 +110,15 @@ export function Breadcrumb({
   const color = useColor(current ? 'accent' : 'text-muted');
   const { pressed, hovered, handlers } = usePressState(props);
   const interactive = Boolean(onPress) && !current;
-  const text = typeof children === 'string' || typeof children === 'number';
+  const text = plainText(children);
+  const label = (content: string) => (
+    <AnimatedText
+      className={cn('text-label-md', current ? 'text-accent' : 'text-text-muted')}
+      style={[{ includeFontPadding: false }, stateTransition(['color'])]}
+    >
+      {content}
+    </AnimatedText>
+  );
 
   return (
     <AnimatedPressable
@@ -147,18 +156,21 @@ export function Breadcrumb({
           {renderIcon(icon, { size: 16, color })}
         </View>
       ) : null}
-      {text ? (
+      {text !== undefined ? (
         // A new label fades in.
-        <AnimatedView key={String(children)} entering={relabel} className="shrink">
-          <AnimatedText
-            className={cn('text-label-md', current ? 'text-accent' : 'text-text-muted')}
-            style={[{ includeFontPadding: false }, stateTransition(['color'])]}
-          >
-            {children}
-          </AnimatedText>
+        <AnimatedView key={text} entering={relabel} className="shrink">
+          {label(text)}
         </AnimatedView>
       ) : (
-        children
+        textRuns(children).map((run, index) =>
+          typeof run === 'string' ? (
+            <View key={`text-${index}`} className="shrink">
+              {label(run)}
+            </View>
+          ) : (
+            run
+          ),
+        )
       )}
     </AnimatedPressable>
   );
