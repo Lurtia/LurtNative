@@ -84,6 +84,8 @@ export function Button({
     onHoverIn,
     onHoverOut,
   });
+  // Expo's types have `hovered` in it and React Native's do not.
+  const state = { pressed, hovered };
   const inactive = disabled || loading;
   const looks = buttonLooks[variant];
   const look = loading
@@ -127,7 +129,7 @@ export function Button({
       style={[
         stateTransition(boxProperties, pressed),
         // An animated component takes no function, so it is called here.
-        typeof style === 'function' ? style({ pressed }) : style,
+        typeof style === 'function' ? style(state) : style,
       ]}
     >
       <Collapse
