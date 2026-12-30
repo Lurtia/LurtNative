@@ -11,6 +11,11 @@ import { WindowToasts } from '../../feedback/toast/toast-stack';
 export interface WindowHostProps {
   /** Whether its toasts are the ones to see. Turn it off as the window leaves. @default true */
   open?: boolean;
+  /**
+   * Whether it draws the toasts, which a `Modal` would cover. Turn it off where
+   * nothing covers those of the app, as around a screen. @default true
+   */
+  toasts?: boolean;
   children?: ReactNode;
 }
 
@@ -18,8 +23,12 @@ export interface WindowHostProps {
  * Goes around everything in a native `Modal` of your own, which covers the app:
  * the lists of `Combobox` and `TagsInput`, sheets, toasts and gestures then work
  * inside it. The dialogs and drawers of the library have it already.
+ *
+ * Sheets and typed lists are drawn by the host above them, so they see only the
+ * contexts from there up. Around a whole screen, under the providers they need,
+ * with `toasts={false}`, it is a host nearer to them.
  */
-export function WindowHost({ open = true, children }: WindowHostProps) {
+export function WindowHost({ open = true, toasts = true, children }: WindowHostProps) {
   return (
     <GestureHandlerRootView style={styles.fill}>
       {/* A window opened from inside a field or a group of buttons is not part of it. */}
@@ -30,7 +39,7 @@ export function WindowHost({ open = true, children }: WindowHostProps) {
           </PortalHost>
         </ButtonGroupContext>
       </FieldContext>
-      <WindowToasts open={open} />
+      {toasts ? <WindowToasts open={open} /> : null}
     </GestureHandlerRootView>
   );
 }

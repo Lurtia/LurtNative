@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type * as React from 'react';
 import type * as ReactNative from 'react-native';
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 import { Dimensions, Keyboard, Platform, Pressable, StyleSheet, Text } from 'react-native';
 
+import { FilePickerContext } from '../components/forms/file-upload/picker';
 import { BottomPanel, type BottomPanelProps } from './bottom-panel';
+import { ClipboardProvider, useWriteText } from './clipboard';
 import { PanelHost } from './panel-stack';
 
 type Gestures = () => { handleOnEnd: (source: number, event: { velocityY: number }) => void };
@@ -256,6 +258,32 @@ test('on Android, only the sheet on top is in reach of a screen reader', async (
 
   await view.rerender(scene(false, false));
   expect(page()).toBe('auto');
+});
+
+test('carries the providers of the library into the sheet, which is drawn elsewhere', async () => {
+  function Reader() {
+    const write = useWriteText();
+    const picker = useContext(FilePickerContext);
+    return (
+      <Text>
+        {write ? 'can copy' : 'cannot copy'}, {picker ? 'can pick' : 'cannot pick'}
+      </Text>
+    );
+  }
+  await render(
+    <ClipboardProvider writeText={() => {}}>
+      <FilePickerContext value={{}}>
+        <BottomPanel open onOpenChange={() => {}}>
+          <Reader />
+        </BottomPanel>
+      </FilePickerContext>
+    </ClipboardProvider>,
+  );
+
+  // Where the sheet draws it, away from both providers.
+  await render(<>{last().children}</>);
+
+  expect(screen.getByText('can copy, can pick')).toBeOnTheScreen();
 });
 
 test('follows content that changes its height while it is up', async () => {

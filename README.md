@@ -225,6 +225,8 @@ module.exports = withLurt({ preset: 'jest-expo' }); // without Expo: '@react-nat
 
 A sheet is rendered only while it is open, and theme colours are those of the default theme.
 
+A sheet, and the list of a `Combobox` or a `TagsInput`, is drawn by the provider and not where it is written, so it sees only the contexts from around `LurtProvider`. Put your own providers, such as those of a store or of translations, above it. `ClipboardProvider` and `FilePickerProvider` reach into a sheet from wherever they are. Where a context has to stay around one screen, such as the navigation of that screen, put `<WindowHost toasts={false}>` around it, under the provider: its sheets and lists then come up within that screen.
+
 ## Picking files
 
 `FileUpload` and `PictureField` take a picker, one function for each place a file can come from, so the library needs no native module of its own. In an Expo app, install the two optional packages and pass the ready-made one:

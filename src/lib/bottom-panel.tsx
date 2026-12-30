@@ -49,6 +49,7 @@ import { cn } from './cn';
 import { springs, timing } from './motion';
 import { usePanelStack, useTopPanel, type PanelStack } from './panel-stack';
 import { popupEdge } from './popup-edge';
+import { useCarried } from './carried';
 import { useViewport, ViewportContext } from './windowed';
 
 /** From this width the sheet keeps to the middle instead of spanning the screen. */
@@ -260,6 +261,7 @@ export function BottomPanel({
   const [visibility] = useState(useSharedValue(1));
   const stack = usePanelStack();
   const id = useId();
+  const carry = useCarried();
   const [resizing, setResizing] = useState(false);
   const [swipes, countSwipe] = useReducer((count: number) => count + 1, 0);
   const state = useRef<{
@@ -496,7 +498,7 @@ export function BottomPanel({
             pointerEvents={open ? 'auto' : 'none'}
             className={cn('bg-surface-raised', contentClassName)}
           >
-            {header}
+            {carry(header)}
           </View>
         ) : null}
         <View
@@ -505,7 +507,7 @@ export function BottomPanel({
           onLayout={resized}
           className={contentClassName}
         >
-          <ViewportContext value={viewport}>{children}</ViewportContext>
+          <ViewportContext value={viewport}>{carry(children)}</ViewportContext>
         </View>
         <FitInsets top={insets.top} bottom={bottomInset} />
         <FitKeyboard />
