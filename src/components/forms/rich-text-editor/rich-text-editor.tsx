@@ -331,7 +331,8 @@ export function RichTextEditor({
       icon: icons[key],
       pressed:
         key === 'mention' || key === 'attach' ? undefined : visited && Boolean(style?.isActive),
-      disabled: style?.isBlocking,
+      // Where the caret is says nothing until someone has put it there.
+      disabled: visited && style?.isBlocking,
     };
   };
   const groups: ToolbarItem[][] = [
