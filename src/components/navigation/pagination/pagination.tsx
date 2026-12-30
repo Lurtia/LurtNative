@@ -96,7 +96,10 @@ export interface PaginationProps extends Omit<ViewProps, 'children'> {
   page?: number;
   /** The page first shown, when uncontrolled. @default 1 */
   defaultPage?: number;
-  /** Called with the page the user picks. */
+  /**
+   * Called with the page the user picks, and, when uncontrolled, with the last
+   * page once `count` no longer reaches the one shown.
+   */
   onPageChange?: (page: number) => void;
   /** Pages shown on each side of the current one. @default 1 */
   siblingCount?: number;
@@ -151,10 +154,16 @@ export function Pagination({
   const clamp = (value: number) => Math.min(total, Math.max(1, whole(value, 1)));
   const [picked, setPicked] = useControllableState(
     page === undefined ? undefined : clamp(page),
-    clamp(defaultPage),
+    whole(defaultPage, 1),
     onPageChange,
   );
   const current = clamp(picked);
+  // The pages ran out from under an uncontrolled pager: the last one is the page
+  // now, also should they come back. No pages at all is data still on its way.
+  const beyond = page === undefined && count >= 1 && picked > total;
+  useEffect(() => {
+    if (beyond) setPicked(total);
+  }, [beyond, total, setPicked]);
   const items = paginationRange(current, total, Math.max(0, whole(siblingCount, 1)));
   const at = items.indexOf(current);
 
