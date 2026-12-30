@@ -13,14 +13,15 @@ test('shows which formats are on', async () => {
   await render(
     <EditorToolbar
       label="Formatting"
-      groups={[[{ key: 'bold', label: 'Bold', icon: null, pressed: true, onPress }]]}
+      groups={[[{ key: 'bold', label: 'Bold', icon: null, pressed: true }]]}
+      onPress={onPress}
     />,
   );
 
   const bold = screen.getByRole('button', { name: 'Bold', selected: true });
   await fireEvent.press(bold);
 
-  expect(onPress).toHaveBeenCalled();
+  expect(onPress).toHaveBeenCalledWith('bold');
 });
 
 test('offers its rows, says how many there are and closes', async () => {

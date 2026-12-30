@@ -11,7 +11,6 @@ export interface ToolbarItem {
   /** Makes it a toggle that shows whether the text at the caret has the format. */
   pressed?: boolean | undefined;
   disabled?: boolean | undefined;
-  onPress?: (() => void) | undefined;
 }
 
 /**
@@ -22,12 +21,15 @@ export function EditorToolbar({
   label,
   groups,
   disabled = false,
+  onPress,
   className,
 }: {
   label: string;
   /** Buttons that belong together; a line stands between the groups. */
   groups: readonly (readonly ToolbarItem[])[];
   disabled?: boolean;
+  /** Called with the key of the pressed button. */
+  onPress: (key: string) => void;
   className?: string;
 }) {
   const shown = groups.filter((group) => group.length > 0);
@@ -59,7 +61,7 @@ export function EditorToolbar({
                 // Its neighbours take the room a larger target would.
                 hitSlop={{ top: 6, bottom: 6 }}
                 size="md"
-                onPress={item.onPress}
+                onPress={() => onPress(item.key)}
               >
                 {item.icon}
               </IconButton>
