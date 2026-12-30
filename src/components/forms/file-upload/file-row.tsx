@@ -5,8 +5,8 @@ import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Trash2 from 'lucide-react-native/icons/trash';
 import Video from 'lucide-react-native/icons/video';
 import X from 'lucide-react-native/icons/x';
-import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -54,7 +54,13 @@ export interface FileRowProps {
   retryLabel?: (name: string) => string;
   /** Names the check mark of a finished upload. @default 'Uploaded' */
   doneLabel?: string;
+  /** How a number of bytes is written. @default formatFileSize */
+  formatSize?: (bytes: number) => string;
+  /** The line under the name while uploading. @default such as '64% · 12 MB of 19 MB' */
+  formatProgress?: (progress: number, size: number | undefined) => ReactNode;
   className?: string;
+  style?: StyleProp<ViewStyle>;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 function iconOf(type: string | undefined, name: string) {
@@ -89,7 +95,11 @@ export function FileRow({
   removeLabel = (file) => `Remove ${file}`,
   retryLabel = (file) => `Retry ${file}`,
   doneLabel = 'Uploaded',
+  formatSize = formatFileSize,
+  formatProgress,
   className,
+  style,
+  ref,
 }: FileRowProps) {
   const reduced = useReducedMotion();
   const pop = usePresenceMotion({ scale: 0.6 });
@@ -108,12 +118,13 @@ export function FileRow({
     ? error
     : (meta ??
       (uploading
-        ? size === undefined
-          ? `${percent}%`
-          : `${percent}% · ${formatFileSize((size * share) / 100)} of ${formatFileSize(size)}`
+        ? (formatProgress?.(percent, size) ??
+          (size === undefined
+            ? `${percent}%`
+            : `${percent}% · ${formatSize((size * share) / 100)} of ${formatSize(size)}`))
         : size === undefined
           ? ''
-          : formatFileSize(size)));
+          : formatSize(size)));
   const primary = uploading
     ? onRemove && { key: 'cancel', label: cancelLabel(name), Icon: X, run: onRemove }
     : failed && onRetry
@@ -122,12 +133,13 @@ export function FileRow({
 
   return (
     <AnimatedView
+      ref={ref}
       className={cn(
         'w-full flex-row items-center gap-3 rounded-control-lg py-3 ps-3 pe-2',
         failed ? 'bg-alert-danger' : 'bg-row',
         className,
       )}
-      style={moveTransition(['backgroundColor'], 'base', reduced)}
+      style={[moveTransition(['backgroundColor'], 'base', reduced), style]}
     >
       <View className="size-10 items-center justify-center rounded-full bg-surface-raised">
         {icon ?? renderIcon(iconOf(type, name), { size: 18, color: tint })}

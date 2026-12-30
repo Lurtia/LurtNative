@@ -1,5 +1,5 @@
 import Upload from 'lucide-react-native/icons/upload';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { Pressable, View, type ViewProps } from 'react-native';
 import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
@@ -24,10 +24,11 @@ import { usePickFiles, type SourceLabels } from './use-pick-files';
 
 /** What a `FileUpload` is told about one of its files. */
 export type FileRowState = Partial<
-  Omit<FileRowProps, 'name' | 'onRemove' | 'onRetry' | 'className'>
+  Omit<FileRowProps, 'name' | 'onRemove' | 'onRetry' | 'className' | 'style' | 'ref'>
 >;
 
 export interface FileUploadProps extends Omit<ViewProps, 'children'> {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** The first line. @default 'Upload files', or 'Upload a file' without `multiple` */
   title?: string;
