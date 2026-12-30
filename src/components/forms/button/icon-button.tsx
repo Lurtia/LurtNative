@@ -79,7 +79,11 @@ export function IconButton({
         looks.focus,
         className,
       )}
-      style={[stateTransition(boxProperties, pressed), style as object]}
+      style={[
+        stateTransition(boxProperties, pressed),
+        // An animated component takes no function, so it is called here.
+        typeof style === 'function' ? style({ pressed }) : style,
+      ]}
     >
       <View style={{ width: sizing.icon, height: sizing.icon }}>
         <Swap shown={!loading} size={sizing.icon}>

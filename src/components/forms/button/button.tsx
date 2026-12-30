@@ -124,7 +124,11 @@ export function Button({
         looks.focus,
         className,
       )}
-      style={[stateTransition(boxProperties, pressed), style as object]}
+      style={[
+        stateTransition(boxProperties, pressed),
+        // An animated component takes no function, so it is called here.
+        typeof style === 'function' ? style({ pressed }) : style,
+      ]}
     >
       <Collapse
         shown={loading || hasLeft}
