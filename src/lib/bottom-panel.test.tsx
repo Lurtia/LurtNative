@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react-native';
+import { useState } from 'react';
 import type * as React from 'react';
 import { Text } from 'react-native';
 
@@ -50,6 +51,23 @@ const panel = (open: boolean) => (
     <Text>Body</Text>
   </BottomPanel>
 );
+
+/** Closes it when it is told to. */
+function Caller() {
+  const [open, setOpen] = useState(true);
+  return (
+    <BottomPanel
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        setOpen(next);
+      }}
+    >
+      <Text>Body</Text>
+    </BottomPanel>
+  );
+}
+
 const step = (run: () => void) =>
   act(() => {
     run();
@@ -85,11 +103,22 @@ test('opened again while it was leaving, it comes back', async () => {
 
 test('swiped away, it tells its caller', async () => {
   onOpenChange.mockClear();
-  await render(panel(true));
+  await render(<Caller />);
   await comesUp();
 
   await isGone();
 
   expect(onOpenChange).toHaveBeenCalledWith(false);
   expect(mockSheet.present).toHaveBeenCalledTimes(1);
+});
+
+test('swiped away while its caller keeps it open, it comes back', async () => {
+  onOpenChange.mockClear();
+  await render(panel(true));
+  await comesUp();
+
+  await isGone();
+
+  expect(onOpenChange).toHaveBeenCalledTimes(1);
+  expect(mockSheet.present).toHaveBeenCalledTimes(2);
 });
