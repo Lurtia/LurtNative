@@ -2,8 +2,6 @@
 
 The React Native version of [Lurt](https://github.com/Lurtia/Lurt), for iOS and Android, on phones and tablets. Same tokens, same component and prop names, light and dark themes, built on [Uniwind](https://uniwind.dev) (Tailwind CSS v4) and [Reanimated](https://docs.swmansion.com/react-native-reanimated/).
 
-The package is not on npm yet.
-
 ## Components
 
 | Component                                                   | What it is                                                          |
@@ -75,7 +73,9 @@ The package is not on npm yet.
 
 ## Install
 
-Lurt Native needs React 19 and the New Architecture. In an Expo app:
+Lurt Native needs React 19.2 or later, React Native 0.83 or later and the New Architecture. It is tried with Expo SDK 58 (React Native 0.88) and with React Native 0.89 without Expo.
+
+In an Expo app:
 
 ```sh
 npx expo install @lurtia/lurt-native uniwind tailwindcss @gorhom/bottom-sheet \
@@ -83,11 +83,30 @@ npx expo install @lurtia/lurt-native uniwind tailwindcss @gorhom/bottom-sheet \
   react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter
 ```
 
-In an app without Expo, add `react-native-worklets/plugin` to the Babel plugins.
+In an app without Expo:
+
+```sh
+npm install @lurtia/lurt-native uniwind tailwindcss @gorhom/bottom-sheet \
+  react-native-gesture-handler react-native-reanimated react-native-worklets \
+  react-native-safe-area-context react-native-svg
+cd ios && bundle exec pod install
+```
+
+Reanimated and Worklets each support a range of React Native versions, so take the pair that matches yours from the [compatibility table](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/). Then add the Worklets plugin, last in the list, to the Babel config:
+
+```js
+// babel.config.js
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
+};
+```
+
+An Expo app needs no change there.
 
 ## Set up
 
-**1. Metro.** Uniwind has to be the outermost wrapper:
+**1. Metro.** Uniwind has to be the outermost wrapper. In an Expo app:
 
 ```js
 // metro.config.js
@@ -95,6 +114,20 @@ const { getDefaultConfig } = require('expo/metro-config');
 const { withUniwindConfig } = require('uniwind/metro');
 
 module.exports = withUniwindConfig(getDefaultConfig(__dirname), {
+  cssEntryFile: './global.css',
+});
+```
+
+Without Expo:
+
+```js
+// metro.config.js
+const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const { withUniwindConfig } = require('uniwind/metro');
+
+const config = {};
+
+module.exports = withUniwindConfig(mergeConfig(getDefaultConfig(__dirname), config), {
   cssEntryFile: './global.css',
 });
 ```
@@ -108,12 +141,40 @@ module.exports = withUniwindConfig(getDefaultConfig(__dirname), {
 @import '@lurtia/lurt-native/theme.css';
 ```
 
-**3. Fonts and provider.** The theme asks for Inter under one family name per weight:
+With TypeScript, declare the CSS import once. The `className` types come from `uniwind-types.d.ts`, which Uniwind writes when Metro first runs.
+
+```ts
+// global.d.ts
+declare module '*.css';
+```
+
+**3. Fonts.** The theme asks for Inter under one family name per weight: `Inter-Regular`, `Inter-Medium` and `Inter-SemiBold`. An Expo app loads them with `useFonts`, as in the next step. Without Expo, copy the files into the app under those names and link them:
+
+```sh
+npm install -D @expo-google-fonts/inter
+mkdir -p assets/fonts
+cp node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf assets/fonts/Inter-Regular.ttf
+cp node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf assets/fonts/Inter-Medium.ttf
+cp node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf assets/fonts/Inter-SemiBold.ttf
+```
+
+```js
+// react-native.config.js
+module.exports = { assets: ['./assets/fonts'] };
+```
+
+```sh
+npx react-native-asset
+```
+
+**4. Provider.** `LurtProvider` goes around the app. In an Expo app:
 
 ```tsx
+// App.tsx
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
-import { Button, LurtProvider, useToastManager } from '@lurtia/lurt-native';
+import { Button, LurtProvider, SafeArea, useToastManager } from '@lurtia/lurt-native';
 import { useFonts } from 'expo-font';
+import { View } from 'react-native';
 
 import './global.css';
 
@@ -132,11 +193,17 @@ export default function App() {
 
   return (
     <LurtProvider toast={{ position: 'bottom-center' }}>
-      <Save />
+      <SafeArea className="bg-bg">
+        <View className="flex-1 justify-center p-4">
+          <Save />
+        </View>
+      </SafeArea>
     </LurtProvider>
   );
 }
 ```
+
+Without Expo, leave out `useFonts` and its two imports: the linked fonts are there from the start.
 
 ## Picking files
 
@@ -155,7 +222,7 @@ const picker = expoFilePicker();
 <FilePickerProvider picker={picker}>{children}</FilePickerProvider>;
 ```
 
-The `expo-image-picker` config plugin sets the camera and photo permission texts. Without Expo, write a `FilePicker` of your own.
+The `expo-image-picker` config plugin sets the camera and photo permission texts. Without Expo, write a `FilePicker` of your own, or add [Expo modules](https://docs.expo.dev/bare/installing-expo-modules/) to the app.
 
 ## Use
 
@@ -207,7 +274,7 @@ import * as Clipboard from 'expo-clipboard';
 
 `ChatComposer`, `MarkdownEditor` and `RichTextEditor` take `onPickFiles`, which opens a picker and answers with a list of `PickedFile` (`uri`, `name`, `size`, `mimeType`). `expoFilePicker().files` of `@lurtia/lurt-native/expo-pickers` is one: the file browser. Without it there is no attach button. Without a clipboard writer there is no copy button.
 
-`CodeBlock` draws code in `JetBrainsMono-Regular`; load it beside Inter (`@expo-google-fonts/jetbrains-mono`).
+`CodeBlock` draws code in `JetBrainsMono-Regular`; load it the same way as Inter, from `@expo-google-fonts/jetbrains-mono`.
 
 ### Markdown and the editors
 
@@ -222,6 +289,8 @@ npx expo install marked react-native-enriched-html@1.3   # RichTextEditor
 import { Markdown } from '@lurtia/lurt-native/markdown';
 import { RichTextEditor } from '@lurtia/lurt-native/rich-text-editor';
 ```
+
+Without Expo, use `npm install` for the same packages, with `react-native-enriched-html@~1.3.1`, and run `pod install` again.
 
 `RichTextEditor` draws with the native text view of [react-native-enriched-html](https://github.com/software-mansion/react-native-enriched), so it needs a build of your own: it does not run in Expo Go. Its value is Markdown, but the view holds less than Markdown can say:
 
@@ -286,6 +355,21 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - `Sidebar` keeps its own drawer in a `SidebarLayout`, which follows a finger from the edge of the screen; a `Drawer` only opens once it is asked to.
 - `AppBar`, `FloatingActionButton`, `SplitView`, `SafeArea`, `KeyboardAvoidingContainer` and `PullToRefresh` are for phones and tablets and have no web counterpart.
 
+## Known limitations
+
+**Right to left.** The library has not been tried as a whole in a right-to-left language. On iOS a `Carousel` opens on the wrong slide. The arrows of a `Carousel` and the chevrons of list rows, menus and the command palette are not mirrored.
+
+**Editors.**
+
+- In `RichTextEditor`, a bold or slanted word that ends in punctuation and touches the next letter, such as `**Note:**text`, is not read back as bold or slanted: Markdown needs a space there. `Markdown` shows the marks as typed.
+- In `MarkdownEditor`, keys typed within a few milliseconds of a return can get in before the list mark that was to follow. Nothing typed is lost.
+
+**Keyboard.** On Android, `KeyboardAvoidingContainer` leaves part of a footer covered for about a frame while the keyboard comes up. On iOS it does not follow a keyboard that is dragged away.
+
+**What was not tested.** The components have automated tests and were tried by hand on an iPhone and on iOS simulators and Android emulators. They were never tried on a physical Android phone, on a physical tablet, or with VoiceOver or TalkBack: roles, labels and states are set, but only tests have read them.
+
+In development the console may warn that Reanimated dependencies should only be used on the web. The warning comes from `@gorhom/bottom-sheet` and can be ignored.
+
 ## Why Uniwind
 
 The web library is written for Tailwind CSS v4, with its tokens as CSS variables. Uniwind runs Tailwind v4 in React Native in a stable release, so class names and tokens carry over as they are. NativeWind's stable line is still on Tailwind v3, and its Tailwind v4 release was a release candidate when this library was started.
@@ -329,6 +413,8 @@ pnpm install
 pnpm check            # typecheck, lint, test, build, package and web Storybook
 ```
 
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), as the versions and the changelog are made from them: [releasing](docs/releasing.md).
+
 **Example app** (`example/`), which uses the library from its source:
 
 ```sh
@@ -342,8 +428,6 @@ pnpm --filter example android    # native build, needs the Android SDK, NDK and 
 ```sh
 pnpm storybook    # http://localhost:6007
 ```
-
-In development the console warns that Reanimated dependencies should only be used on the web. The warning comes from `@gorhom/bottom-sheet`; the example app hides it.
 
 ## License
 
