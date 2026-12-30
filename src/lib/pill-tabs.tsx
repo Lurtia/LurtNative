@@ -2,26 +2,27 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { AnimatedView } from '../../../lib/animated';
-import { moveTransition } from '../../../lib/motion';
-import { Text } from '../../typography/text';
+import { AnimatedView } from './animated';
+import { moveTransition } from './motion';
+import { Text } from '../components/typography/text';
 
-export interface CodeTab {
+export interface PillTab {
   value: string;
   label: ReactNode;
 }
 
 /**
- * The small pills over a tabbed code block. The picked one is marked by a pill
- * that slides to it.
+ * Small pills that switch a `CodeBlock` or a `MarkdownEditor` between its
+ * views. The picked one is marked by a pill that slides to it. A stand-in until
+ * `Tabs` is in the library.
  */
-export function CodeTabs({
+export function PillTabs({
   tabs,
   value,
   onValueChange,
   label,
 }: {
-  tabs: readonly CodeTab[];
+  tabs: readonly PillTab[];
   value: string | undefined;
   onValueChange: (value: string) => void;
   label: string;

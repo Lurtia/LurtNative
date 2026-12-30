@@ -8,6 +8,7 @@ import { useWriteText, type WriteText } from '../../../lib/clipboard';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, usePresenceMotion } from '../../../lib/motion';
+import { PillTabs } from '../../../lib/pill-tabs';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { textStyles } from '../../../theme/tokens';
@@ -15,7 +16,6 @@ import { useColor } from '../../../theme/use-theme';
 import { Swap } from '../../forms/button/button-slot';
 import { IconButton } from '../../forms/button/icon-button';
 import { Text } from '../../typography/text';
-import { CodeTabs } from './code-tabs';
 import { highlight, type TokenKind } from './highlight';
 
 /** The Figma `Type` of a code block. */
@@ -301,7 +301,7 @@ export function CodeBlock({
       {type === 'tabs' && active && tabs ? (
         <>
           <View className="min-h-8 flex-row items-center gap-2 ps-2">
-            <CodeTabs tabs={tabs} value={active.value} onValueChange={setValue} label={tabsLabel} />
+            <PillTabs tabs={tabs} value={active.value} onValueChange={setValue} label={tabsLabel} />
             {button}
           </View>
           <View className="overflow-hidden rounded-lg bg-row">

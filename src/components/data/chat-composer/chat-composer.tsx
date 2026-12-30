@@ -34,7 +34,8 @@ import { AnimatedView } from '../../../lib/animated';
 import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
 import { matchesAccept, type PickedFile, type PickFiles } from '../../../lib/files';
-import { moveTransition, stateTransition, timing } from '../../../lib/motion';
+import { GrowBox } from '../../../lib/grow-box';
+import { stateTransition, timing } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
@@ -269,7 +270,6 @@ export function ChatComposer({
   );
   const [pending, setPending] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [height, setHeight] = useState(lineHeight + around);
 
   // A text that empties without being typed away, as on sending, fades out.
   const [seen, setSeen] = useState(text);
@@ -427,64 +427,52 @@ export function ChatComposer({
               <Paperclip />
             </IconButton>
           ) : null}
-          <AnimatedView
-            className={cn(
-              'min-w-0 flex-1 overflow-hidden',
-              !(attachable && onPickFiles) && 'ms-2.5',
-            )}
-            style={[{ height }, moveTransition(['height'], 'base', reduced)]}
+          <GrowBox
+            initialHeight={lineHeight + around}
+            className={cn('min-w-0 flex-1', !(attachable && onPickFiles) && 'ms-2.5')}
           >
-            {/* At the bottom, so that the last line keeps its place while the height eases. */}
-            <View
-              className="absolute inset-x-0 bottom-0"
-              onLayout={(event) => {
-                const next = event.nativeEvent.layout.height;
-                if (next > 0) setHeight(next);
+            <Input
+              ref={input}
+              {...props}
+              multiline
+              value={text}
+              // Not `editable={false}` while it is sent: that would drop the keyboard.
+              onChangeText={(next) => {
+                if (pending) return;
+                setTyped(next);
+                setText(next);
               }}
-            >
-              <Input
-                ref={input}
-                {...props}
-                multiline
-                value={text}
-                // Not `editable={false}` while it is sent: that would drop the keyboard.
-                onChangeText={(next) => {
-                  if (pending) return;
-                  setTyped(next);
-                  setText(next);
-                }}
-                editable={!disabled && !readOnly}
-                onFocus={(event) => {
-                  setFocused(true);
-                  onFocus?.(event);
-                }}
-                onBlur={(event) => {
-                  setFocused(false);
-                  onBlur?.(event);
-                }}
-                submitBehavior={sendOnEnter ? 'submit' : 'newline'}
-                returnKeyType={sendOnEnter ? 'send' : 'default'}
-                onSubmitEditing={(event) => {
-                  onSubmitEditing?.(event);
-                  if (sendOnEnter) send();
-                }}
-                placeholder={placeholder}
-                placeholderTextColor={sent ? 'transparent' : muted}
-                selectionColor={accent}
-                cursorColor={accent}
-                aria-label={ariaLabel ?? (placeholder || 'Message')}
-                aria-disabled={disabled}
-                aria-busy={busy}
-                textAlignVertical="center"
-                className={cn(
-                  'font-sans web:outline-none',
-                  disabled ? 'text-disabled-text' : 'text-text',
-                )}
-                style={[textStyle, { maxHeight, minHeight: lineHeight + around }]}
-              />
-              {sent ? <Sent text={sent} maxHeight={maxHeight} onDone={() => setSent('')} /> : null}
-            </View>
-          </AnimatedView>
+              editable={!disabled && !readOnly}
+              onFocus={(event) => {
+                setFocused(true);
+                onFocus?.(event);
+              }}
+              onBlur={(event) => {
+                setFocused(false);
+                onBlur?.(event);
+              }}
+              submitBehavior={sendOnEnter ? 'submit' : 'newline'}
+              returnKeyType={sendOnEnter ? 'send' : 'default'}
+              onSubmitEditing={(event) => {
+                onSubmitEditing?.(event);
+                if (sendOnEnter) send();
+              }}
+              placeholder={placeholder}
+              placeholderTextColor={sent ? 'transparent' : muted}
+              selectionColor={accent}
+              cursorColor={accent}
+              aria-label={ariaLabel ?? (placeholder || 'Message')}
+              aria-disabled={disabled}
+              aria-busy={busy}
+              textAlignVertical="center"
+              className={cn(
+                'font-sans web:outline-none',
+                disabled ? 'text-disabled-text' : 'text-text',
+              )}
+              style={[textStyle, { maxHeight, minHeight: lineHeight + around }]}
+            />
+            {sent ? <Sent text={sent} maxHeight={maxHeight} onDone={() => setSent('')} /> : null}
+          </GrowBox>
           <IconButton
             aria-label={sendLabel}
             variant={something ? 'primary' : 'secondary'}
