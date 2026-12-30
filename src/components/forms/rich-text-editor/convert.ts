@@ -387,6 +387,8 @@ const bare = (text: string, url: string) =>
   (text.startsWith('www.') && (url === `http://${text}` || url === `https://${text}`)) ||
   (url === `mailto:${text}` && text.includes('@'));
 
+const isLink = ({ key }: { key: string }) => key.startsWith('a ');
+
 function emit(line: readonly Segment[], images: Images): string {
   let out = '';
   // Spaces wait here: a mark may not end or start next to one.
@@ -451,6 +453,10 @@ function emit(line: readonly Segment[], images: Images): string {
     close(kept);
     out += pending;
     pending = '';
+    // Right before a link, a `!` would make an image of it.
+    if (out.endsWith('!') && (mention || (target !== undefined && !open.some(isLink)))) {
+      out = `${out.slice(0, -1)}\\!`;
+    }
     for (const mark of wanted) {
       if (open.some((other) => other.key === mark.key)) continue;
       out += mark.open;

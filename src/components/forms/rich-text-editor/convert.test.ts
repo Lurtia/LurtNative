@@ -62,6 +62,13 @@ describe('htmlToMarkdown', () => {
     expect(htmlToMarkdown(wrap('<p>1. not a list</p>'))).toBe('1\\. not a list');
   });
 
+  it('makes no image of a link after an exclamation mark', () => {
+    expect(htmlToMarkdown(wrap('<p>Hey!<a href="https://x.dev">site</a></p>'))).toBe(
+      'Hey\\![site](https://x.dev)',
+    );
+    expect(roundTrip('Hey\\![@Ada](mention:ada)')).toBe('Hey\\![@Ada](mention:ada)');
+  });
+
   it('writes an address the view linked on its own as it is', () => {
     expect(htmlToMarkdown(wrap('<p><a href="https://x.dev/a_b">https://x.dev/a_b</a></p>'))).toBe(
       'https://x.dev/a_b',
