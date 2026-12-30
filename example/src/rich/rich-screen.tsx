@@ -10,6 +10,7 @@ import {
   fade,
   Heading,
   IconButton,
+  layout,
   LineChart,
   MarkdownEditor,
   ScatterChart,
@@ -183,13 +184,16 @@ function Composer() {
   const [sent, setSent] = useState<string[]>([]);
   return (
     <View className="gap-2">
-      {sent.map((text, index) => (
-        <Animated.View key={index} entering={message.entering}>
-          <View className="self-end rounded-lg bg-accent-soft px-3 py-2">
-            <Text size="md">{text}</Text>
-          </View>
-        </Animated.View>
-      ))}
+      {/* A height of its own, so that a sent message does not push the composer down. */}
+      <View className="h-48 justify-end gap-2 overflow-hidden">
+        {sent.map((text, index) => (
+          <Animated.View key={index} entering={message.entering} layout={layout()}>
+            <View className="self-end rounded-lg bg-accent-soft px-3 py-2">
+              <Text size="md">{text}</Text>
+            </View>
+          </Animated.View>
+        ))}
+      </View>
       <ChatComposer
         placeholder="Message"
         onPickFiles={pickFiles}
