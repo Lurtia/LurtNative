@@ -16,3 +16,4 @@ export * from './date-picker';
 export * from './time-picker';
 export * from './editable-title';
 export * from './file-upload';
+export * from './picture-field';
