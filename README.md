@@ -6,20 +6,33 @@ The package is not on npm yet.
 
 ## Components
 
-| Component                                                | What it is                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Text`, `Heading`                                        | The type scale of the web library                                   |
-| `Button`, `IconButton`                                   | Variants, sizes, icons and a loading state                          |
-| `TextField`                                              | Label, helper text, error, loading line                             |
-| `Checkbox`, `Switch`                                     | With a label and a description, and an indeterminate checkbox       |
-| `Select`                                                 | One value or several, groups and search, in a list under the field  |
-| `Card`, `CardTitle`, `CardDescription`, `CardActions`    | Four looks; can be one big button                                   |
-| `Badge`                                                  | Tones, variants, a status dot                                       |
-| `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`    | The web `Drawer` from the bottom edge                               |
-| `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
-| `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
-| `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
-| `SheetOnPhonesProvider`                                  | Turns selects into bottom sheets on phones                          |
+| Component                                                   | What it is                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Text`, `Heading`                                           | The type scale of the web library                                   |
+| `Button`, `IconButton`                                      | Variants, sizes, icons and a loading state                          |
+| `TextField`                                                 | Label, helper text, error, loading line                             |
+| `Checkbox`, `Switch`                                        | With a label and a description, and an indeterminate checkbox       |
+| `Select`                                                    | One value or several, groups and search, in a list under the field  |
+| `Field`                                                     | Label, description, message and validation state around any control |
+| `PasswordInput`, `PasswordRequirements`, `PasswordStrength` | Reveal button, a list of rules and a strength meter                 |
+| `SearchInput`, `Textarea`                                   | Clear button and loading line; a field of several lines             |
+| `InputGroup`, `InputAddon` and friends                      | Prefixes, icons, buttons and a small select inside the pill         |
+| `NumberInput`, `OtpInput`                                   | Stepper buttons with a rolling value; a code in circles             |
+| `CheckboxGroup`, `CheckboxTile`, `RadioGroup`, `Radio`      | Lists, nested parents and tiles                                     |
+| `ButtonGroup`, `Toggle`, `ToggleGroup`                      | Joined buttons and pressed states                                   |
+| `Slider`                                                    | One thumb or two, a scale, swipe to set                             |
+| `TagsInput`, `Combobox`                                     | Chips that are typed or picked, with a list or a bottom sheet       |
+| `Calendar`, `DatePicker`, `DateRangePicker`                 | A day or a range, with month swipes                                 |
+| `TimePicker`, `TimeField`                                   | A wheel, two typed boxes or a list of slots                         |
+| `EditableTitle`                                             | A heading that is edited where it stands                            |
+| `FileUpload`, `FileRow`, `PictureField`                     | Camera, photo library and files, with upload progress               |
+| `Card`, `CardTitle`, `CardDescription`, `CardActions`       | Four looks; can be one big button                                   |
+| `Badge`                                                     | Tones, variants, a status dot                                       |
+| `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`       | The web `Drawer` from the bottom edge                               |
+| `ToastProvider`, `useToastManager`, `createToastManager`    | Toasts with tones, actions, promises and swipe to dismiss           |
+| `KeyboardAwareScrollView`                                   | A form screen that keeps clear of the keyboard and the screen edges |
+| `LurtProvider`                                              | Gestures, safe area, toasts and sheets in one wrapper               |
+| `SheetOnPhonesProvider`                                     | Turns selects into bottom sheets on phones                          |
 
 ## Install
 
@@ -85,6 +98,25 @@ export default function App() {
   );
 }
 ```
+
+## Picking files
+
+`FileUpload` and `PictureField` take a picker, one function for each place a file can come from, so the library needs no native module of its own. In an Expo app, install the two optional packages and pass the ready-made one:
+
+```sh
+npx expo install expo-image-picker expo-document-picker
+```
+
+```tsx
+import { FilePickerProvider } from '@lurtia/lurt-native';
+import { expoFilePicker } from '@lurtia/lurt-native/expo-pickers';
+
+const picker = expoFilePicker();
+
+<FilePickerProvider picker={picker}>{children}</FilePickerProvider>;
+```
+
+The `expo-image-picker` config plugin sets the camera and photo permission texts. Without Expo, write a `FilePicker` of your own.
 
 ## Use
 
@@ -156,7 +188,11 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`. The other sides are not here yet.
-- `sheetOnPhones` and `SheetOnPhonesProvider` reach only `Select` so far; the other popups they cover on the web are not here yet.
+- `sheetOnPhones` and `SheetOnPhonesProvider` reach `Select`, `Combobox`, `InputAddonSelect`, the date pickers and `TimeField`; the other popups they cover on the web are not here yet.
+- `FileUpload` and `PictureField` pick from the camera, the photo library or the files instead of taking drops, and their value is a `PickedFile` (`uri`, `name`, `size`, `mimeType`) rather than a `File`.
+- Forms have no `name`, `required` or `validate`: there is no `<form>` to submit.
+- The field of a date or time picker is not typed into, and there are no date presets.
+- `EditableTitle` saves on the done key or on leaving it; there is no Escape to put the old title back.
 - The `unavailable` prop of the web components is not here yet.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
 
@@ -184,6 +220,13 @@ Provided by the app:
 | `@gorhom/bottom-sheet`                             | `Sheet`, and `Select` as a sheet      |
 | `react-native-safe-area-context`                   | Notch, home indicator and system bars |
 | `react-native-svg`                                 | Icons and the spinner                 |
+
+Only for `@lurtia/lurt-native/expo-pickers`:
+
+| Package                | Why                              |
+| ---------------------- | -------------------------------- |
+| `expo-image-picker`    | The camera and the photo library |
+| `expo-document-picker` | The file browser                 |
 
 ## Development
 
