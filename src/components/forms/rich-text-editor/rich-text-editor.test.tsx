@@ -32,9 +32,19 @@ beforeEach(() => jest.clearAllMocks());
 describe('RichTextEditor', () => {
   it('names the text and hands the view its document as HTML', async () => {
     await render(<RichTextEditor label="Notes" helper="Markdown" defaultValue="**Hi**" />);
-    expect(view().props['aria-label']).toBe('Notes');
+    expect(view().props.accessibilityLabel).toBe('Notes');
+    expect(view().props.accessibilityValue).toEqual({ text: 'Hi' });
     expect(view().props.accessibilityHint).toBe('Markdown');
     expect(view().props.defaultValue).toBe('<html>\n<p><b>Hi</b></p>\n</html>');
+  });
+
+  it('reads the text to a screen reader without its Markdown', async () => {
+    const editor = await render(<RichTextEditor placeholder="Write" />);
+    expect(view().props.accessibilityValue).toEqual({ text: 'Write' });
+    await editor.rerender(
+      <RichTextEditor placeholder="Write" value={'## A & B\n\n- **one**\n- two'} />,
+    );
+    expect(view().props.accessibilityValue).toEqual({ text: 'A & B\none\ntwo' });
   });
 
   it('reports what is typed as Markdown, and nothing for an unchanged document', async () => {

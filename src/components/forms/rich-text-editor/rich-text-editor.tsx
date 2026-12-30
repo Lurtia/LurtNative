@@ -31,7 +31,7 @@ import type { EditorMention, EditorUpload } from '../editor/types';
 import { useSuggestions } from '../editor/use-suggestions';
 import { UploadList, useUploads } from '../editor/use-uploads';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
-import { htmlToMarkdown, markdownToHtml, unknownImage, type Images } from './convert';
+import { htmlToMarkdown, markdownToHtml, plainText, unknownImage, type Images } from './convert';
 import { LinkForm } from './link-form';
 
 export interface RichTextEditorProps extends Pick<FieldProps, 'label' | 'helper' | 'error'> {
@@ -428,6 +428,7 @@ export function RichTextEditor({
 
   const invalid = present(error);
   const name = ariaLabel ?? readText(label);
+  const spoken = useMemo(() => plainText(value) || placeholder, [value, placeholder]);
   const minHeight = minRows * lineHeight + around;
   const maxHeight = maxRows * lineHeight + around;
 
@@ -485,8 +486,11 @@ export function RichTextEditor({
             mentionIndicators={indicators}
             htmlStyle={htmlStyle}
             textShortcuts={shortcuts}
-            aria-label={name}
-            aria-disabled={disabled}
+            // A native view of its own: React Native's `aria-*` names do not reach it,
+            // and on iOS it hides its text from a screen reader, which is told it here.
+            accessibilityLabel={name}
+            accessibilityState={{ disabled }}
+            accessibilityValue={{ text: spoken }}
             accessibilityHint={fieldHint({ helper, error })}
             style={{
               fontFamily: 'Inter-Regular',

@@ -566,3 +566,16 @@ export function htmlToMarkdown(html: string, images: Images = new Map()): string
     .filter(Boolean)
     .join('\n\n');
 }
+
+/** The text of a document without any of its Markdown, a line to a block. */
+export function plainText(markdown: string): string {
+  return markdownToHtml(markdown, new Map())
+    .replace(/<br>|<\/(p|h\d|li)>/g, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/\s*\n\s*/g, '\n')
+    .trim();
+}
