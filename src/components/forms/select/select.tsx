@@ -1,8 +1,16 @@
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import Search from 'lucide-react-native/icons/search';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { AccessibilityInfo, Keyboard, Platform, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import {
+  AccessibilityInfo,
+  Keyboard,
+  Platform,
+  TextInput,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 
@@ -65,6 +73,10 @@ export interface SelectProps<Multiple extends boolean | undefined = false> exten
   disabled?: boolean;
   /** Goes on the outermost element. */
   className?: string;
+  /** Goes on the outermost element. */
+  style?: StyleProp<ViewStyle>;
+  /** The field that is pressed. */
+  ref?: Ref<ComponentRef<typeof View>>;
   /** Goes on what holds the options: the popover, or the content of the sheet. */
   popupClassName?: string;
   /**
@@ -110,6 +122,8 @@ export function Select<Multiple extends boolean | undefined = false>({
   loadingLabel = 'Loading',
   disabled: disabledProp = false,
   className,
+  style,
+  ref,
   popupClassName,
   sheetOnPhones,
   'aria-label': ariaLabel,
@@ -215,6 +229,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   return (
     <FieldFrame
       className={className}
+      style={style}
       label={label}
       helper={helper}
       error={error}
@@ -223,6 +238,7 @@ export function Select<Multiple extends boolean | undefined = false>({
       {/* What the list opens from. */}
       <View ref={field} collapsable={false}>
         <FieldBox
+          ref={ref}
           testID={testID}
           size={size}
           focused={open}

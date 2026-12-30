@@ -41,6 +41,7 @@ export function CheckboxTile({
   onHoverOut,
   'aria-label': ariaLabel,
   accessibilityHint,
+  style,
   ...props
 }: CheckboxTileProps) {
   const group = useContext(CheckboxGroupContext);
@@ -91,7 +92,10 @@ export function CheckboxTile({
               : 'bg-row',
         className,
       )}
-      style={stateTransition(['backgroundColor'], pressed)}
+      style={[
+        stateTransition(['backgroundColor'], pressed),
+        typeof style === 'function' ? style({ pressed }) : style,
+      ]}
     >
       <AutoHeight>
         <View className="flex-row items-center gap-2.5 px-4 py-3">

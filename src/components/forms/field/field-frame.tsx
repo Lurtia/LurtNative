@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
 import { AutoHeight } from '../../../lib/auto-height';
@@ -51,10 +51,12 @@ export function FieldFrame({
   error,
   disabled,
   className,
+  style,
   children,
 }: Pick<FieldProps, 'label' | 'helper' | 'error'> & {
   disabled?: boolean;
   className?: string;
+  style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
   const invalid = present(error);
@@ -63,7 +65,7 @@ export function FieldFrame({
   const tone = disabled ? 'disabled' : invalid ? 'danger' : 'muted';
 
   return (
-    <View className={cn('w-full', className)}>
+    <View className={cn('w-full', className)} style={style}>
       {present(label) ? (
         // The control carries the name, so that it is read once.
         <Text

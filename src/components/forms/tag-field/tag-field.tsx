@@ -118,7 +118,7 @@ export function TagField({
                   tags.length === 0 && textIndent[size],
                   disabled ? 'text-disabled-text' : 'text-text',
                 )}
-                style={{ fontSize: text.fontSize, includeFontPadding: false }}
+                style={[{ fontSize: text.fontSize, includeFontPadding: false }, inputProps.style]}
               />
             </View>
           </View>

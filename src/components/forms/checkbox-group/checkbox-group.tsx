@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -11,6 +11,7 @@ import { Text } from '../../typography/text';
 import { CheckboxGroupContext, type CheckboxGroupLayout } from './checkbox-group-context';
 
 export interface CheckboxGroupProps extends ViewProps {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** The name of the group. */
   label?: ReactNode;

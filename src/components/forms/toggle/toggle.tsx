@@ -1,5 +1,5 @@
 import { Children, useContext, type ReactNode, type Ref, type ComponentRef } from 'react';
-import type { PressableProps, View } from 'react-native';
+import type { PressableProps, View, StyleProp, ViewStyle } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/animated';
@@ -14,6 +14,7 @@ import { usePressState } from '../button/use-press-state';
 import { ToggleGroupContext, type ToggleSize, type ToggleVariant } from './toggle-group-context';
 
 export interface ToggleProps extends Omit<PressableProps, 'children' | 'disabled' | 'style'> {
+  style?: StyleProp<ViewStyle>;
   className?: string;
   /** `ghost` has no edge; `outline` always has one. @default 'ghost' */
   variant?: ToggleVariant;
@@ -90,6 +91,7 @@ export function Toggle({
   onPressOut,
   onHoverIn,
   onHoverOut,
+  style,
   ...props
 }: ToggleProps) {
   const group = useContext(ToggleGroupContext);
@@ -169,7 +171,7 @@ export function Toggle({
         fill,
         className,
       )}
-      style={stateTransition(['backgroundColor', 'borderColor'], pressed)}
+      style={[stateTransition(['backgroundColor', 'borderColor'], pressed), style]}
     >
       <LayoutAnimationConfig skipEntering>
         {icon ? (

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { I18nManager, View, type ViewProps } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
+import { I18nManager, View, type ViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
   useAnimatedStyle,
@@ -25,6 +25,10 @@ export type SliderValue = number | readonly number[];
 
 export interface SliderProps<Picked extends SliderValue = number>
   extends Omit<ViewProps, 'children'>, Pick<FieldProps, 'label' | 'helper' | 'error'> {
+  /** Goes on the outermost element. */
+  style?: StyleProp<ViewStyle>;
+  /** The track and what is over it. */
+  ref?: Ref<ComponentRef<typeof View>>;
   /** Goes on the outermost element. */
   className?: string;
   /** A number, or `[from, to]` for a range. */
@@ -111,6 +115,7 @@ function Thumb({
 /** Picks a number, or a range, by dragging along a track. */
 export function Slider<Picked extends SliderValue = number>({
   className,
+  style,
   label,
   helper,
   error,
@@ -260,7 +265,13 @@ export function Slider<Picked extends SliderValue = number>({
   });
 
   return (
-    <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
+    <FieldFrame
+      className={className}
+      style={style}
+      helper={helper}
+      error={error}
+      disabled={disabled}
+    >
       <View testID={testID} {...props}>
         {present(label) || showValue ? (
           <View

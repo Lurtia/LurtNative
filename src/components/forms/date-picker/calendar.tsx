@@ -1,6 +1,6 @@
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { useState } from 'react';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { I18nManager, View, type ViewProps } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Keyframe, LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
@@ -47,6 +47,7 @@ export interface CalendarOptions {
 }
 
 interface CalendarBaseProps extends Omit<ViewProps, 'children'>, CalendarOptions {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** `card` is a panel of its own; `plain` sits in another one. @default 'card' */
   variant?: 'card' | 'plain';

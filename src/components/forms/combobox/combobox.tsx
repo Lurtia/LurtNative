@@ -372,6 +372,8 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     return (
       <FieldFrame
         className={className}
+        // There is no input to take it until the sheet is open.
+        style={props.style}
         label={label}
         helper={helper}
         error={error}

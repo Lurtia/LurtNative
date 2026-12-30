@@ -5,6 +5,7 @@ import {
   type ComponentRef,
   type ReactNode,
   type RefObject,
+  type Ref,
 } from 'react';
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { AccessibilityInfo, Platform, TextInput, View, type ViewProps } from 'react-native';
@@ -71,6 +72,7 @@ export interface TimeOptions extends TimeLimits {
 }
 
 export interface TimePickerProps extends Omit<ViewProps, 'children'>, TimeOptions {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** `'HH:mm'`, or `null`. */
   value?: string | null;
@@ -559,6 +561,7 @@ export function TimePicker({
   disabled = false,
   readOnly = false,
   className,
+  style,
   ...props
 }: TimePickerProps) {
   const [value, setValue] = useControllableState<string | null>(
@@ -586,9 +589,11 @@ export function TimePicker({
     ) : (
       <Slots {...panel} slots={slots} />
     );
+  const framed = present(label) || present(helper) || present(error);
   const content = (
     <View
       {...props}
+      style={framed ? undefined : style}
       className={cn(
         'self-center p-4',
         variant === 'card' && 'rounded-xl bg-surface-raised shadow-elevation-2',
@@ -599,9 +604,9 @@ export function TimePicker({
     </View>
   );
 
-  if (!present(label) && !present(helper) && !present(error)) return content;
+  if (!framed) return content;
   return (
-    <FieldFrame label={label} helper={helper} error={error} disabled={disabled}>
+    <FieldFrame style={style} label={label} helper={helper} error={error} disabled={disabled}>
       {content}
     </FieldFrame>
   );

@@ -1,7 +1,7 @@
 import ImageIcon from 'lucide-react-native/icons/image';
 import Upload from 'lucide-react-native/icons/upload';
 import User from 'lucide-react-native/icons/user';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { AccessibilityInfo, Image, Pressable, View, type ViewProps } from 'react-native';
 import {
   LayoutAnimationConfig,
@@ -33,6 +33,7 @@ import { usePickFiles, type SourceLabels } from '../file-upload/use-pick-files';
 
 export interface PictureFieldProps
   extends Omit<ViewProps, 'children'>, Pick<FieldProps, 'label' | 'helper' | 'error'> {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** The address of a saved picture, the file that was picked, or `null` for none. */
   value?: PickedFile | string | null;
@@ -132,6 +133,7 @@ export function PictureField({
   sourceLabels,
   pickErrorMessage = 'Could not open it. Check the permissions in Settings.',
   'aria-label': ariaLabel,
+  style,
   ...props
 }: PictureFieldProps) {
   // Anything but a picked file or a saved address counts as none.
@@ -173,7 +175,7 @@ export function PictureField({
   const shown = disabled ? null : problem;
 
   return (
-    <FieldFrame className={className} label={label} disabled={disabled}>
+    <FieldFrame className={className} style={style} label={label} disabled={disabled}>
       <View
         {...props}
         role="group"

@@ -1,3 +1,4 @@
+import { type ComponentRef, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { cn } from '../../../lib/cn';
@@ -6,6 +7,7 @@ import type { ButtonSize } from '../button/button-styles';
 import { ButtonGroupContext, type ButtonGroupVariant } from './button-group-context';
 
 export interface ButtonGroupProps extends ViewProps {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** Of every button inside. @default 'primary' */
   variant?: ButtonGroupVariant;
