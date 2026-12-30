@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Folder, House } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Keyboard, Linking, Text, useWindowDimensions } from 'react-native';
+import { Keyboard, Linking, StyleSheet, Text, useWindowDimensions } from 'react-native';
 
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import {
@@ -191,6 +191,23 @@ test('leaves the highlight still in a drawer, which a choice closes', async () =
   await fireEvent.press(item('Open sidebar'));
   await fireEvent.press(item('Projects'));
   expect(pill()).toHaveStyle({ opacity: 0 });
+});
+
+test('moves to another variant and density instead of jumping', async () => {
+  const view = (props?: SidebarProps) => <Example {...props} />;
+  const rendered = await render(view());
+  const moved = (element: ReturnType<typeof item>): string[] =>
+    StyleSheet.flatten(element.props.style).transitionProperty;
+
+  // The names have to be those of the styles, or nothing moves.
+  expect(moved(item('Home'))).toEqual(['paddingStart', 'paddingEnd']);
+  expect(moved(screen.getByLabelText('Sidebar'))).toEqual(
+    expect.arrayContaining(['width', 'backgroundColor', 'boxShadow']),
+  );
+
+  await rendered.rerender(view({ variant: 'docked', density: 'compact' }));
+
+  expect(item('Home')).toHaveStyle({ paddingStart: 10, paddingEnd: 6 });
 });
 
 describe('links and actions', () => {

@@ -28,6 +28,7 @@ import { renderIcon } from '../../../lib/icon';
 import { fade, moveTransition, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { durations } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
 import { Backdrop } from '../../overlays/shared/backdrop';
@@ -215,6 +216,7 @@ export function Sidebar({
                 marginTop: (safe ? insets.top : 0) + (docked ? 0 : 8),
                 marginBottom: (safe ? insets.bottom : 0) + (docked ? 0 : 8),
                 marginStart: (safe ? insets.left : 0) + (docked ? 0 : 8),
+                ...moveTransition(['marginTop', 'marginBottom', 'marginStart'], 'base', reduced),
               },
         ]}
       >
@@ -231,23 +233,24 @@ export function Sidebar({
             'shrink grow',
             drawer && 'rounded-e-xl bg-surface-raised',
             drawer && !away && 'shadow-soft-4',
-            !drawer && !docked && 'rounded-xl bg-surface-raised shadow-soft-4',
+            !drawer && 'rounded-xl',
+            // Docked, it is the same colour made clear: a fade from `transparent`
+            // would pass through grey.
+            !drawer && (docked ? 'bg-surface-raised/0' : 'bg-surface-raised shadow-soft-4'),
             className,
           )}
           style={[
             { width, marginStart: hidden ? -width : 0, opacity: hidden ? 0 : 1 },
-            {
-              ...moveTransition(['width', 'marginStart', 'opacity'], 'base', reduced),
-              // Under reduced motion it takes its place at once and only fades.
-              transitionDuration: reduced ? [0, 0, 240] : 240,
-            } as object,
+            // Under reduced motion it takes its place at once and only fades.
+            reshape(['width', 'marginStart'], ['opacity', 'backgroundColor', 'boxShadow'], reduced),
             style,
           ]}
         >
-          <View
+          <AnimatedView
             className={cn('shrink grow overflow-hidden', drawer ? 'rounded-e-xl' : 'rounded-xl')}
             style={[
               { padding: size.padding, gap: sizes[density].groupGap },
+              moveTransition(['padding', 'gap'], 'base', reduced),
               drawer &&
                 safe && {
                   paddingTop: insets.top + size.padding,
@@ -257,7 +260,7 @@ export function Sidebar({
             ]}
           >
             {children}
-          </View>
+          </AnimatedView>
         </AnimatedView>
       </Panel>
     </SidebarContext>
@@ -317,6 +320,18 @@ const styles = StyleSheet.create({
   drawer: { position: 'absolute', top: 0, bottom: 0, start: 0, zIndex: 20 },
   backdrop: { ...StyleSheet.absoluteFill, zIndex: 10 },
 });
+
+/**
+ * A change of size or place with a fade. Under reduced motion the first jumps,
+ * and the fade stays.
+ */
+function reshape(moved: string[], faded: string[], reduced: boolean) {
+  const time = durations.base;
+  return {
+    ...moveTransition([...moved, ...faded], 'base', false),
+    transitionDuration: [...moved.map(() => (reduced ? 0 : time)), ...faded.map(() => time)],
+  } as object;
+}
 
 /** A label that fades out in the rail, and never wraps or cuts off with dots on the way. */
 function RailText({ className, children }: { className: string; children: ReactNode }) {
@@ -506,7 +521,7 @@ export function SidebarSearch({
       style={[
         { paddingStart: collapsed ? 13 : 16 },
         {
-          ...moveTransition(['paddingLeft', 'paddingRight', 'backgroundColor'], 'base', reduced),
+          ...reshape(['paddingStart'], ['backgroundColor'], reduced),
         },
       ]}
     >
@@ -517,7 +532,7 @@ export function SidebarSearch({
         className="min-w-0 flex-1 overflow-hidden"
         style={[
           { marginStart: compact ? 8 : 10, opacity: collapsed ? 0 : 1 },
-          moveTransition(['opacity'], 'base', false),
+          reshape(['marginStart'], ['opacity'], reduced),
         ]}
       >
         <RailText className={cn('text-text-muted', compact ? 'text-body-sm' : 'text-body-md')}>
@@ -614,10 +629,14 @@ export function SidebarGroup({
   );
 
   return (
-    <View
+    <AnimatedView
       {...props}
       className={className}
-      style={[{ paddingBottom: sizes[compact ? 'compact' : 'default'].groupGap }, props.style]}
+      style={[
+        { paddingBottom: sizes[compact ? 'compact' : 'default'].groupGap },
+        moveTransition(['paddingBottom'], 'base', reduced),
+        props.style,
+      ]}
     >
       <Fold open={titled && (!collapsed || Boolean(railMark))}>
         <AnimatedView
@@ -633,7 +652,7 @@ export function SidebarGroup({
                 paddingEnd: acts ? trailing + 8 : 0,
                 opacity: collapsed ? 0 : 1,
               },
-              moveTransition(['opacity'], 'base', false),
+              reshape(['paddingStart'], ['opacity'], reduced),
             ]}
           >
             <AnimatedText
@@ -641,7 +660,7 @@ export function SidebarGroup({
               ellipsizeMode="clip"
               role="heading"
               className={overline}
-              style={{ includeFontPadding: false }}
+              style={[{ includeFontPadding: false }, stateTransition(['color'])]}
             >
               {label}
             </AnimatedText>
@@ -671,7 +690,7 @@ export function SidebarGroup({
         </AnimatedView>
       </Fold>
       <Entries>{children}</Entries>
-    </View>
+    </AnimatedView>
   );
 }
 
@@ -848,7 +867,7 @@ export function SidebarItem({
           paddingStart: rail ? (row - size.icon) / 2 : size.pad + depth * size.indent,
           paddingEnd: rail ? 0 : size.end,
         },
-        move(['paddingLeft', 'paddingRight']),
+        move(['paddingStart', 'paddingEnd']),
       ]}
     >
       <Wash shown={touched} pressed={pressed} className="bg-surface-hover" />
@@ -870,20 +889,28 @@ export function SidebarItem({
           />
         ))}
       {boxed ? (
-        <View
+        <AnimatedView
           aria-hidden
-          style={{ width: size.icon, height: size.icon }}
+          style={[{ width: size.icon, height: size.icon }, move(['width', 'height'])]}
           className="items-center justify-center"
         >
           {letters === null ? (
-            <InkIcon
-              icon={icon}
-              size={size.icon}
-              color={disabled ? 'disabled-text' : 'text-muted'}
-              activeColor="on-accent"
-              active={filled}
-              transition={ink(['opacity'])}
-            />
+            // Drawn at one size and scaled, so that a change of density is a move too.
+            <AnimatedView
+              style={[
+                { transform: [{ scale: size.icon / sizes.default.icon }] },
+                move(['transform']),
+              ]}
+            >
+              <InkIcon
+                icon={icon}
+                size={sizes.default.icon}
+                color={disabled ? 'disabled-text' : 'text-muted'}
+                activeColor="on-accent"
+                active={filled}
+                transition={ink(['opacity'])}
+              />
+            </AnimatedView>
           ) : (
             <AnimatedText
               numberOfLines={1}
@@ -900,11 +927,14 @@ export function SidebarItem({
               {letters}
             </AnimatedText>
           )}
-        </View>
+        </AnimatedView>
       ) : null}
       <AnimatedView
         className="h-6 min-w-0 flex-1 flex-row items-center overflow-hidden"
-        style={[{ marginStart: boxed ? size.gap : 0, opacity: rail ? 0 : 1 }, move(['opacity'])]}
+        style={[
+          { marginStart: boxed ? size.gap : 0, opacity: rail ? 0 : 1 },
+          reshape(['marginStart'], ['opacity'], reduced),
+        ]}
       >
         <AnimatedText
           numberOfLines={1}
@@ -947,7 +977,7 @@ export function SidebarItem({
   }
   const line = (
     // The room between rows is part of each, so that it folds away with it.
-    <View className={sidebar.compact ? 'pb-0.5' : 'pb-1'}>
+    <AnimatedView style={[{ paddingBottom: sidebar.compact ? 2 : 4 }, move(['paddingBottom'])]}>
       {item}
       {acted ? (
         <RowContext value={{ filled, ink: ink(['opacity']) }}>
@@ -961,7 +991,7 @@ export function SidebarItem({
           </SidebarActions>
         </RowContext>
       ) : null}
-    </View>
+    </AnimatedView>
   );
   if (!branch) return line;
 
@@ -1023,7 +1053,7 @@ export function SidebarAccount({
       className={cn('mt-auto shrink-0 flex-row items-center overflow-hidden rounded-lg', className)}
       style={[
         { height: card ? 64 : 44, paddingStart: card ? 12 : 2, paddingEnd: card ? 8 : 0 },
-        move(['height', 'paddingLeft', 'paddingRight']),
+        move(['height', 'paddingStart', 'paddingEnd']),
       ]}
     >
       <Wash shown={card} className="bg-surface-inset" />
@@ -1034,7 +1064,7 @@ export function SidebarAccount({
         importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
         style={[
           { marginStart: collapsed ? 0 : 12, opacity: collapsed ? 0 : 1 },
-          move(['marginLeft', 'marginRight', 'opacity']),
+          reshape(['marginStart'], ['opacity'], reduced),
         ]}
       >
         <RailText className="text-body-sm-semibold text-text">{name}</RailText>
