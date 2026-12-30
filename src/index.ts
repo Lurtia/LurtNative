@@ -55,6 +55,7 @@ export * from './components/overlays/modal';
 export * from './components/overlays/picker';
 export * from './components/overlays/popover';
 export * from './components/overlays/sheet';
+export { WindowHost, type WindowHostProps } from './components/overlays/shared/window-host';
 export * from './components/typography/text';
 export { cn } from './lib/cn';
 export { bezier, fade, layout, movement, timing, type Duration, type Ease } from './lib/motion';

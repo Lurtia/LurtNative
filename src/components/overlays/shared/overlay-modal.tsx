@@ -1,13 +1,10 @@
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LayoutAnimationConfig, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { timing, type Duration, type Ease } from '../../../lib/motion';
-import { PortalHost } from '../../../lib/portal';
 import { durations } from '../../../theme/tokens';
-import { WindowToasts } from '../../feedback/toast/toast-stack';
+import { WindowHost } from './window-host';
 
 /** True while `open`, and after that for as long as it takes to leave. */
 export function useLingering(open: boolean, exit: number) {
@@ -87,25 +84,19 @@ export function OverlayModal({
       onRequestClose={onRequestClose}
       onShow={() => setOnScreen(true)}
     >
-      <GestureHandlerRootView style={styles.fill}>
-        {/* It has left by the time it is taken away: nothing in it leaves once more. */}
-        <LayoutAnimationConfig skipExiting>
-          <View
-            testID="overlay"
-            style={styles.fill}
-            // On its way out it takes no more presses: they would act twice.
-            pointerEvents={open ? 'box-none' : 'none'}
-            accessibilityViewIsModal
-            onAccessibilityEscape={onRequestClose}
-          >
-            {/* For a list that is typed to: the host of the app is behind this window. */}
-            <PortalHost>
-              <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
-            </PortalHost>
-            <WindowToasts open={open && onScreen} />
-          </View>
-        </LayoutAnimationConfig>
-      </GestureHandlerRootView>
+      {/* It has left by the time it is taken away: nothing in it leaves once more. */}
+      <LayoutAnimationConfig skipExiting>
+        <View
+          testID="overlay"
+          style={styles.fill}
+          // On its way out it takes no more presses: they would act twice.
+          pointerEvents={open ? 'box-none' : 'none'}
+          accessibilityViewIsModal
+          onAccessibilityEscape={onRequestClose}
+        >
+          <WindowHost open={open && onScreen}>{children}</WindowHost>
+        </View>
+      </LayoutAnimationConfig>
     </Modal>
   );
 }

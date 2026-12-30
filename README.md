@@ -52,6 +52,7 @@ The package is not on npm yet.
 | `Spinner`, `Skeleton`, `SkeletonContent`                    | Waiting, and the outline of what is loading                         |
 | `ToastProvider`, `useToastManager`, `createToastManager`    | Toasts with tones, actions, promises and swipe to dismiss           |
 | `KeyboardAwareScrollView`                                   | A form screen that keeps clear of the keyboard and the screen edges |
+| `WindowHost`                                                | Toasts, sheets and typed lists inside a native `Modal` of your own  |
 | `LurtProvider`                                              | Gestures, safe area, toasts and sheets in one wrapper               |
 | `Tabs`, `SegmentedControl`                                  | An indicator that slides to the choice                              |
 | `BottomNavigation`                                          | Destinations at the bottom, with an optional action                 |
@@ -228,7 +229,7 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - `FilterBar` opens the options of a chip in a sheet on phones; from 640 wide, in a menu by the chip.
 - `Reactions` does not show who reacted in a tooltip; it reads the names to screen readers. Its own picker is a short set of emoji, and `renderPicker` takes yours.
 - `VirtualList` and `Carousel` have no keyboard controls, and the thumb of a `ScrollArea` cannot be dragged.
-- Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them, and the typed lists of `TagsInput` and `Combobox` too.
+- Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them, and sheets and the typed lists of `TagsInput` and `Combobox` too, unless `WindowHost` goes around everything in it.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
 - `SidebarItem` has no `render`: with a router, go there in `onPress` and call its `event.preventDefault()`. A screen has no hover, so there is no `actionVisibility` either.
 - `Sidebar` keeps its own drawer in a `SidebarLayout`, which follows a finger from the edge of the screen; a `Drawer` only opens once it is asked to.
