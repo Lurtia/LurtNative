@@ -164,9 +164,9 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
-- `Sheet` is the web `Drawer` with `side="bottom"`. The other sides are not here yet.
-- `sheetOnPhones` and `SheetOnPhonesProvider` reach only `Select` so far; the other popups they cover on the web are not here yet.
-- The `unavailable` prop of the web components is not here yet.
+- `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
+- The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
+- Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
 
 ## Why Uniwind
