@@ -200,6 +200,22 @@ function Composer() {
   );
 }
 
+const managers = ['npm', 'pnpm', 'yarn'].map((name) => ({
+  value: name,
+  label: name,
+  code: `${name} add @lurtia/lurt-native`,
+}));
+
+function Code() {
+  return (
+    <View className="gap-4">
+      <CodeBlock code={code} language="tsx" title="save.tsx" />
+      <CodeBlock tabs={managers} language="bash" tabsLabel="Package manager" />
+      <CodeBlock code="npx expo run:ios" type="command" />
+    </View>
+  );
+}
+
 function Rendered() {
   const [source, setSource] = useState(notes);
   return <Markdown onTaskToggle={setSource}>{source}</Markdown>;
@@ -253,7 +269,7 @@ const sections: Record<string, [title: string, content: () => ReactNode]> = {
   chart: ['Charts', Charts],
   emoji: ['EmojiPicker', Emoji],
   composer: ['ChatComposer', Composer],
-  code: ['CodeBlock', () => <CodeBlock code={code} language="tsx" title="save.tsx" />],
+  code: ['CodeBlock', Code],
   markdown: ['Markdown', Rendered],
   'markdown-editor': ['MarkdownEditor', Source],
   'rich-text': ['RichTextEditor', Rich],
