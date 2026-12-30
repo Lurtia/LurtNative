@@ -9,6 +9,7 @@ import { Uniwind } from 'uniwind';
 import '../global.css';
 import { DataScreen } from './data/screen';
 import './quiet';
+import { NavigationHost } from './navigation';
 import { useShowcaseParams } from './params';
 import { Showcase } from './showcase';
 import { Storybook } from './storybook';
@@ -49,11 +50,13 @@ export default function App() {
         ) : data ? (
           <DataScreen section={params.section} onClose={() => setData(false)} />
         ) : (
-          <Showcase
-            params={params}
-            onData={() => setData(true)}
-            onStorybook={() => setStorybook(true)}
-          />
+          <NavigationHost open={params.open}>
+            <Showcase
+              params={params}
+              onData={() => setData(true)}
+              onStorybook={() => setStorybook(true)}
+            />
+          </NavigationHost>
         )}
       </View>
     </LurtProvider>
