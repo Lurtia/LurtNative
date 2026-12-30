@@ -47,7 +47,11 @@ interface VariantLooks {
 
 const accentFocus = 'web:focus-visible:shadow-focus-accent';
 const dangerFocus = 'web:focus-visible:shadow-focus-danger';
-const clear = 'bg-transparent';
+// No fill, written as the fill to come at no opacity: `transparent` is a clear
+// black, and a transition from it passes through grey.
+const clearSurface = 'bg-surface-pressed/0';
+const clearAccent = 'bg-accent-soft/0';
+const clearDanger = 'bg-danger-soft/0';
 
 export const buttonLooks: Record<ButtonVariant, VariantLooks> = {
   primary: {
@@ -66,34 +70,34 @@ export const buttonLooks: Record<ButtonVariant, VariantLooks> = {
     focus: accentFocus,
   },
   outline: {
-    rest: { box: `border border-line-input ${clear}`, ink: 'text' },
+    rest: { box: `border border-line-input ${clearSurface}`, ink: 'text' },
     hover: { box: 'border border-line-input bg-surface-hover', ink: 'text' },
     pressed: { box: 'border border-line-input bg-surface-pressed', ink: 'text' },
-    disabled: { box: `border border-disabled-bg ${clear}`, ink: 'disabled-text' },
-    loading: { box: `border border-line-input ${clear}`, ink: 'text-muted' },
+    disabled: { box: `border border-disabled-bg ${clearSurface}`, ink: 'disabled-text' },
+    loading: { box: `border border-line-input ${clearSurface}`, ink: 'text-muted' },
     focus: accentFocus,
   },
   // Ghost and Soft stay blue under the finger: a stronger soft fill, and the text
   // steps up with it to keep its contrast.
   ghost: {
-    rest: { box: clear, ink: 'accent-text' },
+    rest: { box: clearAccent, ink: 'accent-text' },
     hover: { box: 'bg-accent-soft', ink: 'accent-text' },
     pressed: { box: 'bg-accent-soft-pressed', ink: 'accent-text-pressed' },
-    disabled: { box: clear, ink: 'disabled-text' },
+    disabled: { box: clearAccent, ink: 'disabled-text' },
     focus: accentFocus,
   },
   'ghost-neutral': {
-    rest: { box: clear, ink: 'text-muted' },
+    rest: { box: clearSurface, ink: 'text-muted' },
     hover: { box: 'bg-surface-hover', ink: 'text' },
     pressed: { box: 'bg-surface-pressed', ink: 'text' },
-    disabled: { box: clear, ink: 'disabled-text' },
+    disabled: { box: clearSurface, ink: 'disabled-text' },
     focus: accentFocus,
   },
   'ghost-danger': {
-    rest: { box: clear, ink: 'danger' },
+    rest: { box: clearDanger, ink: 'danger' },
     hover: { box: 'bg-danger-soft', ink: 'danger-hover' },
     pressed: { box: 'bg-danger-soft', ink: 'danger-pressed' },
-    disabled: { box: clear, ink: 'disabled-text' },
+    disabled: { box: clearDanger, ink: 'disabled-text' },
     focus: dangerFocus,
   },
   soft: {
