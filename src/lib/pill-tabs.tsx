@@ -36,8 +36,9 @@ export function PillTabs({
       horizontal
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      style={{ flexGrow: 0 }}
+      // It takes the rest of the row it stands in.
       className="min-w-0 flex-1"
+      contentContainerClassName="items-center"
     >
       <View
         accessibilityRole="tablist"
