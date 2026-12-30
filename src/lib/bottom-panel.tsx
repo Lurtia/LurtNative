@@ -218,7 +218,7 @@ export function BottomPanel({
       handleComponent={handle ? Handle : null}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
+      android_keyboardInputMode="adjustPan"
     >
       <BottomSheetScrollView
         stickyHeaderIndices={header ? [0] : undefined}
