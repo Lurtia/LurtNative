@@ -65,6 +65,8 @@ export function CheckboxTile({
   const note = typeof meta === 'string' ? meta : undefined;
   const aria = choiceAria({ label, description }, { 'aria-label': ariaLabel, accessibilityHint });
 
+  // A variable, as the state has `hovered` only where the types of the web are loaded.
+  const state = { pressed, hovered };
   return (
     <AnimatedPressable
       {...props}
@@ -94,7 +96,7 @@ export function CheckboxTile({
       )}
       style={[
         stateTransition(['backgroundColor'], pressed),
-        typeof style === 'function' ? style({ pressed }) : style,
+        typeof style === 'function' ? style(state) : style,
       ]}
     >
       <AutoHeight>
