@@ -140,6 +140,10 @@ export function useUploads({
     return () => {
       for (const controller of controllers.values()) controller.abort();
       for (const timer of pending) clearTimeout(timer);
+      // What was on its way is not any more.
+      if (!reported.current) return;
+      reported.current = false;
+      latest.current.onUploadingChange?.(false);
     };
   }, []);
 
