@@ -2,3 +2,4 @@ export * from './tabs';
 export * from './segmented-control';
 export * from './bottom-navigation';
 export * from './sidebar';
+export * from './breadcrumbs';
