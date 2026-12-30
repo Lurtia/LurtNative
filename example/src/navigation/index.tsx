@@ -4,18 +4,21 @@ import { BackHandler, View } from 'react-native';
 import { BottomScreen } from './bottom-screen';
 import { create } from './store';
 import { SegmentedScreen } from './segmented-screen';
+import { SidebarScreen } from './sidebar-screen';
 import { TabsScreen } from './tabs-screen';
 
 const screens: Record<string, ComponentType<{ onBack: () => void }>> = {
   tabs: TabsScreen,
   segmented: SegmentedScreen,
   bottom: BottomScreen,
+  sidebar: SidebarScreen,
 };
 
 const titles: Record<string, string> = {
   tabs: 'Tabs',
   segmented: 'SegmentedControl',
   bottom: 'BottomNavigation',
+  sidebar: 'Sidebar',
 };
 
 const current = create<string | null>(null);
