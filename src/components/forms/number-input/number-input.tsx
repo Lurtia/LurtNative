@@ -9,7 +9,7 @@ import {
   type Ref,
 } from 'react';
 import { AccessibilityInfo, Platform, TextInput, View, type TextInputProps } from 'react-native';
-import { Keyframe, useReducedMotion } from 'react-native-reanimated';
+import { Keyframe, LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
@@ -81,7 +81,8 @@ const holdEvery = 60;
 /** Changes closer together than this just change: they would never be seen rolling. */
 const burst = 200;
 
-const gone = fade('quick', 'fast').exiting;
+// Short, so that the digit that leaves is out of the way of the one that rolls in.
+const gone = fade('quick', 'instant').exiting;
 
 function roll(direction: number) {
   return new Keyframe({
@@ -207,7 +208,9 @@ export function NumberInput({
   const [focused, setFocused] = useState(false);
   // What is being typed; `null` when the field shows the value.
   const [draft, setDraft] = useState<string | null>(null);
-  const [motion, setMotion] = useState({ direction: 0, at: 0 });
+  // How the next value comes in: it rolls after a step, fades in when the app
+  // changes it, and just changes while a button is held or a value is typed.
+  const [motion, setMotion] = useState({ direction: 0, burst: false, at: 0 });
   const inSheet = useBottomSheetInternal(true) !== null;
   const reduced = useReducedMotion();
   const control = useFieldControl({
@@ -244,7 +247,7 @@ export function NumberInput({
     const next = stepped(current, direction, { step, snap: snapOnStep, min, max });
     if (next === current) return;
     const now = Date.now();
-    setMotion((before) => ({ direction: now - before.at < burst ? 0 : direction, at: now }));
+    setMotion((before) => ({ direction, burst: now - before.at < burst, at: now }));
     setDraft(null);
     change(next);
   };
@@ -255,8 +258,11 @@ export function NumberInput({
   };
 
   const whole = Number.isInteger(step) && (min ?? -1) >= 0;
-  const entering =
-    motion.direction === 0 ? undefined : reduced ? fade('quick').entering : roll(motion.direction);
+  const entering = motion.burst
+    ? undefined
+    : reduced || motion.direction === 0
+      ? fade('quick').entering
+      : roll(motion.direction);
   const button = { size, onStep: stepBy, onDone: commit };
 
   return (
@@ -302,7 +308,7 @@ export function NumberInput({
             textAlign="center"
             onChangeText={(typed) => {
               setDraft(typed);
-              setMotion({ direction: 0, at: 0 });
+              setMotion({ direction: 0, burst: true, at: 0 });
               const parsed = parseNumber(typed, locale, format);
               change(parsed);
               onChangeText?.(typed);
@@ -357,23 +363,25 @@ export function NumberInput({
             className="absolute inset-0 overflow-hidden"
             style={{ opacity: focused ? 0 : 1 }}
           >
-            {shown === '' ? null : (
-              <AnimatedView
-                key={shown}
-                entering={entering}
-                exiting={gone}
-                className="absolute inset-0 items-center justify-center"
-              >
-                <Text
-                  testID="number-value"
-                  numberOfLines={1}
-                  className="font-sans-semibold"
-                  style={{ fontSize, lineHeight: undefined, color: ink }}
+            <LayoutAnimationConfig skipEntering>
+              {shown === '' ? null : (
+                <AnimatedView
+                  key={shown}
+                  entering={entering}
+                  exiting={gone}
+                  className="absolute inset-0 items-center justify-center"
                 >
-                  {shown}
-                </Text>
-              </AnimatedView>
-            )}
+                  <Text
+                    testID="number-value"
+                    numberOfLines={1}
+                    className="font-sans-semibold"
+                    style={{ fontSize, lineHeight: undefined, color: ink }}
+                  >
+                    {shown}
+                  </Text>
+                </AnimatedView>
+              )}
+            </LayoutAnimationConfig>
           </View>
         </View>
         <Stepper
