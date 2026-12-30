@@ -1,3 +1,4 @@
+import { type ComponentRef, type Ref } from 'react';
 import { View, type AccessibilityActionEvent, type ViewProps } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
@@ -40,6 +41,7 @@ export interface ChartFrameProps extends Omit<ViewProps, 'children'> {
   actions?: { name: string; label: string; run: () => void }[];
   /** The drawing: screen readers are told about it in words. */
   children: React.ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const motion = fade('quick', 'fast');

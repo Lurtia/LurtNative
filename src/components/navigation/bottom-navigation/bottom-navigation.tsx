@@ -10,6 +10,8 @@ import {
   useState,
   type ReactElement,
   type ReactNode,
+  type ComponentRef,
+  type Ref,
 } from 'react';
 import {
   Pressable,
@@ -78,6 +80,7 @@ export interface BottomNavigationProps extends Omit<ViewProps, 'children'> {
   action?: ReactNode;
   /** `BottomNavigationItem`s, three to five of them. Give each a `key`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -259,6 +262,8 @@ export interface BottomNavigationItemProps extends Omit<
   value?: string;
   /** @default false */
   disabled?: boolean;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A destination of a `BottomNavigation`. */
@@ -413,6 +418,8 @@ export interface BottomNavigationActionProps extends Omit<
   children: ReactNode;
   /** @default false */
   disabled?: boolean;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -456,7 +463,7 @@ export function BottomNavigationAction({
           : cn('shadow-soft-5', pressed || hovered ? 'bg-text-muted' : 'bg-text'),
         className,
       )}
-      style={stateTransition(['backgroundColor'], pressed)}
+      style={[stateTransition(['backgroundColor'], pressed), props.style]}
     >
       <View className="size-6">
         <ActionIcon name={ariaLabel}>{renderIcon(children, { size: 24, color })}</ActionIcon>

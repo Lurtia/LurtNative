@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import type { PressableProps, View } from 'react-native';
+import type { PressableProps, View, ViewProps } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
@@ -26,6 +26,7 @@ export interface SidebarActionProps extends Omit<PressableProps, 'children' | 's
   /** A 16px icon. */
   children?: ReactNode;
   ref?: Ref<ComponentRef<typeof View>>;
+  style?: ViewProps['style'];
 }
 
 /**

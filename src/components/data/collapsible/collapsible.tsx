@@ -71,6 +71,7 @@ export interface CollapsibleTriggerProps extends Omit<PressableProps, 'children'
    */
   render?: ReactElement;
   ref?: Ref<ComponentRef<typeof View>>;
+  style?: ViewProps['style'];
 }
 
 /** The button that opens and closes a `CollapsiblePanel`. */
@@ -127,7 +128,7 @@ export function CollapsibleTrigger({
         active && (row ? 'bg-row-hover' : 'bg-surface-hover'),
         className,
       )}
-      style={stateTransition(['backgroundColor'], press.pressed)}
+      style={[stateTransition(['backgroundColor'], press.pressed), props.style]}
     >
       {label !== undefined ? (
         <Text
@@ -152,6 +153,7 @@ export interface CollapsiblePanelProps extends Omit<ViewProps, 'children'> {
   /** Keeps the closed content, so form fields in it keep their values. @default false */
   keepMounted?: boolean;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The content that opens and closes. Its height eases, also when the content changes. */

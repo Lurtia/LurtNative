@@ -1,5 +1,13 @@
 import type { Token, Tokens } from 'marked';
-import { useMemo, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
+import {
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import {
   Platform,
   ScrollView,
@@ -80,6 +88,7 @@ export interface MarkdownProps extends Omit<ViewProps, 'children'> {
   onLinkPress?: (href: string) => void;
   /** Draws elements your way. */
   components?: MarkdownComponents;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const mentionScheme = 'mention:';

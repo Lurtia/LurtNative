@@ -11,6 +11,7 @@ import {
   type ComponentRef,
   type ReactElement,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { ScrollView, useWindowDimensions, View, type ViewProps } from 'react-native';
 
@@ -97,6 +98,7 @@ export interface TableProps extends ViewProps, TableSelectionProps {
   sortByLabel?: (column: string) => string;
   /** How a sort button says its state. @default 'Not sorted', 'ascending', 'descending' */
   sortStateLabels?: Partial<TableSortLabels['state']>;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** Narrower than this, a table is shown as cards. */
@@ -124,6 +126,7 @@ export interface TableBodyProps extends ViewProps {
   error?: ReactNode;
   /** `TableRow`s or `TableStackedRow`s. Give each a `key`: they animate. */
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 function statusOf({ loading, error, children }: TableBodyProps): TableStatus {
@@ -295,7 +298,10 @@ export function Table({
 const useTable = () => useContext(TableContext)!;
 
 /** Holds one `TableRow` of `TableHead`s. Folds away while the body shows an error. */
-export function TableHeader({ children, ...props }: ViewProps & { className?: string }) {
+export function TableHeader({
+  children,
+  ...props
+}: ViewProps & { className?: string; ref?: Ref<ComponentRef<typeof View>> }) {
   const { status, cards } = useTable();
   return (
     <Collapse open={status !== 'error'}>

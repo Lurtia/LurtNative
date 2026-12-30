@@ -1,6 +1,6 @@
 import Search from 'lucide-react-native/icons/search';
 import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -15,7 +15,7 @@ import { useColor } from '../../../theme/use-theme';
 import { Heading, Text } from '../../typography/text';
 import { TableContainerContext, type TableStatus } from './table-context';
 
-type BoxProps = ViewProps & { className?: string };
+type BoxProps = ViewProps & { className?: string; ref?: Ref<ComponentRef<typeof View>> };
 
 /** The card around a tiled table and its toolbar, selection bar and footer. */
 export function TableContainer({ className, ...props }: BoxProps) {

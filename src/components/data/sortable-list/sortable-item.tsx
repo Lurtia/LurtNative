@@ -1,5 +1,5 @@
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
-import { useContext, type ReactNode } from 'react';
+import { useContext, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
@@ -23,6 +23,7 @@ export interface SortableItemProps extends Omit<ViewProps, 'children'> {
   /** Cannot be picked up; other items still move past it. */
   disabled?: boolean;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** One item of a `SortableList`: its handle and whatever it shows. */

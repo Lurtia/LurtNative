@@ -1,4 +1,11 @@
-import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import {
   Keyboard,
   Platform,
@@ -108,6 +115,7 @@ export interface KeyboardAvoidingContainerProps extends ViewProps {
   /** Keep clear of the home indicator while the keyboard is closed. @default true */
   safeArea?: boolean;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -122,10 +130,13 @@ export function KeyboardAvoidingContainer({
   children,
   style,
   onLayout,
+  ref,
   ...props
 }: KeyboardAvoidingContainerProps) {
   const insets = useSafeAreaInsets();
   const view = useRef<ComponentRef<typeof View>>(null);
+  // The box is also needed here, so the caller's ref is handed the same one.
+  useImperativeHandle(ref, () => view.current as ComponentRef<typeof View>, []);
   // Where this box ends on the screen, measured ahead, so that the keyboard can
   // be answered as soon as it speaks.
   const end = useSharedValue<number | null>(null);

@@ -1,5 +1,12 @@
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { Children, isValidElement, useState, type ReactNode } from 'react';
+import {
+  Children,
+  isValidElement,
+  useState,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import { I18nManager, View, type PressableProps, type ViewProps } from 'react-native';
 import {
   FadeIn,
@@ -22,6 +29,7 @@ export interface BreadcrumbsProps extends Omit<ViewProps, 'children'> {
   className?: string;
   /** `Breadcrumb`s, each with a `key` that stays with its page. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -92,6 +100,8 @@ export interface BreadcrumbProps extends Omit<PressableProps, 'children' | 'styl
   /** The page being shown, normally the last crumb. @default false */
   current?: boolean;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const relabel = FadeIn.duration(durations.quick)

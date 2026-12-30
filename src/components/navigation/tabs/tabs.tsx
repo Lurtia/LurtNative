@@ -11,6 +11,7 @@ import {
   type ComponentRef,
   type ReactElement,
   type ReactNode,
+  type Ref,
 } from 'react';
 import {
   Pressable,
@@ -86,6 +87,7 @@ export interface TabsProps extends Omit<ViewProps, 'children'> {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -137,6 +139,7 @@ export interface TabsListProps extends Omit<ViewProps, 'children'> {
   className?: string;
   /** Name it with `aria-label`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The room kept beside a tab that is scrolled into view. */
@@ -255,6 +258,8 @@ export interface TabProps extends Omit<PressableProps, 'children' | 'style' | 'd
   disabled?: boolean;
   /** The label, and icons before or after it. */
   children: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A button that shows the panel with the same `value`. */
@@ -381,6 +386,7 @@ export interface TabsPanelProps extends Omit<ViewProps, 'children'> {
   /** Stays mounted while another tab is selected. @default false */
   keepMounted?: boolean;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** What a tab shows. It cross-fades with the one before it. */

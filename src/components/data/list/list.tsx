@@ -30,6 +30,7 @@ import { ListRowContext } from './list-context';
 export interface ListProps extends ViewProps {
   className?: string;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** Sections of rows, one under another, as in the Settings of a phone. */
@@ -119,6 +120,7 @@ export interface ListItemProps extends Omit<PressableProps, 'children' | 'disabl
   /** @default false */
   disabled?: boolean;
   ref?: Ref<ComponentRef<typeof View>>;
+  style?: ViewProps['style'];
 }
 
 const swap = fade('quick', 'fast');
@@ -272,7 +274,7 @@ export function ListItem({
       accessibilityState={{ disabled, ...(selected !== undefined && { selected }) }}
       aria-disabled={disabled}
       className={classes}
-      style={stateTransition(['backgroundColor'], press.pressed)}
+      style={[stateTransition(['backgroundColor'], press.pressed), props.style]}
     >
       {line}
       {content}

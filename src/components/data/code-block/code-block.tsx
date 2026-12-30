@@ -2,7 +2,7 @@ import Check from 'lucide-react-native/icons/check';
 import Copy from 'lucide-react-native/icons/copy';
 import FileText from 'lucide-react-native/icons/file-text';
 import X from 'lucide-react-native/icons/x';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { ScrollView, Text as NativeText, View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -86,6 +86,7 @@ export interface CodeBlockProps extends Omit<ViewProps, 'children'> {
   copyFailedLabel?: string;
   /** Names the code for a screen reader. @default 'Code' */
   codeLabel?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const colors: Record<TokenKind, string> = {

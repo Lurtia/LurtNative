@@ -9,8 +9,10 @@ import {
   useState,
   type ReactElement,
   type ReactNode,
+  type ComponentRef,
+  type Ref,
 } from 'react';
-import { AccessibilityInfo, type LayoutChangeEvent, type ViewProps } from 'react-native';
+import { AccessibilityInfo, type LayoutChangeEvent, type ViewProps, type View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type Animated from 'react-native-reanimated';
 import {
@@ -68,6 +70,7 @@ export interface SortableListProps extends Omit<ViewProps, 'children'> {
   scrollRef?: AnimatedRef<Animated.ScrollView>;
   /** `SortableItem`s. */
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** Between rows, the `gap-0.5` of the list. */

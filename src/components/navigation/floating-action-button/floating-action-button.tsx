@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { View, type PressableProps } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ export interface FloatingActionButtonProps extends Omit<PressableProps, 'childre
   bottomOffset?: number;
   /** Keep clear of the home indicator. @default true */
   safeArea?: boolean;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const sizes = {

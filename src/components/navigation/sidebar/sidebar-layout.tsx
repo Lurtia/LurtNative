@@ -1,4 +1,11 @@
-import { useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import {
   BackHandler,
   I18nManager,
@@ -36,6 +43,7 @@ export interface SidebarLayoutProps extends ViewProps {
   safeArea?: boolean;
   /** A `Sidebar`, then a `SidebarContent`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const widest = 300;
@@ -151,6 +159,7 @@ export function SidebarLayout({
 export interface SidebarContentProps extends ViewProps {
   className?: string;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**

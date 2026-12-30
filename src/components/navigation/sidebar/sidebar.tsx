@@ -12,6 +12,8 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type ComponentRef,
+  type Ref,
 } from 'react';
 import {
   I18nManager,
@@ -119,6 +121,7 @@ export interface SidebarProps extends Omit<ViewProps, 'children'> {
   /** @default 'default' */
   density?: SidebarDensity;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -363,6 +366,7 @@ export interface SidebarHeaderProps extends Omit<ViewProps, 'children'> {
   subtitle?: ReactNode;
   /** Usually a `SidebarTrigger`. In the rail it lies over the mark. */
   action?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 export function SidebarHeader({
@@ -430,6 +434,8 @@ export function SidebarHeader({
 
 export interface SidebarTriggerProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -498,6 +504,8 @@ export interface SidebarSearchProps extends Omit<PressableProps, 'children' | 's
   icon?: ReactNode;
   /** What it says, also to a screen reader in the rail. @default 'Search' */
   children?: string;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A pill that opens search. */
@@ -534,6 +542,7 @@ export function SidebarSearch({
         {
           ...reshape(['paddingStart'], ['backgroundColor'], reduced),
         },
+        props.style,
       ]}
     >
       <View aria-hidden style={{ width: 18, height: 18 }}>
@@ -557,6 +566,7 @@ export function SidebarSearch({
 export interface SidebarNavProps extends Omit<ViewProps, 'children'> {
   className?: string;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof ScrollView>>;
 }
 
 /**
@@ -614,6 +624,7 @@ export interface SidebarGroupProps extends Omit<ViewProps, 'children'> {
    */
   action?: ReactNode;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A list of SidebarItems. Items added or removed later grow in and fold away. */
@@ -759,6 +770,8 @@ export interface SidebarItemProps extends Omit<PressableProps, 'children' | 'sty
    */
   toggleLabel?: string;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A place to go. With `items` it is a branch, which opens and closes. */
@@ -882,6 +895,7 @@ export function SidebarItem({
           paddingEnd: rail ? 0 : size.end,
         },
         move(['paddingStart', 'paddingEnd']),
+        props.style,
       ]}
     >
       <Wash shown={touched} pressed={pressed} className="bg-surface-hover" />
@@ -1048,6 +1062,7 @@ export interface SidebarAccountProps extends Omit<ViewProps, 'children'> {
   email?: ReactNode;
   /** A 32px icon button, such as sign out. The rail hides it. */
   action?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 export function SidebarAccount({
@@ -1056,6 +1071,7 @@ export function SidebarAccount({
   email,
   action,
   className,
+  style,
   ...props
 }: SidebarAccountProps) {
   const { collapsed, docked } = useSidebarContext('SidebarAccount');
@@ -1070,6 +1086,7 @@ export function SidebarAccount({
       style={[
         { height: card ? 64 : 44, paddingStart: card ? 12 : 2, paddingEnd: card ? 8 : 0 },
         move(['height', 'paddingStart', 'paddingEnd']),
+        style,
       ]}
     >
       <Wash shown={card} className="bg-surface-inset" />

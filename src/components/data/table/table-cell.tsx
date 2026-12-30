@@ -1,4 +1,4 @@
-import { useContext, type ReactNode } from 'react';
+import { useContext, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { Pressable, View, type ViewProps } from 'react-native';
 
 import { cn } from '../../../lib/cn';
@@ -14,6 +14,7 @@ export interface TableCellProps extends ViewProps {
   /** `'end'` for row actions and numbers. @default 'start' */
   align?: 'start' | 'end';
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** What makes a box of a row a button to a screen reader; a finger presses the row. */
@@ -151,6 +152,7 @@ export interface TablePersonProps extends Omit<ViewProps, 'children'> {
   name: ReactNode;
   /** The second line: an email, a handle. */
   description?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The content of a person cell: avatar, name and a second line. */

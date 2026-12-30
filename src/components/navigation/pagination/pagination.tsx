@@ -1,6 +1,6 @@
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { I18nManager, View, type PressableProps, type ViewProps } from 'react-native';
 import {
   FadeIn,
@@ -33,6 +33,8 @@ export interface PaginationItemProps extends Omit<PressableProps, 'children' | '
   /** Width and height. @default 36 */
   size?: number;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** One round item of a pager: a page number or an arrow. */
@@ -59,7 +61,11 @@ export function PaginationItem({
       disabled={disabled}
       accessibilityState={{ selected: current, disabled: Boolean(disabled) }}
       className={cn('items-center justify-center overflow-hidden rounded-control', className)}
-      style={[{ width: size, height: size }, moveTransition(['width', 'height'], 'base', false)]}
+      style={[
+        { width: size, height: size },
+        moveTransition(['width', 'height'], 'base', false),
+        props.style,
+      ]}
     >
       <AnimatedView
         aria-hidden
@@ -112,6 +118,7 @@ export interface PaginationProps extends Omit<ViewProps, 'children'> {
   nextLabel?: string;
   /** The name of a page's button. @default (page) => `Page ${page}` */
   getPageLabel?: (page: number) => string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const gapSize = 4;

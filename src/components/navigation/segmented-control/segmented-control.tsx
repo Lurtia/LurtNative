@@ -5,6 +5,8 @@ import {
   useEffect,
   useLayoutEffect,
   useState,
+  type ComponentRef,
+  type Ref,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import {
@@ -70,6 +72,7 @@ export interface SegmentedControlProps extends Omit<ViewProps, 'children'> {
   disabled?: boolean;
   /** `Segment`s. Name the control with `aria-label`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -163,6 +166,8 @@ export interface SegmentProps extends Omit<PressableProps, 'children' | 'style' 
   /** @default false */
   disabled?: boolean;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** An option of a `SegmentedControl`. */

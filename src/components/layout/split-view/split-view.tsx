@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import {
   BackHandler,
   I18nManager,
@@ -65,6 +73,7 @@ export interface SplitViewProps extends ViewProps {
   swipeEdgeWidth?: number;
   /** A `SplitViewPrimary`, then a `SplitViewDetail`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -163,6 +172,7 @@ export function SplitView({
 export interface SplitViewPrimaryProps extends ViewProps {
   className?: string;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The first pane: the list. */
@@ -200,6 +210,7 @@ export interface SplitViewDetailProps extends ViewProps {
   /** What is shown, such as an id. Cross-fades the pane when it changes. */
   contentKey?: string | number;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The second pane: what is picked from the first one, or a word on what to pick. */

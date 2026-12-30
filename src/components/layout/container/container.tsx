@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import type { ViewProps } from 'react-native';
+import type { ReactElement, ComponentRef, Ref } from 'react';
+import type { ViewProps, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -29,6 +29,7 @@ export interface ContainerProps extends ViewProps {
   size?: ContainerSize;
   /** Another element to draw the container as. */
   render?: ReactElement;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** Keeps a page to a readable width, centred. */

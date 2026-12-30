@@ -1,4 +1,5 @@
-import type { ViewProps } from 'react-native';
+import { type ComponentRef, type Ref } from 'react';
+import type { ViewProps, View } from 'react-native';
 
 /** One set of values: a colour, a name in the legend and a value for the screen reader. */
 export interface ChartSeries {
@@ -57,4 +58,5 @@ export interface ChartBaseProps extends Omit<ViewProps, 'children'> {
   onActiveIndexChange?: (index: number | null) => void;
   /** Names the chart. @default 'Chart' */
   'aria-label'?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }

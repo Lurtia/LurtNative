@@ -1,6 +1,13 @@
 import Check from 'lucide-react-native/icons/check';
-import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
-import type { PressableProps } from 'react-native';
+import {
+  useContext,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
+import type { PressableProps, View, ViewProps } from 'react-native';
 
 import { AnimatedPressable, AnimatedText } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
@@ -25,6 +32,8 @@ export interface ChoiceChipProps extends Omit<PressableProps, 'children' | 'disa
   disabled?: boolean;
   /** The label. It names the chip, so keep it the same whether selected or not. */
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const sizes = {
@@ -98,7 +107,7 @@ export function ChoiceChip({
                 : 'bg-row',
         className,
       )}
-      style={stateTransition(['backgroundColor'], touch.pressed)}
+      style={[stateTransition(['backgroundColor'], touch.pressed), props.style]}
     >
       <Collapse horizontal open={selected} duration="quick" aria-hidden>
         <Check color={color} size={sizing.icon} style={{ marginEnd: 4 }} />

@@ -88,6 +88,8 @@ export interface VirtualListProps<Item> extends Omit<
   /** Shown when there are no items. */
   empty?: ReactNode;
   actionsRef?: Ref<VirtualListActions>;
+  /** The list that scrolls. `style` goes to it too. */
+  ref?: Ref<ComponentRef<typeof FlatList>>;
   'aria-label'?: ViewProps['aria-label'];
 }
 
@@ -112,6 +114,7 @@ export function VirtualList<Item>({
   header,
   empty,
   actionsRef,
+  ref,
   'aria-label': label,
   ...props
 }: VirtualListProps<Item>) {
@@ -197,6 +200,8 @@ export function VirtualList<Item>({
       opacity.set(withDelay(durations.fast, withTiming(1, timing('base', 'enter'))));
     }, durations.fast);
   };
+  // The list is also needed here, so the caller's ref is handed the same one.
+  useImperativeHandle(ref, () => list.current as unknown as ComponentRef<typeof FlatList>, []);
   useImperativeHandle(actionsRef, () => ({
     scrollToIndex: (index, options) => scrollToIndex(index, options?.align),
     focusIndex: (index) => {

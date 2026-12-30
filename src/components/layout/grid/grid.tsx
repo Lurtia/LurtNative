@@ -5,6 +5,8 @@ import {
   useState,
   type ReactElement,
   type ReactNode,
+  type ComponentRef,
+  type Ref,
 } from 'react';
 import {
   useWindowDimensions,
@@ -51,6 +53,7 @@ export interface GridProps extends ViewProps {
   /** Another element to draw the grid as. */
   render?: ReactElement;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** How many columns there are in a window of this width. */

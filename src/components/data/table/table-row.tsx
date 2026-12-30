@@ -1,4 +1,12 @@
-import { Children, isValidElement, useContext, useLayoutEffect, type ReactNode } from 'react';
+import {
+  Children,
+  isValidElement,
+  useContext,
+  useLayoutEffect,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AnimatedPressable } from '../../../lib/animated';
@@ -33,6 +41,7 @@ export interface TableRowProps extends Omit<ViewProps, 'children'> {
   onPress?: () => void;
   /** `TableCell`s, or `TableHead`s in the header. */
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const rowHeight = {

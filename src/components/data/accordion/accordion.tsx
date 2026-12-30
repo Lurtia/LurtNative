@@ -145,6 +145,7 @@ export interface AccordionItemProps extends Omit<ViewProps, 'children'> {
   disabled?: boolean;
   /** The answer, shown while the item is open. */
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const swap = fade('quick', 'fast');
