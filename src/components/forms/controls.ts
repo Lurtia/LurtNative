@@ -9,3 +9,4 @@ export * from './checkbox-group';
 export * from './radio';
 export * from './button-group';
 export * from './toggle';
+export * from './slider';
