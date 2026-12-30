@@ -89,14 +89,35 @@ test('closes from the X, unless it has none', async () => {
   expect(screen.queryByText('Saved')).not.toBeOnTheScreen();
 });
 
-test('runs its action', async () => {
+// What a press hands over; the test renderer has no event of its own.
+const pressEvent = () => ({
+  defaultPrevented: false,
+  preventDefault() {
+    this.defaultPrevented = true;
+  },
+});
+
+test('runs its action and closes', async () => {
   const onClick = jest.fn();
   const { add } = await setUp();
   await add({ title: 'Deleted', actionProps: { children: 'Undo', onClick } });
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Undo' }), pressEvent());
 
-  expect(onClick).toHaveBeenCalled();
+  expect(onClick).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Deleted')).not.toBeOnTheScreen();
+});
+
+test('stays when its action says so', async () => {
+  const { add } = await setUp();
+  await add({
+    title: 'Deleted',
+    actionProps: { children: 'Undo', onPress: (event) => event.preventDefault() },
+  });
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Undo' }), pressEvent());
+
+  expect(screen.getByText('Deleted')).toBeOnTheScreen();
 });
 
 test('shows as many as its limit, the others after them', async () => {

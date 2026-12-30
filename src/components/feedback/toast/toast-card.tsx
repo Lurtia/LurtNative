@@ -318,6 +318,7 @@ export function ToastCard({
                   onPress={(event) => {
                     actionProps.onPress?.(event);
                     actionProps.onClick?.(event);
+                    if (!event?.defaultPrevented) dismiss();
                   }}
                 >
                   {label}
