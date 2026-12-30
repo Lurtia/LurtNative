@@ -1,8 +1,8 @@
-import { useContext, type ReactNode, type ComponentRef, type Ref } from 'react';
+import { Children, useContext, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { Pressable, View, type ViewProps } from 'react-native';
 
 import { cn } from '../../../lib/cn';
-import { plainText } from '../../../lib/plain-text';
+import { drawRuns, plainText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { Text } from '../../typography/text';
 import { equalColumn } from './columns';
@@ -33,18 +33,27 @@ export function TableCell({ align, className, style, children, ...props }: Table
   const { index, place, press } = useContext(TableCellContext);
   const head = columns[index];
   const text = plainText(children);
+  const draw = (words: string, key?: string) => (
+    <Text
+      key={key}
+      size="sm"
+      weight={place === 'title' ? 'medium' : 'regular'}
+      tone={place === 'title' || variant === 'simple' ? 'default' : 'muted'}
+      className="shrink"
+    >
+      {words}
+    </Text>
+  );
+  const mixed = Children.toArray(children).some(
+    (part) => typeof part === 'string' || typeof part === 'number',
+  );
   const content =
-    text === undefined ? (
-      children
+    text !== undefined ? (
+      draw(text)
+    ) : mixed ? (
+      <View className="shrink flex-row flex-wrap items-center">{drawRuns(children, draw)}</View>
     ) : (
-      <Text
-        size="sm"
-        weight={place === 'title' ? 'medium' : 'regular'}
-        tone={place === 'title' || variant === 'simple' ? 'default' : 'muted'}
-        className="shrink"
-      >
-        {text}
-      </Text>
+      children
     );
   const named = text !== undefined && head?.text ? `${head.text}: ${text}` : undefined;
   const end = (align ?? head?.align) === 'end';

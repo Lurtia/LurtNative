@@ -26,6 +26,13 @@ export function textRuns(node: ReactNode) {
   return runs;
 }
 
+/** Draws each run of text among the children with `draw`, and leaves the elements. */
+export function drawRuns(node: ReactNode, draw: (text: string, key: string) => ReactElement) {
+  return textRuns(node).map((run, index) =>
+    typeof run === 'string' ? draw(run, `text-${index}`) : run,
+  );
+}
+
 interface TextProps {
   children?: ReactNode;
   'aria-hidden'?: boolean;

@@ -8,6 +8,7 @@ import { IconSwap } from '../../../lib/icon-swap';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { drawRuns } from '../../../lib/plain-text';
 import { useColor } from '../../../theme/use-theme';
 import { touchSlop } from '../button/button-styles';
 import { usePressState } from '../button/use-press-state';
@@ -188,7 +189,21 @@ export function Toggle({
           </AnimatedView>
         ) : null}
         {!isText ? (
-          children
+          drawRuns(children, (run, key) => (
+            <AnimatedText
+              key={key}
+              layout={layout('quick')}
+              className={cn(
+                'shrink text-center',
+                sizing.text,
+                sizing.label,
+                disabled ? 'text-disabled-text' : on ? 'text-on-accent' : 'text-text',
+              )}
+              style={[{ includeFontPadding: false }, stateTransition(['color'], pressed)]}
+            >
+              {run}
+            </AnimatedText>
+          ))
         ) : hasLabel ? (
           <AnimatedText
             key={text}

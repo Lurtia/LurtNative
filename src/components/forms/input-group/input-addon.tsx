@@ -7,6 +7,7 @@ import { cn } from '../../../lib/cn';
 import { IconSwap } from '../../../lib/icon-swap';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout } from '../../../lib/motion';
+import { drawRuns } from '../../../lib/plain-text';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
 import {
@@ -83,7 +84,11 @@ export function InputAddon({ type = 'text', className, children, ...props }: Inp
           </AnimatedView>
         </LayoutAnimationConfig>
       ) : (
-        children
+        drawRuns(children, (run, key) => (
+          <Text key={key} size={addonTextSizes[size]} tone={disabled ? 'disabled' : 'muted'}>
+            {run}
+          </Text>
+        ))
       )}
     </AnimatedView>
   );
