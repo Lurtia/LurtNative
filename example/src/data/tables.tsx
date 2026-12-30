@@ -4,6 +4,7 @@ import {
   Button,
   Checkbox,
   IconButton,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -100,7 +101,7 @@ const header = (
   </TableHeader>
 );
 
-const bar = <View className="h-3 w-24 rounded-full bg-row-hover" />;
+const bar = <Skeleton className="w-24" />;
 const skeleton = [1, 2, 3, 4].map((row) => (
   <TableRow key={row}>
     <TableCell>{bar}</TableCell>
