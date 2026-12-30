@@ -12,6 +12,7 @@ import type { ButtonProps } from './button';
 import { Swap } from './button-slot';
 import { buttonLooks, buttonSizes, touchSlop } from './button-styles';
 import { usePressState } from './use-press-state';
+import { cornerProperties, useButtonGroup } from '../button-group/button-group-context';
 
 const squares = { '2xs': 'size-6', xs: 'size-7', sm: 'size-8', md: 'size-10', lg: 'size-12' };
 
@@ -27,9 +28,9 @@ const boxProperties = ['backgroundColor', 'borderColor', 'boxShadow', 'opacity']
 /** A square button that holds one icon. */
 export function IconButton({
   className,
-  variant = 'primary',
-  size = 'sm',
-  disabled = false,
+  variant: variantProp,
+  size: sizeProp,
+  disabled: disabledProp = false,
   loading = false,
   loadingLabel = 'Loading',
   children,
@@ -47,6 +48,10 @@ export function IconButton({
     onHoverIn,
     onHoverOut,
   });
+  const group = useButtonGroup();
+  const variant = variantProp ?? group?.variant ?? 'primary';
+  const size = sizeProp ?? group?.size ?? 'sm';
+  const disabled = disabledProp || (group?.disabled ?? false);
   const inactive = disabled || loading;
   const looks = buttonLooks[variant];
   const look = loading
@@ -79,7 +84,11 @@ export function IconButton({
         looks.focus,
         className,
       )}
-      style={[stateTransition(boxProperties, pressed), style as object]}
+      style={[
+        group?.corners,
+        stateTransition(group ? [...boxProperties, ...cornerProperties] : boxProperties, pressed),
+        style as object,
+      ]}
     >
       <View style={{ width: sizing.icon, height: sizing.icon }}>
         <Swap shown={!loading} size={sizing.icon}>

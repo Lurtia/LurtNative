@@ -7,3 +7,4 @@ export * from './number-input';
 export * from './otp-input';
 export * from './checkbox-group';
 export * from './radio';
+export * from './button-group';
