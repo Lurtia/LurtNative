@@ -10,6 +10,7 @@ import {
   View,
   type ViewProps,
 } from 'react-native';
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import { withUniwind } from 'uniwind';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
@@ -123,6 +124,8 @@ export function EmojiPicker({
     rows.push(found.slice(start, start + columns));
   }
   const Input = inSheet && Platform.OS !== 'web' ? SheetInput : TextInput;
+  // On Android the drag of a Sheet takes a swipe over a plain scroll view.
+  const Grid = inSheet && Platform.OS === 'android' ? GestureScrollView : ScrollView;
 
   return (
     <View {...props} className={cn('w-72 max-w-full gap-2', className)}>
@@ -171,7 +174,7 @@ export function EmojiPicker({
           exiting={motion.exiting}
           className="absolute inset-0"
         >
-          <ScrollView
+          <Grid
             aria-label={text.grid}
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
@@ -193,7 +196,7 @@ export function EmojiPicker({
                 </View>
               ))
             )}
-          </ScrollView>
+          </Grid>
         </AnimatedView>
       </View>
     </View>
