@@ -23,6 +23,7 @@ export { Switch, type SwitchProps } from './components/forms/switch';
 export { TextField, type TextFieldProps } from './components/forms/text-field';
 export * from './components/layout/keyboard';
 export * from './components/layout/provider';
+export * from './components/navigation';
 export * from './components/overlays/sheet';
 export * from './components/typography/text';
 export { cn } from './lib/cn';
