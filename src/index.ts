@@ -8,6 +8,7 @@ export {
   type CardProps,
 } from './components/data/card';
 export * from './components/feedback/alert';
+export * from './components/feedback/empty-state';
 export * from './components/feedback/progress';
 export * from './components/feedback/skeleton';
 export * from './components/feedback/spinner';
