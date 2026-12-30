@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import type { PickedFile } from '../file-upload/files';
+import type { PickedFile } from '../../../lib/files';
 import { PictureField } from './picture-field';
 
 const photo: PickedFile = {

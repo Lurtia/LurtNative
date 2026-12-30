@@ -6,7 +6,7 @@ import { SuggestionMenu } from './suggestion-menu';
 import { EditorToolbar } from './toolbar';
 import { UploadList, useUploads } from './use-uploads';
 
-const file = { name: 'report.pdf', uri: 'file:///report.pdf', type: 'application/pdf' };
+const file = { name: 'report.pdf', uri: 'file:///report.pdf', mimeType: 'application/pdf' };
 
 test('shows which formats are on', async () => {
   const onPress = jest.fn();

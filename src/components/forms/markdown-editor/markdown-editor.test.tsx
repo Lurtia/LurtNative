@@ -120,7 +120,7 @@ test('opens a list of your own, and closes it', async () => {
 });
 
 test('attaches a picked file and puts it into the text', async () => {
-  const file = { name: 'shot.png', uri: 'file:///shot.png', type: 'image/png' };
+  const file = { name: 'shot.png', uri: 'file:///shot.png', mimeType: 'image/png' };
   const onPickFiles = jest.fn(() => [file]);
   await render(
     <MarkdownEditor

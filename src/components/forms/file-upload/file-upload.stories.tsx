@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { FileUpload } from './file-upload';
-import type { PickedFile } from './files';
+import type { PickedFile } from '../../../lib/files';
 import type { FilePicker } from './picker';
 
 /** Gives a made-up file, so the story needs no permissions. */

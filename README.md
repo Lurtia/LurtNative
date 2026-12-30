@@ -195,7 +195,7 @@ A `Select` opens under its field, or above it when there is no room below. To br
 
 ### Copying and picking files
 
-React Native has no clipboard and no file picker of its own, and Lurt brings none. Give it the ones your app uses:
+React Native has no clipboard of its own, and Lurt brings none. Give it the one your app uses:
 
 ```tsx
 import * as Clipboard from 'expo-clipboard';
@@ -205,7 +205,7 @@ import * as Clipboard from 'expo-clipboard';
 </ClipboardProvider>;
 ```
 
-`ChatComposer`, `MarkdownEditor` and `RichTextEditor` take `onPickFiles`, which opens your picker and answers with `{ name, uri, type, size }[]`. Without it there is no attach button. Without a clipboard writer there is no copy button.
+`ChatComposer`, `MarkdownEditor` and `RichTextEditor` take `onPickFiles`, which opens a picker and answers with a list of `PickedFile` (`uri`, `name`, `size`, `mimeType`). `expoFilePicker().files` of `@lurtia/lurt-native/expo-pickers` is one: the file browser. Without it there is no attach button. Without a clipboard writer there is no copy button.
 
 `CodeBlock` draws code in `JetBrainsMono-Regular`; load it beside Inter (`@expo-google-fonts/jetbrains-mono`).
 

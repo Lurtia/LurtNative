@@ -17,13 +17,8 @@ import { Button } from '../button';
 import { usePressState } from '../button/use-press-state';
 import { useFieldControl } from '../field/field-context';
 import { FileRow, type FileRowProps } from './file-row';
-import {
-  defaultRejectionMessage,
-  sortFiles,
-  type FileLimits,
-  type FileRejection,
-  type PickedFile,
-} from './files';
+import type { PickedFile } from '../../../lib/files';
+import { defaultRejectionMessage, sortFiles, type FileLimits, type FileRejection } from './files';
 import type { FilePicker } from './picker';
 import { usePickFiles, type SourceLabels } from './use-pick-files';
 

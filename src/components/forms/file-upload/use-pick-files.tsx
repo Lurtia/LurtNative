@@ -10,7 +10,7 @@ import { durations } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
 import { usePressState } from '../button/use-press-state';
-import type { PickedFile } from './files';
+import type { PickedFile } from '../../../lib/files';
 import {
   FilePickerContext,
   sourcesFor,

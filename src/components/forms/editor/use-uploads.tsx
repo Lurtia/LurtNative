@@ -168,7 +168,7 @@ function Row({
   const done = status === 'done';
   useAnnouncement(failed, `${file.name}: ${labels.uploadFailed}`);
   useAnnouncement(done, `${file.name}: ${labels.uploaded}`);
-  const image = file.type?.startsWith('image/');
+  const image = file.mimeType?.startsWith('image/');
   const meta = failed
     ? labels.uploadFailed
     : done

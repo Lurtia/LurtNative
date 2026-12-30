@@ -20,13 +20,12 @@ import {
   SheetTrigger,
   Text,
   type EditorUpload,
-  type PickFiles,
 } from '@lurtia/lurt-native';
+import { expoFilePicker } from '@lurtia/lurt-native/expo-pickers';
 import { Markdown } from '@lurtia/lurt-native/markdown';
 import { RichTextEditor } from '@lurtia/lurt-native/rich-text-editor';
 import { isRunningInExpoGo } from 'expo';
 import * as Clipboard from 'expo-clipboard';
-import * as DocumentPicker from 'expo-document-picker';
 import { useFonts } from 'expo-font';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
@@ -98,19 +97,8 @@ Ask [@Ada Lovelace](mention:ada) about **the release**, *today*.
 
 > Ship small.`;
 
-const pickFiles: PickFiles = async ({ accept, multiple }) => {
-  const types = accept?.split(',').filter((type) => type.includes('/'));
-  const picked = await DocumentPicker.getDocumentAsync({
-    multiple,
-    type: types?.length ? types : '*/*',
-  });
-  return (picked.assets ?? []).map(({ name, uri, mimeType, size }) => ({
-    name,
-    uri,
-    type: mimeType,
-    size,
-  }));
-};
+/** The file browser, which the composer and the editors ask for files. */
+const pickFiles = expoFilePicker().files;
 
 /** Stands in for a server: the file stays where it is, after a while. */
 const upload: EditorUpload = (file, { signal, onProgress }) =>

@@ -8,7 +8,7 @@ test('writes a mention and a file as Markdown that reads back', () => {
   expect(
     fileMarkdown(
       { url: 'https://x.dev/r', name: 'Report' },
-      { name: 'r.pdf', uri: 'file:///r.pdf', type: 'application/pdf' },
+      { name: 'r.pdf', uri: 'file:///r.pdf', mimeType: 'application/pdf' },
     ),
   ).toBe('[Report](https://x.dev/r)');
 });

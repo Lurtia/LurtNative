@@ -16,8 +16,8 @@ export const mentionMarkdown = ({ id, label }: Pick<EditorMention, 'id' | 'label
   `[@${escapeLabel(label)}](mention:${id})`;
 
 /** A picker may give no type; the name still tells a picture. */
-const isImage = ({ type, name }: PickedFile) =>
-  type ? type.startsWith('image/') : /\.(png|jpe?g|gif|webp|heic|avif|bmp)$/i.test(name);
+const isImage = ({ mimeType, name }: PickedFile) =>
+  mimeType ? mimeType.startsWith('image/') : /\.(png|jpe?g|gif|webp|heic|avif|bmp)$/i.test(name);
 
 /** The name and the address a finished upload goes in with. */
 export function uploadedFile({ url, name }: EditorUploadResult, file: PickedFile) {

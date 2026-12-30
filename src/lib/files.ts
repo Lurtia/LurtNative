@@ -1,12 +1,11 @@
-/** A file the app picked, such as with a document or image picker. */
+/** A file that was picked on the device. */
 export interface PickedFile {
-  name: string;
-  /** Where its contents are, such as a `file://` URI. */
+  /** Where it can be read and uploaded from. */
   uri: string;
-  /** Its MIME type. */
-  type?: string | undefined;
-  /** In bytes. */
-  size?: number | undefined;
+  name: string;
+  /** In bytes, where the system tells. */
+  size?: number;
+  mimeType?: string;
 }
 
 /** What a component asks the app's picker for. */
@@ -21,18 +20,21 @@ export type PickFiles = (
   request: PickFilesRequest,
 ) => Promise<readonly PickedFile[] | null | undefined> | readonly PickedFile[] | null | undefined;
 
-/** Whether the file is one that `accept` lets through. */
-export function matchesAccept(file: PickedFile, accept: string | undefined): boolean {
-  const wanted = (accept ?? '')
+export const acceptList = (accept: string | undefined) =>
+  (accept ?? '')
     .split(',')
-    .map((each) => each.trim().toLowerCase())
+    .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
-  if (wanted.length === 0) return true;
+
+/** Whether `file` is one that `accept` takes. */
+export function matchesAccept(file: PickedFile, accept: string | undefined) {
+  const wanted = acceptList(accept);
+  if (!wanted.length) return true;
   const name = file.name.toLowerCase();
-  const type = (file.type ?? '').toLowerCase();
-  return wanted.some((each) => {
-    if (each.startsWith('.')) return name.endsWith(each);
-    if (each.endsWith('/*')) return type.startsWith(each.slice(0, -1));
-    return type === each;
+  const type = (file.mimeType ?? '').toLowerCase();
+  return wanted.some((entry) => {
+    if (entry.startsWith('.')) return name.endsWith(entry);
+    if (entry.endsWith('/*')) return type.startsWith(entry.slice(0, -1));
+    return type === entry;
   });
 }

@@ -10,8 +10,8 @@ const send = () => fireEvent.press(screen.getByRole('button', { name: 'Send mess
 const isDisabled = () =>
   screen.getByRole('button', { name: 'Send message' }).props.accessibilityState.disabled;
 
-const report = { name: 'report.pdf', uri: 'file:///report.pdf', type: 'application/pdf' };
-const photo = { name: 'Photo.JPG', uri: 'file:///photo.jpg', type: 'image/jpeg' };
+const report = { name: 'report.pdf', uri: 'file:///report.pdf', mimeType: 'application/pdf' };
+const photo = { name: 'Photo.JPG', uri: 'file:///photo.jpg', mimeType: 'image/jpeg' };
 
 test('lets through the files that accept names', () => {
   expect(matchesAccept(report, undefined)).toBe(true);
