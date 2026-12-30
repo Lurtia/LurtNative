@@ -9,6 +9,7 @@ import { Uniwind } from 'uniwind';
 import '../global.css';
 import { FormsScreen } from './forms/screen';
 import './quiet';
+import { NavigationHost } from './navigation';
 import { useShowcaseParams } from './params';
 import { Showcase } from './showcase';
 import { Storybook } from './storybook';
@@ -49,11 +50,13 @@ export default function App() {
         ) : forms ? (
           <FormsScreen params={params} onBack={() => setForms(false)} />
         ) : (
-          <Showcase
-            params={params}
-            onStorybook={() => setStorybook(true)}
-            onForms={() => setForms(true)}
-          />
+          <NavigationHost open={params.open}>
+            <Showcase
+              params={params}
+              onStorybook={() => setStorybook(true)}
+              onForms={() => setForms(true)}
+            />
+          </NavigationHost>
         )}
       </View>
     </LurtProvider>

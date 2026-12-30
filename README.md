@@ -29,9 +29,28 @@ The package is not on npm yet.
 | `Card`, `CardTitle`, `CardDescription`, `CardActions`       | Four looks; can be one big button                                   |
 | `Badge`                                                     | Tones, variants, a status dot                                       |
 | `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`       | The web `Drawer` from the bottom edge                               |
+| `Modal`, `AlertDialog`                                      | A dialog, and one that asks to confirm                              |
+| `Drawer`                                                    | A panel from any edge, swiped away                                  |
+| `Menu`                                                      | Actions from the bottom on phones, by the trigger on tablets        |
+| `Popover`, `Picker`                                         | A small panel, and a searchable list, by any element                |
+| `ActionSheet`                                               | A short list of actions with a way out                              |
+| `CommandPalette`                                            | Search and run anything, full screen on phones                      |
+| `Alert`, `EmptyState`                                       | A message in the screen, and what shows where there is nothing      |
+| `ProgressBar`, `ProgressCircle`                             | Progress of a known length                                          |
+| `Spinner`, `Skeleton`, `SkeletonContent`                    | Waiting, and the outline of what is loading                         |
 | `ToastProvider`, `useToastManager`, `createToastManager`    | Toasts with tones, actions, promises and swipe to dismiss           |
 | `KeyboardAwareScrollView`                                   | A form screen that keeps clear of the keyboard and the screen edges |
 | `LurtProvider`                                              | Gestures, safe area, toasts and sheets in one wrapper               |
+| `Tabs`, `SegmentedControl`                                  | An indicator that slides to the choice                              |
+| `BottomNavigation`                                          | Destinations at the bottom, with an optional action                 |
+| `Sidebar`, `SidebarLayout`                                  | A drawer on phones, a column that folds to a rail on tablets        |
+| `Breadcrumbs`, `Pagination`                                 | The path to a page, and the pages of a list                         |
+| `AppBar`, `AppBarLargeTitle`                                | The top bar, with a large title that hands over on scroll           |
+| `FloatingActionButton`                                      | The main action of a screen, which folds its label away             |
+| `Stack`, `Grid`, `Container`                                | Even gaps, columns per breakpoint and page widths                   |
+| `SplitView`                                                 | A list and its detail: side by side, or one at a time               |
+| `SafeArea`, `KeyboardAvoidingContainer`                     | Room for the notch, the home indicator and the keyboard             |
+| `PullToRefresh`                                             | The platform's spinner over a list, announced                       |
 | `SheetOnPhonesProvider`                                     | Turns selects into bottom sheets on phones                          |
 
 ## Install
@@ -152,7 +171,7 @@ A `Select` opens under its field, or above it when there is no room below. To br
 </LurtProvider>
 ```
 
-`SheetOnPhonesProvider` does the same for one part of the app. A window of 640px or more always gets the list by the field.
+`Combobox`, `InputAddonSelect`, the date pickers and `TimeField` follow the same setting. `SheetOnPhonesProvider` does the same for one part of the app. A window of 640px or more always gets the list by the field.
 
 ### Themes
 
@@ -187,14 +206,17 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
-- `Sheet` is the web `Drawer` with `side="bottom"`. The other sides are not here yet.
-- `sheetOnPhones` and `SheetOnPhonesProvider` reach `Select`, `Combobox`, `InputAddonSelect`, the date pickers and `TimeField`; the other popups they cover on the web are not here yet.
+- `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
 - `FileUpload` and `PictureField` pick from the camera, the photo library or the files instead of taking drops, and their value is a `PickedFile` (`uri`, `name`, `size`, `mimeType`) rather than a `File`.
 - Forms have no `name`, `required` or `validate`: there is no `<form>` to submit.
 - The field of a date or time picker is not typed into, and there are no date presets.
 - `EditableTitle` saves on the done key or on leaving it; there is no Escape to put the old title back.
-- The `unavailable` prop of the web components is not here yet.
+- The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
+- Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them, and the typed lists of `TagsInput` and `Combobox` too.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
+- `SidebarItem` has no `render`: with a router, go there in `onPress` and call its `event.preventDefault()`. A screen has no hover, so there is no `actionVisibility` either.
+- `Sidebar` keeps its own drawer in a `SidebarLayout`, which follows a finger from the edge of the screen; a `Drawer` only opens once it is asked to.
+- `AppBar`, `FloatingActionButton`, `SplitView`, `SafeArea`, `KeyboardAvoidingContainer` and `PullToRefresh` are for phones and tablets and have no web counterpart.
 
 ## Why Uniwind
 

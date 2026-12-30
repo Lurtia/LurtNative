@@ -31,6 +31,11 @@ export interface BottomPanelProps {
   floating?: boolean;
   /** The grip at the top. */
   handle?: boolean;
+  /**
+   * Whether a swipe down and a press on the backdrop close it. Android's back
+   * button and a screen reader's escape gesture still ask to. @default true
+   */
+  dismissible?: boolean;
   /** A height of its own, such as `'85%'`, in place of the height of the content. */
   height?: string | number;
   /** Stays at the top while the rest scrolls. */
@@ -66,6 +71,7 @@ export function BottomPanel({
   onOpenChange,
   floating = false,
   handle = true,
+  dismissible = true,
   height,
   header,
   contentClassName,
@@ -180,10 +186,12 @@ export function BottomPanel({
         disappearsOnIndex={-1}
         opacity={1}
         accessibilityLabel="Close"
+        pressBehavior={dismissible ? 'close' : 'none'}
+        accessible={dismissible}
         style={[props.style, { backgroundColor: overlay }]}
       />
     ),
-    [overlay],
+    [overlay, dismissible],
   );
   const background = useCallback(
     (props: BottomSheetBackgroundProps) => <Background {...props} floating={floating} />,
@@ -203,7 +211,7 @@ export function BottomPanel({
       // It would take the whole panel as one element for a screen reader.
       accessible={false}
       stackBehavior="push"
-      enablePanDownToClose
+      enablePanDownToClose={dismissible}
       // Only a drag down or up moves the sheet, which leaves one to the side to
       // what is on it: a slider, the months of a calendar.
       activeOffsetY={[-10, 10]}

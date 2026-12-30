@@ -1,13 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from './animated';
+import { clip } from './clip';
 import { moveTransition } from './motion';
-
-// Clips like `hidden`, but the layout does not offer the content only the height
-// set here, from which it could never grow. A browser would draw scrollbars.
-const clip = { overflow: Platform.OS === 'web' ? 'hidden' : 'scroll' } as const;
 
 /**
  * Follows the height of its content with a transition, so a message that

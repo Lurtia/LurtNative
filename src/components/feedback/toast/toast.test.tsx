@@ -3,6 +3,7 @@ import { AccessibilityInfo } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Button } from '../../forms/button/button';
+import { Modal, ModalContent } from '../../overlays/modal';
 import { ToastProvider, useToastManager } from './toast';
 import { createToastManager } from './toast-manager';
 
@@ -108,6 +109,36 @@ test('shows as many as its limit, the others after them', async () => {
   await act(() => manager.close('3'));
 
   expect(screen.getByText('One')).toBeOnTheScreen();
+});
+
+test('shows over an open dialog, with one clock and said once', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+  announce.mockClear();
+  const manager = createToastManager();
+  const app = (open: boolean) => (
+    <ToastProvider toastManager={manager} timeout={3000}>
+      <Modal open={open}>
+        <ModalContent title="Dialog" />
+      </Modal>
+    </ToastProvider>
+  );
+  const view = await render(app(false), { wrapper: GestureHandlerRootView });
+  await act(() => void manager.add({ title: 'Saved' }));
+  await wait(1000);
+
+  await view.rerender(app(true));
+  const native = view.root!.queryAll((node) => node.type === 'Modal')[0];
+  await fireEvent(native ?? screen.getByTestId('overlay'), 'show');
+
+  // The one in the dialog; that of the app is under it, out of reach.
+  expect(screen.getAllByText('Saved')).toHaveLength(1);
+  await wait(1000);
+  await view.rerender(app(false));
+  await wait(999);
+  expect(screen.getByText('Saved')).toBeOnTheScreen();
+  await wait(1);
+  expect(screen.queryByText('Saved')).not.toBeOnTheScreen();
+  expect(announce).toHaveBeenCalledTimes(1);
 });
 
 test('has to be inside a provider', async () => {
