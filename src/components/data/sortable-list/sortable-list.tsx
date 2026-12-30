@@ -149,8 +149,15 @@ function Row({
       if (fresh && measured && !before) opacity.set(withTiming(1, appear));
     },
   );
+  const leaving = useRef(false);
   useEffect(() => {
-    if (present) return;
+    if (present) {
+      // Put back before it was gone, as with "undo": it comes into view again.
+      if (leaving.current) opacity.set(withTiming(1, appear));
+      leaving.current = false;
+      return;
+    }
+    leaving.current = true;
     opacity.set(withTiming(0, vanish));
     const timer = setTimeout(() => onExited(key), durations.fast + 20);
     return () => clearTimeout(timer);
@@ -187,6 +194,7 @@ function Row({
     .onUpdate(update)
     .onEnd(end);
   const handle = Gesture.Pan()
+    .withTestId(`sortable-handle-${key}`)
     .enabled(movable)
     .minDistance(2)
     .onStart(activate)
@@ -299,6 +307,23 @@ export function SortableList({
     if (next !== order.value) order.set(next);
   };
 
+  const scrolling = useFrameCallback(() => {
+    'worklet';
+    if (!scrollRef || !active.value || !finger.value.y) return;
+    const view = measure(scrollRef);
+    const box = measure(list);
+    if (!view || !box) return;
+    const { y } = finger.value;
+    // Only towards a part of the list that is out of sight.
+    const above = box.pageY < view.pageY ? view.pageY + edge - y : 0;
+    const below = box.pageY + box.height > view.pageY + view.height;
+    const under = below ? y - (view.pageY + view.height - edge) : 0;
+    const by = above > 0 ? -Math.min(above / 4, 14) : under > 0 ? Math.min(under / 4, 14) : 0;
+    if (!by) return;
+    scrollTo(scrollRef, 0, Math.max(0, offset.value + by), false);
+    follow();
+  }, false);
+
   const announce = (text: string) => AccessibilityInfo.announceForAccessibility(text);
   const nameOf = (key: string) => {
     const item = items.find((other) => other.props.value === key);
@@ -322,10 +347,13 @@ export function SortableList({
   useLayoutEffect(() => {
     events.current = {
       lift: (key) => {
+        // Frames are watched only while a row is held near what can scroll.
+        if (scrollRef) scrolling.setActive(true);
         setLifted(key);
         announce(labels.pickedUp(nameOf(key), shown.indexOf(key) + 1, shown.length));
       },
       drop: (key, next) => {
+        scrolling.setActive(false);
         setLifted(undefined);
         commit(key, next, labels.dropped);
       },
@@ -359,23 +387,6 @@ export function SortableList({
     active.set('');
     scheduleOnRN(report.drop, key, order.value);
   };
-
-  useFrameCallback(() => {
-    'worklet';
-    if (!scrollRef || !active.value || !finger.value.y) return;
-    const view = measure(scrollRef);
-    const box = measure(list);
-    if (!view || !box) return;
-    const { y } = finger.value;
-    // Only towards a part of the list that is out of sight.
-    const above = box.pageY < view.pageY ? view.pageY + edge - y : 0;
-    const below = box.pageY + box.height > view.pageY + view.height;
-    const under = below ? y - (view.pageY + view.height - edge) : 0;
-    const by = above > 0 ? -Math.min(above / 4, 14) : under > 0 ? Math.min(under / 4, 14) : 0;
-    if (!by) return;
-    scrollTo(scrollRef, 0, Math.max(0, offset.value + by), false);
-    follow();
-  });
 
   const height = useAnimatedStyle(() => ({ height: ready.value ? total.value : 'auto' }));
   const drag: Drag = { order, heights, active, at, ready, grab, pull, release };
