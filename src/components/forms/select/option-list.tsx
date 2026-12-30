@@ -11,7 +11,9 @@ import { Text } from '../../typography/text';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import type { Section, SelectOption } from './options';
 
-const rowMotion = fade('quick', 'fast');
+// A row that is filtered out leaves at once, so that it is not read over the
+// ones that move into its place.
+const rowMotion = fade('quick', 'instant');
 const rowLayout = layout('quick');
 
 // Past this many rows the list just changes: nobody sees them move, and animating
