@@ -8,13 +8,13 @@ import { useWriteText, type WriteText } from '../../../lib/clipboard';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, usePresenceMotion } from '../../../lib/motion';
-import { PillTabs } from '../../../lib/pill-tabs';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { Swap } from '../../forms/button/button-slot';
 import { IconButton } from '../../forms/button/icon-button';
+import { Tab, Tabs, TabsList } from '../../navigation/tabs';
 import { Text } from '../../typography/text';
 import { highlight, type TokenKind } from './highlight';
 
@@ -303,7 +303,25 @@ export function CodeBlock({
       {type === 'tabs' && active && tabs ? (
         <>
           <View className="min-h-8 flex-row items-center gap-2 ps-2">
-            <PillTabs tabs={tabs} value={active.value} onValueChange={setValue} label={tabsLabel} />
+            <Tabs
+              variant="pill"
+              value={active.value}
+              onValueChange={setValue}
+              className="min-w-0 flex-1"
+            >
+              <TabsList aria-label={tabsLabel} className="bg-row">
+                {tabs.map((tab) => (
+                  <Tab
+                    key={tab.value}
+                    value={tab.value}
+                    hitSlop={{ top: 8, bottom: 8 }}
+                    className="h-7 px-3"
+                  >
+                    {tab.label}
+                  </Tab>
+                ))}
+              </TabsList>
+            </Tabs>
             {button}
           </View>
           <View className="overflow-hidden rounded-lg bg-row">

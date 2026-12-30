@@ -28,12 +28,12 @@ import { cn } from '../../../lib/cn';
 import type { PickFiles } from '../../../lib/files';
 import { GrowBox } from '../../../lib/grow-box';
 import { fade, stateTransition } from '../../../lib/motion';
-import { PillTabs } from '../../../lib/pill-tabs';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
+import { Tab, Tabs, TabsList } from '../../navigation/tabs';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
 import { fileMarkdown, mentionMarkdown } from '../editor/markdown-syntax';
@@ -474,19 +474,28 @@ export function MarkdownEditor({
       >
         {renderPreview ? (
           <View className="flex-row px-1.5 pt-1.5">
-            <PillTabs
-              label={labels.mode}
+            <Tabs
+              variant="pill"
               value={shownMode}
-              tabs={[
-                { value: 'write', label: labels.write },
-                { value: 'preview', label: labels.preview },
-              ]}
               onValueChange={(next) => {
                 if (next === 'preview') input.current?.blur();
                 setTrigger(null);
                 setMode(next as MarkdownEditorMode);
               }}
-            />
+            >
+              <TabsList aria-label={labels.mode} className="bg-row">
+                {(['write', 'preview'] as const).map((value) => (
+                  <Tab
+                    key={value}
+                    value={value}
+                    hitSlop={{ top: 8, bottom: 8 }}
+                    className="h-7 px-3"
+                  >
+                    {labels[value]}
+                  </Tab>
+                ))}
+              </TabsList>
+            </Tabs>
           </View>
         ) : null}
         <AutoHeight>
