@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+@import 'uniwind';
+/* In an app this is '@lurtia/lurt-native/theme.css'. */
+@import '../src/styles/theme.css';
+
+@source './src';
+@source './.rnstorybook';

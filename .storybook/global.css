@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import 'uniwind';
+@import '../src/styles/theme.css';
+
+/* The classes of the components and their stories. */
+@source '../src';
+@source '.';
+
+/* The names an app gives the fonts it loads; see the README. */
+@font-face {
+  font-family: 'Inter-Regular';
+  src: url('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf');
+}
+
+@font-face {
+  font-family: 'Inter-Medium';
+  src: url('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf');
+}
+
+@font-face {
+  font-family: 'Inter-SemiBold';
+  src: url('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf');
+}

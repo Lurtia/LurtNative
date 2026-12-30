@@ -1,0 +1,215 @@
+# Lurt Native
+
+The React Native version of [Lurt](https://github.com/Lurtia/Lurt), for iOS and Android, on phones and tablets. Same tokens, same component and prop names, light and dark themes, built on [Uniwind](https://uniwind.dev) (Tailwind CSS v4) and [Reanimated](https://docs.swmansion.com/react-native-reanimated/).
+
+The package is not on npm yet.
+
+## Components
+
+| Component                                                | What it is                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Text`, `Heading`                                        | The type scale of the web library                                   |
+| `Button`, `IconButton`                                   | Variants, sizes, icons and a loading state                          |
+| `TextField`                                              | Label, helper text, error, loading line                             |
+| `Checkbox`, `Switch`                                     | With a label and a description, and an indeterminate checkbox       |
+| `Select`                                                 | One value or several, groups and search, in a list under the field  |
+| `Card`, `CardTitle`, `CardDescription`, `CardActions`    | Four looks; can be one big button                                   |
+| `Badge`                                                  | Tones, variants, a status dot                                       |
+| `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`    | The web `Drawer` from the bottom edge                               |
+| `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
+| `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
+| `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
+| `SheetOnPhonesProvider`                                  | Turns selects into bottom sheets on phones                          |
+
+## Install
+
+Lurt Native needs React 19 and the New Architecture. In an Expo app:
+
+```sh
+npx expo install @lurtia/lurt-native uniwind tailwindcss @gorhom/bottom-sheet \
+  react-native-gesture-handler react-native-reanimated react-native-worklets \
+  react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter
+```
+
+In an app without Expo, add `react-native-worklets/plugin` to the Babel plugins.
+
+## Set up
+
+**1. Metro.** Uniwind has to be the outermost wrapper:
+
+```js
+// metro.config.js
+const { getDefaultConfig } = require('expo/metro-config');
+const { withUniwindConfig } = require('uniwind/metro');
+
+module.exports = withUniwindConfig(getDefaultConfig(__dirname), {
+  cssEntryFile: './global.css',
+});
+```
+
+**2. Styles.** The theme also tells Tailwind where the components' classes are:
+
+```css
+/* global.css */
+@import 'tailwindcss';
+@import 'uniwind';
+@import '@lurtia/lurt-native/theme.css';
+```
+
+**3. Fonts and provider.** The theme asks for Inter under one family name per weight:
+
+```tsx
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { Button, LurtProvider, useToastManager } from '@lurtia/lurt-native';
+import { useFonts } from 'expo-font';
+
+import './global.css';
+
+function Save() {
+  const toasts = useToastManager();
+  return <Button onPress={() => toasts.add({ type: 'success', title: 'Saved' })}>Save</Button>;
+}
+
+export default function App() {
+  const [loaded] = useFonts({
+    'Inter-Regular': Inter_400Regular,
+    'Inter-Medium': Inter_500Medium,
+    'Inter-SemiBold': Inter_600SemiBold,
+  });
+  if (!loaded) return null;
+
+  return (
+    <LurtProvider toast={{ position: 'bottom-center' }}>
+      <Save />
+    </LurtProvider>
+  );
+}
+```
+
+## Use
+
+State works controlled or uncontrolled, as on the web: `value` / `defaultValue` / `onValueChange`, `checked` / `defaultChecked` / `onCheckedChange`, `open` / `defaultOpen` / `onOpenChange`. `className` is merged over the component's own classes, and `cn` does the same merge for yours.
+
+```tsx
+<Sheet>
+  <SheetTrigger render={<Button />}>Share</SheetTrigger>
+  <SheetContent
+    title="Share project"
+    footer={<SheetClose render={<Button variant="ghost" />}>Cancel</SheetClose>}
+  >
+    <TextField label="Email" keyboardType="email-address" />
+    <Select
+      label="Role"
+      options={[
+        { value: 'view', label: 'Can view' },
+        { value: 'edit', label: 'Can edit' },
+      ]}
+    />
+  </SheetContent>
+</Sheet>
+```
+
+### Sheets on phones
+
+A `Select` opens under its field, or above it when there is no room below. To bring the options up from the bottom edge on a phone instead, as in the web library, give it `sheetOnPhones`, or set it for the whole app and let a single one say otherwise:
+
+```tsx
+<LurtProvider sheetOnPhones>
+  <Select label="Role" options={roles} />
+  <Select label="Size" options={sizes} sheetOnPhones={false} />
+</LurtProvider>
+```
+
+`SheetOnPhonesProvider` does the same for one part of the app. A window of 640px or more always gets the list by the field.
+
+### Themes
+
+Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')` changes it. To change a colour, redefine its variable after the import, in both themes:
+
+```css
+@layer theme {
+  :root {
+    @variant light {
+      --color-accent: #6d28d9;
+    }
+    @variant dark {
+      --color-accent: #a78bfa;
+    }
+  }
+}
+```
+
+`useColor('accent')` returns a theme colour as a value, for icons, SVG and native props.
+
+The theme is generated from the web library's tokens, so it is not edited by hand:
+
+```sh
+pnpm tokens ../Lurt
+```
+
+### Motion
+
+Durations and curves are the web library's; what a finger can throw, a sheet or a swiped toast, moves on a spring. Every component animates what appears, changes and leaves, and respects the system's reduce motion setting. The presets are exported: `timing`, `fade`, `movement`, `layout` and `bezier`.
+
+## Differences from the web library
+
+- A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
+- `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
+- `Sheet` is the web `Drawer` with `side="bottom"`. The other sides are not here yet.
+- `sheetOnPhones` and `SheetOnPhonesProvider` reach only `Select` so far; the other popups they cover on the web are not here yet.
+- The `unavailable` prop of the web components is not here yet.
+- `Heading` and `IconButton` come along with `Text` and `Button`.
+
+## Why Uniwind
+
+The web library is written for Tailwind CSS v4, with its tokens as CSS variables. Uniwind runs Tailwind v4 in React Native in a stable release, so class names and tokens carry over as they are. NativeWind's stable line is still on Tailwind v3, and its Tailwind v4 release was a release candidate when this library was started.
+
+## Dependencies
+
+Installed with the package:
+
+| Package                                              | Why                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| `@rn-primitives/checkbox`, `@rn-primitives/switch`   | Headless behaviour and accessibility, in the manner of Radix |
+| `class-variance-authority`, `clsx`, `tailwind-merge` | Variants and class merging, as in the web library            |
+| `lucide-react-native`                                | The icons of the web library                                 |
+
+Provided by the app:
+
+| Package                                            | Why                                   |
+| -------------------------------------------------- | ------------------------------------- |
+| `uniwind`, `tailwindcss`                           | Styling                               |
+| `react-native-reanimated`, `react-native-worklets` | Motion on the UI thread               |
+| `react-native-gesture-handler`                     | Swipes                                |
+| `@gorhom/bottom-sheet`                             | `Sheet`, and `Select` as a sheet      |
+| `react-native-safe-area-context`                   | Notch, home indicator and system bars |
+| `react-native-svg`                                 | Icons and the spinner                 |
+
+## Development
+
+Node 22.12 or later and pnpm.
+
+```sh
+pnpm install
+pnpm check            # typecheck, lint, test, build, package and web Storybook
+```
+
+**Example app** (`example/`), which uses the library from its source:
+
+```sh
+pnpm --filter example start      # then open it in Expo Go
+pnpm --filter example ios        # native build, needs Xcode and CocoaPods
+pnpm --filter example android    # native build, needs the Android SDK, NDK and CMake
+```
+
+**Storybook** on the device opens from the button in the header of the example app. In the browser, with `react-native-web`:
+
+```sh
+pnpm storybook    # http://localhost:6007
+```
+
+In development the console warns that Reanimated dependencies should only be used on the web. The warning comes from `@gorhom/bottom-sheet`; the example app hides it.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,12 @@
+node_modules
+/lib
+pnpm-lock.yaml
+storybook-static
+example/ios
+example/android
+example/.expo
+example/.rnstorybook/storybook.requires.ts
+example/uniwind-types.d.ts
+.storybook/uniwind-types.d.ts
+src/styles/theme.css
+AGENTS.md
