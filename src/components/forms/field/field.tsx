@@ -6,6 +6,7 @@ import { AnimatedView } from '../../../lib/animated';
 import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
 import { fade, layout as layoutMotion } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
@@ -208,7 +209,7 @@ export function Field({
       <View className={cn('min-w-0', horizontal && 'shrink grow basis-56')}>
         <FieldContext
           value={{
-            label: typeof label === 'string' ? label : undefined,
+            label: readText(label),
             hint: said === '' ? undefined : said,
             invalid: marked,
             disabled,

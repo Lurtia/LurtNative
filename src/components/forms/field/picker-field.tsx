@@ -8,6 +8,7 @@ import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
@@ -83,7 +84,7 @@ export function PickerField({
   const field = useRef<ComponentRef<typeof View>>(null);
   const asSheet = useSheetOnPhones(sheetOnPhones);
   const control = useFieldControl({
-    name: ariaLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? readText(label),
     hint: fieldHint({ helper, error }),
     invalid: present(error),
     disabled: disabledProp,

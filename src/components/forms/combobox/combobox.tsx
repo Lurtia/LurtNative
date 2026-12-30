@@ -26,6 +26,7 @@ import { cn } from '../../../lib/cn';
 import { FloatingPopup } from '../../../lib/floating-popup';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition } from '../../../lib/motion';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { textStyles } from '../../../theme/tokens';
@@ -226,7 +227,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
   const [focused, setFocused] = useState(false);
   const asSheet = useSheetOnPhones(sheetOnPhones);
   const control = useFieldControl({
-    name: ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error }),
     invalid: present(error),
     disabled: disabledProp,

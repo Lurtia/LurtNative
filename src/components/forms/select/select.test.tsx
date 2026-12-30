@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo, Dimensions, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Dimensions, StyleSheet, Text, View } from 'react-native';
 
 import { SheetOnPhonesProvider } from '../../overlays/sheet/sheet-on-phones';
 import { Select } from './select';
@@ -195,4 +195,18 @@ test('stays a popover on a wide screen', async () => {
 
   expect(screen.getByTestId('popup-screen', hidden)).toBeTruthy();
   jest.restoreAllMocks();
+});
+
+test('takes its name from the text in a label that is not plain text', async () => {
+  await render(
+    <Select
+      label={
+        <>
+          Colour <Text>(optional)</Text>
+        </>
+      }
+      options={colors}
+    />,
+  );
+  expect(screen.getByRole('combobox', { name: 'Colour (optional)' })).toBeOnTheScreen();
 });

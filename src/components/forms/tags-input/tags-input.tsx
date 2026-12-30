@@ -11,6 +11,7 @@ import { AccessibilityInfo, View, type TextInput, type TextInputProps } from 're
 
 import { cn } from '../../../lib/cn';
 import { FloatingPopup } from '../../../lib/floating-popup';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { Text } from '../../typography/text';
@@ -129,7 +130,7 @@ export function TagsInput({
   const [refusal, setRefusal] = useState<ReactNode>(null);
   const shownError = present(error) ? error : refusal;
   const control = useFieldControl({
-    name: ariaLabel ?? accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error: shownError }),
     invalid: present(shownError),
     disabled: disabledProp,
