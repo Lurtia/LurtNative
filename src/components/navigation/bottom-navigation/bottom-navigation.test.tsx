@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Folder, House, Plus } from 'lucide-react-native';
+import { useState } from 'react';
 
 import {
   BottomNavigation,
@@ -69,4 +70,71 @@ test('has its action beside the destinations', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'New task' }));
 
   expect(onPress).toHaveBeenCalled();
+});
+
+/** The selection moves a frame after the removal. */
+const nextFrame = () =>
+  act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+
+function Changing({
+  more,
+  onValueChange,
+}: {
+  more: boolean;
+  onValueChange: (next: string) => void;
+}) {
+  const [page, setPage] = useState('Home');
+  return (
+    <BottomNavigation
+      value={page}
+      onValueChange={(next) => {
+        onValueChange(next);
+        setPage(next);
+      }}
+    >
+      <BottomNavigationItem key="home" icon={<House />}>
+        Home
+      </BottomNavigationItem>
+      <BottomNavigationItem key="files" icon={<Folder />}>
+        Projects
+      </BottomNavigationItem>
+      {more ? (
+        <BottomNavigationItem key="profile" icon={<House />}>
+          Profile
+        </BottomNavigationItem>
+      ) : null}
+    </BottomNavigation>
+  );
+}
+
+test('moves to the destination before when the current one is hidden', async () => {
+  const onValueChange = jest.fn();
+  const view = await render(<Changing more onValueChange={onValueChange} />);
+  for (const [index, name] of ['Home', 'Projects', 'Profile'].entries()) {
+    await fireEvent(tab(name).parent!, 'layout', {
+      nativeEvent: { layout: { x: index * 82, y: 0, width: 80, height: 60 } },
+    });
+  }
+  await fireEvent.press(tab('Profile'));
+
+  await view.rerender(<Changing more={false} onValueChange={onValueChange} />);
+  await nextFrame();
+
+  expect(onValueChange).toHaveBeenLastCalledWith('Projects');
+  expect(tab('Projects')).toBeSelected();
+  const indicator = screen.getByTestId('bottom-navigation-indicator', {
+    includeHiddenElements: true,
+  });
+  expect(indicator).toHaveStyle({
+    opacity: 1,
+    transform: [{ translateX: 82 }, { translateY: 0 }],
+  });
+});
+
+test('selects no other destination while none was the current one', async () => {
+  const onValueChange = jest.fn();
+  const view = await render(<Example value="" onValueChange={onValueChange} />);
+  await view.rerender(<Example value="settings" onValueChange={onValueChange} />);
+  await nextFrame();
+  expect(onValueChange).not.toHaveBeenCalled();
 });

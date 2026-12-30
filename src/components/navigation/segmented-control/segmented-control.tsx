@@ -1,4 +1,12 @@
-import { Children, createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  Children,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import {
   Pressable,
@@ -18,6 +26,7 @@ import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
 import { appear, InkIcon, inkTransition } from '../internal/ink';
 import { useIndicator } from '../internal/use-indicator';
+import { useSelection } from '../internal/use-selection';
 
 /** Segments are 24, 32 or 40px high. */
 export type SegmentedControlSize = 'sm' | 'md' | 'lg';
@@ -33,6 +42,8 @@ interface SegmentedState {
   measure: (value: string) => (event: LayoutChangeEvent) => void;
   /** Which segment is under a finger, for the fill below the indicator. */
   touch: (value: string, touched: boolean) => void;
+  /** Says that a segment is there, until it calls what this returns. */
+  join: (value: string, disabled: boolean) => () => void;
 }
 
 const SegmentedContext = createContext<SegmentedState | null>(null);
@@ -61,7 +72,10 @@ export interface SegmentedControlProps extends Omit<ViewProps, 'children'> {
   children: ReactNode;
 }
 
-/** One of a few options: give it `value` or `defaultValue`. */
+/**
+ * One of a few options: give it `value` or `defaultValue`. When the selected
+ * segment is removed, the one before it is selected, and `onValueChange` says so.
+ */
 export function SegmentedControl({
   className,
   value: valueProp,
@@ -78,17 +92,19 @@ export function SegmentedControl({
     defaultValue ?? null,
     onValueChange as ((next: string | null) => void) | undefined,
   );
-  const indicator = useIndicator(value);
+  const { current, join, place: locate } = useSelection(value, select);
+  const indicator = useIndicator(current);
   const [touched, setTouched] = useState<string | null>(null);
   const highlight = useIndicator(touched, { glide: false });
   const { measure: place, reduced } = indicator;
   const { measure: mark } = highlight;
   const measure = useCallback(
     (key: string) => (event: LayoutChangeEvent) => {
+      locate(key, event);
       place(key)(event);
       mark(key)(event);
     },
-    [place, mark],
+    [locate, place, mark],
   );
   const touch = useCallback((key: string, on: boolean) => {
     setTouched((now) => (on ? key : now === key ? null : now));
@@ -107,6 +123,7 @@ export function SegmentedControl({
         reduced,
         measure,
         touch,
+        join,
       }}
     >
       <AnimatedView
@@ -173,8 +190,13 @@ export function Segment({
   const disabled = own || control.disabled;
   const active = control.value === value;
   const touched = (pressed || hovered) && !active && !disabled;
-  const { touch } = control;
-  useEffect(() => touch(value, touched), [touch, value, touched]);
+  const { touch, join } = control;
+  useLayoutEffect(() => join(value, own), [join, value, own]);
+  useEffect(() => {
+    touch(value, touched);
+    // One removed under a finger takes its fill with it.
+    return () => touch(value, false);
+  }, [touch, value, touched]);
 
   const sizing = sizes[control.size];
   const ink = active ? 'on-accent' : disabled ? 'disabled-text' : touched ? 'text' : 'text-muted';

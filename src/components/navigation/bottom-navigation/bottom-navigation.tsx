@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
   type ReactElement,
   type ReactNode,
@@ -29,6 +30,7 @@ import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
 import { appear, InkIcon, WeightText } from '../internal/ink';
 import { useIndicator, type Box } from '../internal/use-indicator';
+import { useSelection } from '../internal/use-selection';
 
 /** A row of tiles, a compact dock of icons, or a quiet line. */
 export type BottomNavigationVariant = 'tiles' | 'dock' | 'line';
@@ -44,6 +46,8 @@ interface BarState {
   reduced: boolean;
   measure: (value: string) => (event: LayoutChangeEvent) => void;
   touch: (value: string, touched: boolean) => void;
+  /** Says that a destination is there, until it calls what this returns. */
+  join: (value: string, disabled: boolean) => () => void;
 }
 
 const BarContext = createContext<BarState | null>(null);
@@ -81,6 +85,8 @@ export interface BottomNavigationProps extends Omit<ViewProps, 'children'> {
  * The bar of an app's main destinations. It is named "Main": give `aria-label`
  * to translate that. The `line` variant belongs at the very bottom of the screen
  * and keeps clear of the home indicator; the other two float, so place them.
+ * When the current destination is removed, the one before it takes over, and
+ * `onValueChange` says so.
  */
 export function BottomNavigation({
   className,
@@ -106,9 +112,7 @@ export function BottomNavigation({
     isValidElement,
   ) as ReactElement<BottomNavigationItemProps>[];
   // A value that no destination has, or none, hides the indicator.
-  const current = items.some((item) => keyOf(item.props.value, item.props.children) === value)
-    ? value
-    : null;
+  const { current, join, place: locate } = useSelection(value, select);
   const indicator = useIndicator(current, {
     duration: 'slow',
     shape: line ? marker : undefined,
@@ -119,10 +123,11 @@ export function BottomNavigation({
   const { measure: mark } = highlight;
   const measure = useCallback(
     (key: string) => (event: LayoutChangeEvent) => {
+      locate(key, event);
       place(key)(event);
       mark(key)(event);
     },
-    [place, mark],
+    [locate, place, mark],
   );
   const touch = useCallback((key: string, on: boolean) => {
     setTouched((now) => (on ? key : now === key ? null : now));
@@ -149,7 +154,7 @@ export function BottomNavigation({
   );
 
   return (
-    <BarContext value={{ variant, shape, value, select, reduced, measure, touch }}>
+    <BarContext value={{ variant, shape, value, select, reduced, measure, touch, join }}>
       <View
         aria-label="Main"
         {...props}
@@ -279,8 +284,13 @@ export function BottomNavigationItem({
   const key = keyOf(value, children);
   const active = bar.value === key;
   const touched = (pressed || hovered) && !active && !disabled;
-  const { touch, variant } = bar;
-  useEffect(() => touch(key, touched), [touch, key, touched]);
+  const { touch, join, variant } = bar;
+  useLayoutEffect(() => join(key, disabled), [join, key, disabled]);
+  useEffect(() => {
+    touch(key, touched);
+    // One removed under a finger takes its fill with it.
+    return () => touch(key, false);
+  }, [touch, key, touched]);
   const line = variant === 'line';
   const dock = variant === 'dock';
 
