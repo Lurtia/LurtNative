@@ -2,9 +2,8 @@
 // finds the trigger in its text; this says what to offer for it.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
 
-import { Text } from '../../typography/text';
+import { Avatar } from '../../data/avatar';
 import type { MenuCommand } from './commands';
 import type { EditorLabels } from './labels';
 import { matchCommands, matchMentions } from './match';
@@ -26,17 +25,6 @@ const initials = (name: string) =>
     .map((word) => Array.from(word)[0])
     .join('')
     .toUpperCase();
-
-/** Stands in for `Avatar` until it is in the library. */
-function Initials({ name }: { name: string }) {
-  return (
-    <View className="size-6 items-center justify-center rounded-full bg-accent-soft">
-      <Text size="2xs" weight="semibold" tone="accent">
-        {initials(name)}
-      </Text>
-    </View>
-  );
-}
 
 export interface SuggestionsOptions {
   /** What is typed, or `null` with no list asked for. */
@@ -141,7 +129,7 @@ export function useSuggestions({
           key: mention.id,
           label: mention.label,
           description: mention.description,
-          icon: mention.icon ?? <Initials name={mention.label} />,
+          icon: mention.icon ?? <Avatar size="sm" initials={initials(mention.label)} />,
         }))
       : kind === 'custom'
         ? rows.map((row) => ({

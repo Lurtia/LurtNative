@@ -1,29 +1,16 @@
-import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { Search, X } from 'lucide-react-native';
-import { useRef, useState, type ComponentRef } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  Text as NativeText,
-  TextInput,
-  View,
-  type ViewProps,
-} from 'react-native';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { useState } from 'react';
+import { Platform, ScrollView, Text as NativeText, View, type ViewProps } from 'react-native';
 import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
-import { withUniwind } from 'uniwind';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, stateTransition } from '../../../lib/motion';
 import { useAnnouncement } from '../../../lib/use-announcement';
-import { textStyles } from '../../../theme/tokens';
-import { useColor } from '../../../theme/use-theme';
+import { SearchInput } from '../../forms/search-input';
 import { Text } from '../../typography/text';
 import { defaultEmojis, type Emoji } from './emojis';
 import { search } from './search';
-
-const SheetInput = withUniwind(BottomSheetTextInput) as unknown as typeof TextInput;
 
 /** What an `EmojiPicker` says. Each one given replaces the English one. */
 export interface EmojiPickerLabels {
@@ -107,10 +94,7 @@ export function EmojiPicker({
 }: EmojiPickerProps) {
   const text = { ...english, ...labels };
   const [query, setQuery] = useState('');
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const inSheet = useBottomSheetInternal(true) !== null;
-  const muted = useColor('text-muted');
-  const accent = useColor('accent');
   const found = search(emojis, query);
   const key = found.map((entry) => entry.emoji).join(' ');
   // The grid the picker opens with is just there; what a search brings fades in.
@@ -123,49 +107,24 @@ export function EmojiPicker({
   for (let start = 0; start < found.length; start += columns) {
     rows.push(found.slice(start, start + columns));
   }
-  const Input = inSheet && Platform.OS !== 'web' ? SheetInput : TextInput;
   // On Android the drag of a Sheet takes a swipe over a plain scroll view.
   const Grid = inSheet && Platform.OS === 'android' ? GestureScrollView : ScrollView;
 
   return (
     <View {...props} className={cn('w-72 max-w-full gap-2', className)}>
-      <View className="h-11 flex-row items-center gap-2 rounded-control bg-surface-inset ps-4">
-        <Search size={16} color={muted} />
-        <Input
-          ref={input}
-          aria-label={text.search}
-          placeholder={text.placeholder}
-          placeholderTextColor={muted}
-          selectionColor={accent}
-          cursorColor={accent}
-          autoCorrect={false}
-          autoCapitalize="none"
-          returnKeyType="search"
-          onChangeText={setQuery}
-          onSubmitEditing={() => {
-            if (query.trim() && found[0]) onSelect?.(found[0].emoji);
-          }}
-          className="h-11 min-w-0 flex-1 p-0 font-sans text-text web:outline-none"
-          style={{ fontSize: textStyles['body-md'].fontSize, includeFontPadding: false }}
-        />
-        <View className="size-11 items-center justify-center">
-          {query ? (
-            <AnimatedView entering={motion.entering} exiting={motion.exiting}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={text.clear}
-                className="size-11 items-center justify-center web:cursor-pointer"
-                onPress={() => {
-                  input.current?.clear();
-                  setQuery('');
-                }}
-              >
-                <X size={16} color={muted} />
-              </Pressable>
-            </AnimatedView>
-          ) : null}
-        </View>
-      </View>
+      <SearchInput
+        variant="filled"
+        size="md"
+        aria-label={text.search}
+        placeholder={text.placeholder}
+        clearLabel={text.clear}
+        autoCapitalize="none"
+        value={query}
+        onValueChange={setQuery}
+        onSubmitEditing={() => {
+          if (query.trim() && found[0]) onSelect?.(found[0].emoji);
+        }}
+      />
       {/* A height of its own: a search changes what is in it, not its size. */}
       <View className="h-50">
         <AnimatedView
