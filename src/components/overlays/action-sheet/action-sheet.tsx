@@ -3,6 +3,7 @@ import { useWindowDimensions, View, type ViewProps } from 'react-native';
 
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { Button } from '../../forms/button/button';
 import { Text } from '../../typography/text';
@@ -80,7 +81,7 @@ export function ActionSheetContent({
     },
     [setOpen, phone],
   );
-  const label = ariaLabel ?? (typeof title === 'string' ? title : undefined);
+  const label = ariaLabel ?? readText(title);
 
   const body = (
     <ActionSheetContext value={sheet}>

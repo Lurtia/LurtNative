@@ -5,6 +5,7 @@ import { Pressable, View, type PressableProps, type ViewProps } from 'react-nati
 import { AutoHeight } from '../../../lib/auto-height';
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { renderWith } from '../../../lib/render';
 import { useControllableState } from '../../../lib/use-controllable-state';
@@ -150,7 +151,12 @@ export function SheetContent({
       {/* The panel is drawn elsewhere in the tree, out of the reach of the context. */}
       <SheetOnPhonesContext value={sheetOnPhones}>
         <SheetContext value={sheet}>
-          <View {...props} className={cn('gap-3 px-5', className)}>
+          <View
+            role="dialog"
+            aria-label={readText(title)}
+            {...props}
+            className={cn('gap-3 px-5', className)}
+          >
             <View className="flex-row items-center gap-2">
               <Heading level="h4" className="min-w-0 flex-1">
                 {title}

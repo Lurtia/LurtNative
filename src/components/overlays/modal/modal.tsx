@@ -6,6 +6,7 @@ import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
 import { Collapse } from '../../../lib/collapse';
 import { renderIcon } from '../../../lib/icon';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
@@ -135,7 +136,7 @@ export function ModalContent({
       sheet={sheet}
       width={420}
       role={modal.type === 'danger' ? 'alertdialog' : 'dialog'}
-      label={typeof title === 'string' ? title : undefined}
+      label={readText(title)}
     >
       {/* A sheet is drawn elsewhere in the tree, out of the reach of the context. */}
       <SheetOnPhonesContext value={sheetOnPhones ?? sheet}>

@@ -4,6 +4,7 @@ import { View, type ViewProps } from 'react-native';
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
 import { Collapse } from '../../../lib/collapse';
+import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { Text } from '../../typography/text';
@@ -106,7 +107,7 @@ export function PopoverContent({
   const popover = usePopover('PopoverContent');
   const sheet = useSheetOnPhones(sheetOnPhones);
   const close = () => popover.setOpen(false);
-  const label = ariaLabel ?? (typeof title === 'string' ? title : undefined);
+  const label = ariaLabel ?? readText(title);
 
   const body = (
     <SheetOnPhonesContext value={sheetOnPhones ?? sheet}>
