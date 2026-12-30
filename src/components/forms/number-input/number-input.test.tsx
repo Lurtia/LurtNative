@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { NumberInput } from './number-input';
 
@@ -53,4 +53,24 @@ test('does not step while read only', async () => {
 
   expect(increase()).toBeDisabled();
   expect(decrease()).toBeDisabled();
+});
+
+test('commits once when a held button reaches the limit', async () => {
+  jest.useFakeTimers();
+  const onValueCommitted = jest.fn();
+  await render(
+    <NumberInput
+      aria-label="Guests"
+      defaultValue={1}
+      max={3}
+      onValueCommitted={onValueCommitted}
+    />,
+  );
+
+  await fireEvent(increase(), 'longPress');
+  await act(async () => jest.advanceTimersByTime(2000));
+
+  expect(screen.getByLabelText('Guests')).toHaveDisplayValue('3');
+  expect(onValueCommitted.mock.calls).toEqual([[3]]);
+  jest.useRealTimers();
 });

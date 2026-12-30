@@ -118,13 +118,18 @@ function Stepper({
   };
   // The hold must see the newest value on every tick.
   const step = useRef(onStep);
+  const done = useRef(onDone);
   useEffect(() => {
     step.current = onStep;
+    done.current = onDone;
   });
   useEffect(() => stop, []);
   // At the limit the button is disabled under the finger, and the hold ends.
   useEffect(() => {
-    if (disabled) stop();
+    if (!disabled || held.current === undefined) return;
+    stop();
+    // The release no longer reaches it, so the value is committed here.
+    done.current();
   }, [disabled]);
 
   return (
