@@ -5,7 +5,11 @@ import { cn } from '../../../lib/cn';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { usePressState } from '../button/use-press-state';
-import { CheckboxGroupContext, groupChoice } from '../checkbox-group/checkbox-group-context';
+import {
+  CheckboxGroupContext,
+  groupChoice,
+  useLockedValue,
+} from '../checkbox-group/checkbox-group-context';
 import { choiceAria, ChoiceText, type ChoiceTextProps } from '../choice/choice-text';
 import { CheckboxBox, type CheckboxSize } from './checkbox-box';
 
@@ -64,6 +68,7 @@ export function Checkbox({
 }: CheckboxProps) {
   const group = useContext(CheckboxGroupContext);
   const choice = group ? groupChoice(group, { value, parent }) : null;
+  useLockedValue(group, parent ? undefined : value, disabledProp);
   const [checked, setChecked] = useControllableState(
     choice ? choice.checked : checkedProp,
     defaultChecked,

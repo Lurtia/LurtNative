@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -64,6 +64,15 @@ export function CheckboxGroup({
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const invalid = present(error);
   const tone = disabled ? 'disabled' : 'default';
+  const [locked, setLocked] = useState<string[]>([]);
+  const lock = useCallback((entry: string) => {
+    setLocked((all) => [...all, entry]);
+    return () =>
+      setLocked((all) => {
+        const at = all.indexOf(entry);
+        return all.filter((_, index) => index !== at);
+      });
+  }, []);
 
   return (
     <View role="group" {...props} className={cn('w-full', className)}>
@@ -84,7 +93,16 @@ export function CheckboxGroup({
         ) : null}
       </AutoHeight>
       <CheckboxGroupContext
-        value={{ value, onValueChange: setValue, allValues, layout, disabled, invalid }}
+        value={{
+          value,
+          onValueChange: setValue,
+          allValues,
+          layout,
+          disabled,
+          invalid,
+          locked,
+          lock,
+        }}
       >
         <View className={layouts[layout]}>{children}</View>
       </CheckboxGroupContext>

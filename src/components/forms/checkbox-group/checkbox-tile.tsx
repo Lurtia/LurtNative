@@ -12,7 +12,7 @@ import { usePressState } from '../button/use-press-state';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import type { CheckboxProps } from '../checkbox/checkbox';
 import { choiceAria, ChoiceText } from '../choice/choice-text';
-import { CheckboxGroupContext, groupChoice } from './checkbox-group-context';
+import { CheckboxGroupContext, groupChoice, useLockedValue } from './checkbox-group-context';
 
 export interface CheckboxTileProps extends Omit<CheckboxProps, 'size' | 'label' | 'parent'> {
   label: ReactNode;
@@ -45,6 +45,7 @@ export function CheckboxTile({
 }: CheckboxTileProps) {
   const group = useContext(CheckboxGroupContext);
   const choice = group ? groupChoice(group, { value, parent: false }) : null;
+  useLockedValue(group, value, disabledProp);
   const [checked, setChecked] = useControllableState(
     choice ? choice.checked : checkedProp,
     defaultChecked,
