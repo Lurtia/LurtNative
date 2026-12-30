@@ -7,7 +7,7 @@ import {
   Video,
   X,
 } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
@@ -100,7 +100,9 @@ export function FileRow({
   const tint = useColor(failed ? 'danger' : 'accent');
   const success = useColor('success');
   useAnnouncement(failed, `${name}: ${error}`);
-  useAnnouncement(status === 'done', `${name}: ${doneLabel}`);
+  // Only an upload that finishes while it is shown is news.
+  const [first] = useState(status);
+  useAnnouncement(status === 'done' && first !== 'done', `${name}: ${doneLabel}`);
 
   const share = Number.isFinite(progress) ? Math.min(Math.max(progress, 0), 100) : 0;
   const percent = Math.floor(share);
