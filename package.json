@@ -33,7 +33,8 @@
     "!src/**/*.stories.tsx",
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
-    "!src/test"
+    "!src/test",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "access": "public"
