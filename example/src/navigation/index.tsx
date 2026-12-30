@@ -1,6 +1,7 @@
 import { Button, Card, Heading } from '@lurtia/lurt-native';
 import { useEffect, type ComponentType, type ReactNode } from 'react';
 import { BackHandler, View } from 'react-native';
+import { AppBarScreen } from './app-bar-screen';
 import { BottomScreen } from './bottom-screen';
 import { KeyboardScreen } from './keyboard-screen';
 import { LayoutScreen } from './layout-screen';
@@ -8,6 +9,7 @@ import { RefreshScreen } from './refresh-screen';
 import { create } from './store';
 import { SegmentedScreen } from './segmented-screen';
 import { SidebarScreen } from './sidebar-screen';
+import { SplitScreen } from './split-screen';
 import { TabsScreen } from './tabs-screen';
 import { TrailScreen } from './trail-screen';
 
@@ -20,6 +22,8 @@ const screens: Record<string, ComponentType<{ onBack: () => void }>> = {
   layout: LayoutScreen,
   keyboard: KeyboardScreen,
   refresh: RefreshScreen,
+  appbar: AppBarScreen,
+  split: SplitScreen,
 };
 
 const titles: Record<string, string> = {
@@ -31,6 +35,8 @@ const titles: Record<string, string> = {
   layout: 'Stack, Grid, Container',
   keyboard: 'SafeArea, keyboard',
   refresh: 'PullToRefresh',
+  appbar: 'AppBar, FloatingActionButton',
+  split: 'SplitView',
 };
 
 const current = create<string | null>(null);
