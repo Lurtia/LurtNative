@@ -12,13 +12,14 @@ The package is not on npm yet.
 | `Button`, `IconButton`                                   | Variants, sizes, icons and a loading state                          |
 | `TextField`                                              | Label, helper text, error, loading line                             |
 | `Checkbox`, `Switch`                                     | With a label and a description, and an indeterminate checkbox       |
-| `Select`                                                 | One value or several, groups and search, picked from a bottom sheet |
+| `Select`                                                 | One value or several, groups and search, in a list under the field  |
 | `Card`, `CardTitle`, `CardDescription`, `CardActions`    | Four looks; can be one big button                                   |
 | `Badge`                                                  | Tones, variants, a status dot                                       |
 | `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`    | The web `Drawer` from the bottom edge                               |
 | `ToastProvider`, `useToastManager`, `createToastManager` | Toasts with tones, actions, promises and swipe to dismiss           |
 | `KeyboardAwareScrollView`                                | A form screen that keeps clear of the keyboard and the screen edges |
 | `LurtProvider`                                           | Gestures, safe area, toasts and sheets in one wrapper               |
+| `SheetOnPhonesProvider`                                  | Turns selects into bottom sheets on phones                          |
 
 ## Install
 
@@ -108,6 +109,19 @@ State works controlled or uncontrolled, as on the web: `value` / `defaultValue` 
 </Sheet>
 ```
 
+### Sheets on phones
+
+A `Select` opens under its field, or above it when there is no room below. To bring the options up from the bottom edge on a phone instead, as in the web library, give it `sheetOnPhones`, or set it for the whole app and let a single one say otherwise:
+
+```tsx
+<LurtProvider sheetOnPhones>
+  <Select label="Role" options={roles} />
+  <Select label="Size" options={sizes} sheetOnPhones={false} />
+</LurtProvider>
+```
+
+`SheetOnPhonesProvider` does the same for one part of the app. A window of 640px or more always gets the list by the field.
+
 ### Themes
 
 Light and dark follow the system. `Uniwind.setTheme('light' | 'dark' | 'system')` changes it. To change a colour, redefine its variable after the import, in both themes:
@@ -135,14 +149,14 @@ pnpm tokens ../Lurt
 
 ### Motion
 
-Durations and curves are the web library's. Every component animates what appears, changes and leaves, and respects the system's reduce motion setting. The presets are exported: `timing`, `fade`, `movement`, `layout` and `bezier`.
+Durations and curves are the web library's; what a finger can throw, a sheet or a swiped toast, moves on a spring. Every component animates what appears, changes and leaves, and respects the system's reduce motion setting. The presets are exported: `timing`, `fade`, `movement`, `layout` and `bezier`.
 
 ## Differences from the web library
 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`. The other sides are not here yet.
-- `Select` opens a bottom sheet on phones and tablets alike; on a tablet the sheet is centred.
+- `sheetOnPhones` and `SheetOnPhonesProvider` reach only `Select` so far; the other popups they cover on the web are not here yet.
 - The `unavailable` prop of the web components is not here yet.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
 
@@ -167,7 +181,7 @@ Provided by the app:
 | `uniwind`, `tailwindcss`                           | Styling                               |
 | `react-native-reanimated`, `react-native-worklets` | Motion on the UI thread               |
 | `react-native-gesture-handler`                     | Swipes                                |
-| `@gorhom/bottom-sheet`                             | Behaviour of `Sheet` and `Select`     |
+| `@gorhom/bottom-sheet`                             | `Sheet`, and `Select` as a sheet      |
 | `react-native-safe-area-context`                   | Notch, home indicator and system bars |
 | `react-native-svg`                                 | Icons and the spinner                 |
 
