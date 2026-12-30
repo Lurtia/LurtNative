@@ -73,3 +73,60 @@ test('an icon button is named by its label', async () => {
 
   expect(screen.getByRole('button', { name: 'Add' })).toBeOnTheScreen();
 });
+
+const spinner = () => screen.queryByTestId('spinner', { includeHiddenElements: true });
+const slots = () => screen.queryAllByTestId('button-slot', { includeHiddenElements: true });
+
+test.each(['2xs', 'xs', 'sm', 'md', 'lg'] as const)(
+  'opens a place for the spinner at size %s, and closes it after',
+  async (size) => {
+    const view = await render(<Button size={size}>Save</Button>);
+    expect(slots()).toHaveLength(0);
+
+    await view.rerender(
+      <Button size={size} loading>
+        Save
+      </Button>,
+    );
+    expect(spinner()).toBeOnTheScreen();
+    expect(slots()).toHaveLength(1);
+
+    await view.rerender(<Button size={size}>Save</Button>);
+    expect(spinner()).not.toBeOnTheScreen();
+    expect(slots()).toHaveLength(0);
+  },
+);
+
+test('keeps the place of the left icon while the spinner takes its turn', async () => {
+  const view = await render(<Button leftIcon={<Plus testID="plus" />}>New</Button>);
+  const plus = () => screen.queryByTestId('plus', { includeHiddenElements: true });
+
+  await view.rerender(
+    <Button leftIcon={<Plus testID="plus" />} loading>
+      New
+    </Button>,
+  );
+  expect(slots()).toHaveLength(1);
+  expect(plus()).not.toBeOnTheScreen();
+
+  await view.rerender(<Button leftIcon={<Plus testID="plus" />}>New</Button>);
+  expect(plus()).toBeOnTheScreen();
+  expect(spinner()).not.toBeOnTheScreen();
+});
+
+test('an icon button swaps its icon for the spinner and back', async () => {
+  const button = (loading: boolean) => (
+    <IconButton aria-label="Add" loading={loading}>
+      <Plus testID="plus" />
+    </IconButton>
+  );
+  const view = await render(button(false));
+
+  await view.rerender(button(true));
+  expect(spinner()).toBeOnTheScreen();
+  expect(screen.queryByTestId('plus', { includeHiddenElements: true })).not.toBeOnTheScreen();
+
+  await view.rerender(button(false));
+  expect(spinner()).not.toBeOnTheScreen();
+  expect(screen.getByTestId('plus', { includeHiddenElements: true })).toBeOnTheScreen();
+});

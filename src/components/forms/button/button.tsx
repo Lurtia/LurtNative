@@ -1,14 +1,15 @@
 import { Children, type ReactNode, type Ref, type ComponentRef } from 'react';
 import type { PressableProps, View } from 'react-native';
 
-import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/animated';
+import { AnimatedPressable, AnimatedText } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
-import { fade, layout, stateTransition } from '../../../lib/motion';
+import { stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { Spinner } from '../../../lib/spinner';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useColor } from '../../../theme/use-theme';
+import { Collapse, Swap } from './button-slot';
 import {
   buttonLooks,
   buttonSizes,
@@ -41,7 +42,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'disabled
   /** @default false */
   disabled?: boolean;
   /**
-   * Shows a spinner in place of the left icon and ignores presses.
+   * Shows a spinner in place of the left icon and ignores presses. Without a
+   * left icon its place opens beside the label, and closes again after.
    * @default false
    */
   loading?: boolean;
@@ -55,7 +57,6 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'disabled
   ref?: Ref<ComponentRef<typeof View>>;
 }
 
-const iconMotion = fade('quick', 'fast');
 const boxProperties = ['backgroundColor', 'borderColor', 'boxShadow', 'opacity'];
 
 /** A button with a label. For an icon alone use `IconButton`. */
@@ -102,6 +103,9 @@ export function Button({
   const parts = Children.toArray(children);
   const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
   const label = isText ? parts.join('') : '';
+  const hasLabel = !isText || label !== '';
+  const hasLeft = present(leftIcon);
+  const hasRight = present(rightIcon);
 
   return (
     <AnimatedPressable
@@ -122,40 +126,37 @@ export function Button({
       )}
       style={[stateTransition(boxProperties, pressed), style as object]}
     >
-      {loading || leftIcon ? (
-        <AnimatedView
-          key={loading ? 'spinner' : 'icon'}
-          entering={iconMotion.entering}
-          exiting={iconMotion.exiting}
-          layout={layout('quick')}
-        >
-          {loading ? (
-            <Spinner size={sizing.icon} color={ink} />
-          ) : (
-            renderIcon(leftIcon, { size: sizing.icon, color: ink })
-          )}
-        </AnimatedView>
-      ) : null}
+      <Collapse
+        shown={loading || hasLeft}
+        size={sizing.icon}
+        gap={hasLabel || hasRight ? sizing.gap : 0}
+      >
+        <Swap shown={hasLeft && !loading} size={sizing.icon}>
+          {renderIcon(leftIcon, { size: sizing.icon, color: ink })}
+        </Swap>
+        <Swap shown={loading} size={sizing.icon}>
+          <Spinner size={sizing.icon} color={ink} />
+        </Swap>
+      </Collapse>
       {!isText ? (
         children
-      ) : label !== '' ? (
+      ) : hasLabel ? (
         <AnimatedText
-          layout={layout('quick')}
           className={cn('shrink text-center', sizing.text, inkClass[look.ink])}
           style={[{ includeFontPadding: false }, stateTransition(['color'], pressed)]}
         >
           {label}
         </AnimatedText>
       ) : null}
-      {present(rightIcon) ? (
-        <AnimatedView
-          entering={iconMotion.entering}
-          exiting={iconMotion.exiting}
-          layout={layout('quick')}
-        >
+      <Collapse
+        shown={hasRight}
+        size={sizing.icon}
+        gap={hasLabel || loading || hasLeft ? sizing.gap : 0}
+      >
+        <Swap shown={hasRight} size={sizing.icon}>
           {renderIcon(rightIcon, { size: sizing.icon, color: ink })}
-        </AnimatedView>
-      ) : null}
+        </Swap>
+      </Collapse>
     </AnimatedPressable>
   );
 }

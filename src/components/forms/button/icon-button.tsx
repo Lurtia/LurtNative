@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
+import { View } from 'react-native';
 
-import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
+import { AnimatedPressable } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
-import { fade, stateTransition } from '../../../lib/motion';
+import { stateTransition } from '../../../lib/motion';
 import { Spinner } from '../../../lib/spinner';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useColor } from '../../../theme/use-theme';
 import type { ButtonProps } from './button';
+import { Swap } from './button-slot';
 import { buttonLooks, buttonSizes, touchSlop } from './button-styles';
 import { usePressState } from './use-press-state';
 
@@ -20,7 +22,6 @@ export interface IconButtonProps extends Omit<ButtonProps, 'leftIcon' | 'rightIc
   children: ReactNode;
 }
 
-const iconMotion = fade('quick', 'fast');
 const boxProperties = ['backgroundColor', 'borderColor', 'boxShadow', 'opacity'];
 
 /** A square button that holds one icon. */
@@ -80,17 +81,14 @@ export function IconButton({
       )}
       style={[stateTransition(boxProperties, pressed), style as object]}
     >
-      <AnimatedView
-        key={loading ? 'spinner' : 'icon'}
-        entering={iconMotion.entering}
-        exiting={iconMotion.exiting}
-      >
-        {loading ? (
+      <View style={{ width: sizing.icon, height: sizing.icon }}>
+        <Swap shown={!loading} size={sizing.icon}>
+          {renderIcon(children, { size: sizing.icon, color: ink })}
+        </Swap>
+        <Swap shown={loading} size={sizing.icon}>
           <Spinner size={sizing.icon} color={ink} />
-        ) : (
-          renderIcon(children, { size: sizing.icon, color: ink })
-        )}
-      </AnimatedView>
+        </Swap>
+      </View>
     </AnimatedPressable>
   );
 }

@@ -81,6 +81,37 @@ function Saving() {
   );
 }
 
+function Loadings() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <View className="gap-3">
+      <Button size="md" variant="secondary" onPress={() => setLoading((value) => !value)}>
+        {loading ? 'Stop loading' : 'Start loading'}
+      </Button>
+      {variants.map((variant) => (
+        <View key={variant} className="flex-row flex-wrap items-center gap-2">
+          <Button variant={variant} size="md" loading={loading}>
+            Save changes
+          </Button>
+          <Button variant={variant} size="md" leftIcon={<Plus />} loading={loading}>
+            New
+          </Button>
+        </View>
+      ))}
+      <View className="flex-row flex-wrap items-center gap-2">
+        {sizes.map((size) => (
+          <Button key={size} size={size} loading={loading}>
+            Save {size}
+          </Button>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Every variant and size opening room for the spinner, and closing it again. */
+export const Loading: Story = { render: () => <Loadings /> };
+
 export const Examples: Story = {
   render: () => (
     <View className="flex-row flex-wrap items-center gap-2">

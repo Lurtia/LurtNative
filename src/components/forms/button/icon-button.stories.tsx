@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Plus } from 'lucide-react-native';
+import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Button } from './button';
 import type { ButtonSize, ButtonVariant } from './button-styles';
 import { IconButton } from './icon-button';
 
@@ -47,3 +49,24 @@ export const Variants: Story = {
     </View>
   ),
 };
+
+function Loadings() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <View className="gap-3">
+      <Button size="md" variant="secondary" onPress={() => setLoading((value) => !value)}>
+        {loading ? 'Stop loading' : 'Start loading'}
+      </Button>
+      <View className="flex-row items-center gap-3">
+        {sizes.map((size) => (
+          <IconButton key={size} size={size} loading={loading} aria-label={`Add, ${size}`}>
+            <Plus />
+          </IconButton>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** The icon and the spinner cross-fade in the same place. */
+export const Loading: Story = { render: () => <Loadings /> };

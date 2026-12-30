@@ -132,13 +132,14 @@ export const inkClass: Record<ButtonInk, string> = {
 
 export const buttonSizes: Record<
   ButtonSize,
-  { box: string; text: string; height: number; icon: number }
+  // `gap` is the one of `box`, in px, for an icon's place to close over.
+  { box: string; text: string; height: number; icon: number; gap: number }
 > = {
-  '2xs': { box: 'min-h-6 gap-1 px-2 py-1', text: 'text-label-2xs', height: 24, icon: 12 },
-  xs: { box: 'min-h-7 gap-1 px-2.5 py-1', text: 'text-label-xs', height: 28, icon: 14 },
-  sm: { box: 'min-h-8 gap-1.5 px-3 py-1.5', text: 'text-label-sm', height: 32, icon: 16 },
-  md: { box: 'min-h-10 gap-2 px-4 py-2', text: 'text-label-md', height: 40, icon: 16 },
-  lg: { box: 'min-h-12 gap-2 px-5 py-2.5', text: 'text-label-xl', height: 48, icon: 20 },
+  '2xs': { box: 'min-h-6 gap-1 px-2 py-1', text: 'text-label-2xs', height: 24, icon: 12, gap: 4 },
+  xs: { box: 'min-h-7 gap-1 px-2.5 py-1', text: 'text-label-xs', height: 28, icon: 14, gap: 4 },
+  sm: { box: 'min-h-8 gap-1.5 px-3 py-1.5', text: 'text-label-sm', height: 32, icon: 16, gap: 6 },
+  md: { box: 'min-h-10 gap-2 px-4 py-2', text: 'text-label-md', height: 40, icon: 16, gap: 8 },
+  lg: { box: 'min-h-12 gap-2 px-5 py-2.5', text: 'text-label-xl', height: 48, icon: 20, gap: 8 },
 };
 
 /** Widens a control to the 44px a finger needs, however small it is drawn. */
