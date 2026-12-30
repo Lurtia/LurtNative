@@ -18,6 +18,7 @@ export * from './components/data/reactions';
 export * from './components/data/scroll-area';
 export * from './components/data/swipeable-row';
 export * from './components/data/tag';
+export * from './components/data/virtual-list';
 export * from './components/feedback/toast';
 export {
   Button,
