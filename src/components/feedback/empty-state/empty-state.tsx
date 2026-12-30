@@ -2,12 +2,13 @@ import { Folder, Search, TriangleAlert } from 'lucide-react-native';
 import { type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
+import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { renderIcon } from '../../../lib/icon';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
 import { Heading, Text } from '../../typography/text';
-import { Collapse } from '../shared/collapse';
 import { Crossfade, textKey } from '../shared/crossfade';
 
 export type EmptyStateSize = 'default' | 'compact';
@@ -79,7 +80,7 @@ export function EmptyState({
     <View {...props} className={cn('w-full rounded-xl', style.root, className)}>
       <Crossfade swapKey={swapKey}>
         <View className={cn('items-center', style.stack)}>
-          <Collapse shown={present(glyph)} gap={style.gap} className="self-stretch">
+          <Collapse open={present(glyph)} gap={style.gap} boxClassName="self-stretch">
             <View className="items-center">
               <View
                 aria-hidden
@@ -101,7 +102,7 @@ export function EmptyState({
               </View>
             </View>
           </Collapse>
-          <Collapse shown={present(title)} gap={style.gap} className="self-stretch">
+          <Collapse open={present(title)} gap={style.gap} boxClassName="self-stretch">
             <Crossfade swapKey={textKey(title)}>
               {size === 'compact' ? (
                 <Text
@@ -119,17 +120,17 @@ export function EmptyState({
               )}
             </Crossfade>
           </Collapse>
-          <Collapse shown={present(description)} gap={style.gap} className="self-stretch">
+          <Collapse open={present(description)} gap={style.gap} boxClassName="self-stretch">
             <Crossfade swapKey={textKey(description)}>
               <Text size={size === 'compact' ? 'xs' : 'md'} tone="muted" className="text-center">
                 {description}
               </Text>
             </Crossfade>
           </Collapse>
-          <Collapse shown={present(children)} gap={style.gap} className="self-stretch">
-            {children}
+          <Collapse open={present(children)} gap={style.gap} boxClassName="self-stretch">
+            <AutoHeight>{children}</AutoHeight>
           </Collapse>
-          <Collapse shown={present(action)} gap={style.gap} bleed={4} className="self-stretch">
+          <Collapse open={present(action)} gap={style.gap} bleed={4} boxClassName="self-stretch">
             <View className="flex-row flex-wrap justify-center gap-2 pt-1">{action}</View>
           </Collapse>
         </View>

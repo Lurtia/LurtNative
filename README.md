@@ -15,6 +15,18 @@ The package is not on npm yet.
 | `Select`                                                 | One value or several, groups and search, in a list under the field  |
 | `Card`, `CardTitle`, `CardDescription`, `CardActions`    | Four looks; can be one big button                                   |
 | `Badge`                                                  | Tones, variants, a status dot                                       |
+| `Avatar`, `AvatarGroup`                                  | A photo or initials with a presence dot, stacked with a count       |
+| `Tag`, `PersonTag`, `TagGroup`, `ChoiceChip`             | Labels to remove, people, and chips to pick                         |
+| `ColorDot`, `Divider`                                    | A dot of colour, and a line with an optional label                  |
+| `Accordion`, `Collapsible`                               | Content that opens and closes                                       |
+| `List`, `ListSection`, `ListItem`, `SwipeableRow`        | Rows as in the system settings, with actions behind a swipe         |
+| `Table` and its parts                                    | Columns on a wide screen, cards on a phone, sorting and selection   |
+| `VirtualList`                                            | Thousands of rows, with what comes and goes animated                |
+| `SortableList`, `SortableItem`                           | Rows reordered by dragging                                          |
+| `FilterBar`, `FilterChip`                                | Filter chips, and a panel with every field                          |
+| `Carousel`, `CarouselSlide`                              | Slides, with a peek of the next ones or as a gallery                |
+| `Reactions`                                              | Emoji with their counts, and adding one                             |
+| `ScrollArea`                                             | A scrolling box with thumbs in the colours of the theme             |
 | `Sheet`, `SheetTrigger`, `SheetContent`, `SheetClose`    | The web `Drawer` from the bottom edge                               |
 | `Modal`, `AlertDialog`                                   | A dialog, and one that asks to confirm                              |
 | `Drawer`                                                 | A panel from any edge, swiped away                                  |
@@ -176,6 +188,10 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
 - The `unavailable` prop of the web components is only on the items of menus, action sheets, pickers and the command palette so far.
+- `Table` turns each row into a card on a window under 640px; `layout="table"` keeps the columns, scrolled sideways. The web `NativeTable` is not here.
+- `FilterBar` opens the options of a chip in a sheet on phones; from 640 wide, in a menu by the chip.
+- `Reactions` does not show who reacted in a tooltip; it reads the names to screen readers. Its own picker is a short set of emoji, and `renderPicker` takes yours.
+- `VirtualList` and `Carousel` have no keyboard controls, and the thumb of a `ScrollArea` cannot be dragged.
 - Toasts show over dialogs, drawers and popovers of the library. A native `Modal` of your own covers them.
 - `Heading` and `IconButton` come along with `Text` and `Button`.
 - `SidebarItem` has no `render`: with a router, go there in `onPress` and call its `event.preventDefault()`. A screen has no hover, so there is no `actionVisibility` either.
@@ -202,7 +218,7 @@ Provided by the app:
 | -------------------------------------------------- | ------------------------------------- |
 | `uniwind`, `tailwindcss`                           | Styling                               |
 | `react-native-reanimated`, `react-native-worklets` | Motion on the UI thread               |
-| `react-native-gesture-handler`                     | Swipes                                |
+| `react-native-gesture-handler`                     | Swipes and drags                      |
 | `@gorhom/bottom-sheet`                             | `Sheet`, and `Select` as a sheet      |
 | `react-native-safe-area-context`                   | Notch, home indicator and system bars |
 | `react-native-svg`                                 | Icons and the spinner                 |

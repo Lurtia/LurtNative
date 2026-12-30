@@ -4,6 +4,7 @@ import { View, type ViewProps } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
+import { Collapse, shadowRoom } from '../../../lib/collapse';
 import { renderIcon } from '../../../lib/icon';
 import { fade, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
@@ -11,7 +12,6 @@ import { useAnnouncement } from '../../../lib/use-announcement';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
-import { Collapse, shadowRoom } from '../shared/collapse';
 import { Crossfade, textKey } from '../shared/crossfade';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
@@ -120,7 +120,7 @@ export function Alert({
   return (
     // The room around a card is for its shadow.
     <Collapse
-      shown={open}
+      open={open}
       appear={appear}
       gap={collapseGap}
       bleed={card ? shadowRoom.around : 0}
@@ -160,14 +160,14 @@ export function Alert({
               {title}
             </Text>
           </Crossfade>
-          <Collapse shown={present(message)} gap={4}>
+          <Collapse open={present(message)} gap={4}>
             <Crossfade swapKey={textKey(message)}>
               <Text size="sm" tone="muted">
                 {message}
               </Text>
             </Crossfade>
           </Collapse>
-          <Collapse shown={present(action)} gap={4} bleed={4}>
+          <Collapse open={present(action)} gap={4} bleed={4}>
             <View className="flex-row flex-wrap items-center gap-1 pt-2">{action}</View>
           </Collapse>
         </View>
