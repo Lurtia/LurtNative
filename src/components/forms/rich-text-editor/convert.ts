@@ -159,40 +159,68 @@ const codeBlock = (code: string) =>
     .join('\n')}\n</codeblock>`;
 
 interface Item {
-  kind: 'ul' | 'ol' | 'task';
+  /** A `block` stands between two items and brings its own HTML. */
+  kind: 'ul' | 'ol' | 'task' | 'block';
   checked: boolean;
   body: string;
 }
 
-/** The items of a list and of the lists in it, one after another: one level. */
-function items(list: Tokens.List, images: Images, found: Item[] = []): Item[] {
+/** What an item of the view cannot hold, and would be read as one line of text. */
+const lifted = new Set(['code', 'table', 'blockquote']);
+
+/**
+ * The items of a list and of the lists in it, one after another: one level.
+ * `lift` draws a block of an item, which goes after it, out of the list.
+ */
+function items(
+  list: Tokens.List,
+  images: Images,
+  lift: (token: Token, images: Images) => string[],
+  found: Item[] = [],
+): Item[] {
   for (const item of list.items) {
-    const own: Segment[] = [];
+    const kind = item.task ? 'task' : list.ordered ? 'ol' : 'ul';
+    let own: Segment[] = [];
+    let begun = false;
     const lists: Tokens.List[] = [];
+    // What was read before a block is the item; what comes after it, a line.
+    const close = () => {
+      const body = lineHtml(own, images);
+      if (!begun) found.push({ kind, checked: Boolean(item.checked), body });
+      else if (body) found.push({ kind: 'block', checked: false, body: tagged('p', body) });
+      begun = true;
+      own = [];
+    };
     for (const token of item.tokens) {
       if (token.type === 'list') lists.push(token as Tokens.List);
-      else if (token.type !== 'space' && token.type !== 'checkbox') {
+      else if (lifted.has(token.type)) {
+        if (own.length) close();
+        begun = true;
+        const body = lift(token, images).join('\n');
+        found.push({ kind: 'block', checked: false, body });
+      } else if (token.type !== 'space' && token.type !== 'checkbox') {
         if (own.length) own.push({ text: ' ', marks: plain });
         const parts = (token as Tokens.Text).tokens;
         own.push(...inline(parts ?? [token], images).map((s) => (s === breaks ? space : s)));
       }
     }
-    found.push({
-      kind: item.task ? 'task' : list.ordered ? 'ol' : 'ul',
-      checked: Boolean(item.checked),
-      body: lineHtml(own, images),
-    });
-    for (const nested of lists) items(nested, images, found);
+    if (own.length || !begun) close();
+    for (const nested of lists) items(nested, images, lift, found);
   }
   return found;
 }
 const space: Segment = { text: ' ', marks: plain };
 
 function listHtml(list: Tokens.List, images: Images) {
-  const found = items(list, images);
+  const found = items(list, images, block);
   const result: string[] = [];
   for (let start = 0; start < found.length;) {
-    const { kind } = found[start]!;
+    const { kind, body } = found[start]!;
+    if (kind === 'block') {
+      result.push(body);
+      start++;
+      continue;
+    }
     let end = start;
     while (found[end]?.kind === kind) end++;
     const tag = kind === 'ol' ? 'ol' : 'ul';
@@ -212,7 +240,9 @@ function quoted(tokens: readonly Token[], images: Images): string[] {
     if (token.type === 'space' || token.type === 'def') return [];
     if (token.type === 'blockquote') return quoted((token as Tokens.Blockquote).tokens, images);
     if (token.type === 'list') {
-      return items(token as Tokens.List, images).map((item) => tagged('p', item.body));
+      return items(token as Tokens.List, images, (inner) => quoted([inner], images)).map((item) =>
+        item.kind === 'block' ? item.body : tagged('p', item.body),
+      );
     }
     if (token.type === 'code') {
       return (token as Tokens.Code).text

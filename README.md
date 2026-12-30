@@ -332,7 +332,8 @@ android {
 - no `/` menu, and no `commands`;
 - no tables: one in the value is kept as a code block;
 - no rules: `---` stays as text;
-- lists have one level, a quote holds lines of text only, and a code block loses its language.
+- lists have one level, a quote holds lines of text only, and a code block loses its language;
+- a code block, table or quote in a list comes out of it, after its item, and a numbered list starts over below it.
 
 Use `MarkdownEditor` for documents that must come back exactly as they were written.
 
