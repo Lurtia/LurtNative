@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Lurt Native",
+    "slug": "lurt-native-example",
+    "version": "0.1.0",
+    "scheme": "lurtnative",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.nikodemokroj.lurtnative",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.nikodemokroj.lurtnative",
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a picture or a file to attach.",
+          "cameraPermission": "Take a picture to attach.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-document-picker"
+    ]
+  }
+}

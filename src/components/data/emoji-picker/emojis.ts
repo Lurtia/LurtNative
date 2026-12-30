@@ -1,0 +1,81 @@
+/** An emoji an `EmojiPicker` offers. */
+export interface Emoji {
+  emoji: string;
+  /** Names the button, for a screen reader and for the search. */
+  name: string;
+  /** Other words to find it by. */
+  keywords?: readonly string[];
+}
+
+const list: [emoji: string, name: string, keywords?: string][] = [
+  ['👍', 'thumbs up', 'yes like agree approve +1'],
+  ['👎', 'thumbs down', 'no dislike disagree -1'],
+  ['❤️', 'red heart', 'love'],
+  ['😂', 'face with tears of joy', 'laugh lol funny'],
+  ['🎉', 'party popper', 'celebrate tada congratulations'],
+  ['👀', 'eyes', 'looking watching review'],
+  ['🚀', 'rocket', 'launch ship deploy fast'],
+  ['🔥', 'fire', 'hot lit'],
+  ['✅', 'check mark button', 'done yes complete'],
+  ['❌', 'cross mark', 'no wrong cancel'],
+  ['👏', 'clapping hands', 'applause bravo'],
+  ['🙌', 'raising hands', 'hooray celebrate'],
+  ['🙏', 'folded hands', 'thanks please pray'],
+  ['💪', 'flexed biceps', 'strong power'],
+  ['👌', 'OK hand', 'fine perfect'],
+  ['🤝', 'handshake', 'deal agreement'],
+  ['✌️', 'victory hand', 'peace'],
+  ['🤞', 'crossed fingers', 'luck hope'],
+  ['👋', 'waving hand', 'hello hi bye'],
+  ['🫡', 'saluting face', 'yes sir on it'],
+  ['🤷', 'person shrugging', 'dunno unsure'],
+  ['🤦', 'person facepalming', 'oops mistake'],
+  ['😀', 'grinning face', 'happy smile'],
+  ['😄', 'grinning face with smiling eyes', 'happy laugh'],
+  ['😅', 'grinning face with sweat', 'relief phew nervous'],
+  ['🙂', 'slightly smiling face', 'happy'],
+  ['😉', 'winking face', 'wink'],
+  ['😊', 'smiling face with smiling eyes', 'happy blush'],
+  ['😍', 'smiling face with heart-eyes', 'love adore'],
+  ['🤩', 'star-struck', 'wow amazing excited'],
+  ['😎', 'smiling face with sunglasses', 'cool'],
+  ['🤔', 'thinking face', 'hmm consider'],
+  ['🫠', 'melting face', 'hot sarcasm'],
+  ['😬', 'grimacing face', 'awkward yikes'],
+  ['😕', 'confused face', 'unsure'],
+  ['😢', 'crying face', 'sad tear'],
+  ['😭', 'loudly crying face', 'sad sob'],
+  ['😮', 'face with open mouth', 'surprised wow'],
+  ['😱', 'face screaming in fear', 'shock scared'],
+  ['😡', 'enraged face', 'angry mad'],
+  ['🥳', 'partying face', 'celebrate birthday'],
+  ['😴', 'sleeping face', 'tired zzz'],
+  ['🤯', 'exploding head', 'mind blown'],
+  ['💯', 'hundred points', 'perfect score agree'],
+  ['✨', 'sparkles', 'new shiny clean'],
+  ['⭐', 'star', 'favourite'],
+  ['💡', 'light bulb', 'idea'],
+  ['⚡', 'high voltage', 'fast lightning'],
+  ['🎯', 'bullseye', 'target goal exact'],
+  ['🏆', 'trophy', 'win award'],
+  ['🐛', 'bug', 'insect error defect'],
+  ['🔧', 'wrench', 'fix tool'],
+  ['🚧', 'construction', 'work in progress wip'],
+  ['⚠️', 'warning', 'caution careful'],
+  ['🚨', 'police car light', 'urgent alert incident'],
+  ['❓', 'red question mark', 'question what'],
+  ['❗', 'red exclamation mark', 'important'],
+  ['➕', 'plus', 'add +1 agree'],
+  ['📌', 'pushpin', 'pin important'],
+  ['📝', 'memo', 'note write docs'],
+  ['📈', 'chart increasing', 'growth up metrics'],
+  ['☕', 'hot beverage', 'coffee tea break'],
+  ['🍕', 'pizza', 'food lunch'],
+];
+
+/** The emoji an `EmojiPicker` offers unless it is given others. */
+export const defaultEmojis: readonly Emoji[] = list.map(([emoji, name, keywords]) => ({
+  emoji,
+  name,
+  keywords: keywords?.split(' '),
+}));

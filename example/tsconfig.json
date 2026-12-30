@@ -1,0 +1,16 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "types": ["uniwind/types"],
+    "paths": {
+      "@lurtia/lurt-native": ["../src/index.ts"],
+      "@lurtia/lurt-native/markdown": ["../src/markdown.ts"],
+      "@lurtia/lurt-native/rich-text-editor": ["../src/rich-text-editor.ts"],
+      "@lurtia/lurt-native/expo-pickers": ["../src/expo-pickers.ts"]
+    }
+  },
+  "include": ["src", ".rnstorybook", "../src"],
+  "exclude": ["../src/**/*.test.ts", "../src/**/*.test.tsx", "../src/test"]
+}
