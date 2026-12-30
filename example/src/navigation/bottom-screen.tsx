@@ -53,9 +53,9 @@ export function BottomScreen({ onBack }: { onBack: () => void }) {
           <Heading level="h3">BottomNavigation</Heading>
         </View>
         <Text size="md" tone="muted">{`You are on ${page}`}</Text>
-        <Bar value={page} onValueChange={setPage} />
-        <Bar value={page} onValueChange={setPage} shape="full" />
-        <Bar value={page} onValueChange={setPage} variant="dock" />
+        <Bar value={page} onValueChange={setPage} items={items} />
+        <Bar value={page} onValueChange={setPage} items={items} shape="full" />
+        <Bar value={page} onValueChange={setPage} items={items} variant="dock" />
         <View className="flex-row flex-wrap gap-2">
           <Button variant="secondary" onPress={() => setItems((now) => (now === 3 ? 4 : 3))}>
             Destinations
@@ -77,7 +77,7 @@ export function BottomScreen({ onBack }: { onBack: () => void }) {
           }
         />
       </ScrollView>
-      <Bar value={page} onValueChange={setPage} variant="line" />
+      <Bar value={page} onValueChange={setPage} items={items} variant="line" />
     </View>
   );
 }
