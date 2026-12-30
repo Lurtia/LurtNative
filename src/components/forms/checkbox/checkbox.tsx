@@ -1,6 +1,5 @@
-import * as CheckboxPrimitive from '@rn-primitives/checkbox';
 import { useContext, type Ref, type ComponentRef } from 'react';
-import type { PressableProps, View } from 'react-native';
+import { Pressable, type PressableProps, type View } from 'react-native';
 
 import { cn } from '../../../lib/cn';
 import { present } from '../../../lib/present';
@@ -54,6 +53,7 @@ export function Checkbox({
   disabled: disabledProp = false,
   value,
   parent = false,
+  onPress,
   onPressIn,
   onPressOut,
   onHoverIn,
@@ -83,14 +83,19 @@ export function Checkbox({
   const hasText = present(label) || present(description);
 
   return (
-    <CheckboxPrimitive.Root
+    <Pressable
+      role="checkbox"
+      aria-disabled={disabled}
       // A box on its own has its room around it.
       hitSlop={hasText ? undefined : 14}
       {...props}
       {...handlers}
       {...choiceAria({ label, description }, { 'aria-label': ariaLabel, accessibilityHint })}
-      checked={indeterminate ? false : checked}
-      onCheckedChange={setChecked}
+      onPress={(event) => {
+        // A press on the dash checks it.
+        setChecked(indeterminate || !checked);
+        onPress?.(event);
+      }}
       disabled={disabled}
       aria-checked={indeterminate ? 'mixed' : checked}
       accessibilityState={{ checked: indeterminate ? 'mixed' : checked, disabled }}
@@ -111,6 +116,6 @@ export function Checkbox({
         invalid={group?.invalid ?? false}
       />
       <ChoiceText label={label} description={description} disabled={disabled} />
-    </CheckboxPrimitive.Root>
+    </Pressable>
   );
 }

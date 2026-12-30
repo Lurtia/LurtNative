@@ -25,6 +25,12 @@ npx expo install uniwind tailwindcss @gorhom/bottom-sheet \
   react-native-safe-area-context react-native-svg expo-font @expo-google-fonts/inter
 # After the others, so that npm does not pick their newest versions for it.
 npm install "$tarball"
+# A native app has no use for react-dom, which a web primitive would bring.
+if [ -d node_modules/react-dom ]; then
+  npm ls react-dom >&2 || true
+  echo "The package brings react-dom into the app." >&2
+  exit 1
+fi
 
 cp "$root"/scripts/consumer/* .
 # The first bundle writes uniwind-types.d.ts, which the type check needs.

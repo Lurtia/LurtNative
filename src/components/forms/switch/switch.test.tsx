@@ -31,3 +31,19 @@ test('cross-fades two thumbs instead of sliding under reduced motion', async () 
   expect(screen.queryByTestId('switch-thumb')).not.toBeOnTheScreen();
   reduced.mockRestore();
 });
+
+test('calls its own onPress after the change', async () => {
+  const calls: unknown[] = [];
+  await render(
+    <Switch
+      aria-label="Wi-Fi"
+      defaultChecked
+      onCheckedChange={(checked) => calls.push(checked)}
+      onPress={() => calls.push('pressed')}
+    />,
+  );
+
+  await fireEvent.press(screen.getByRole('switch'));
+
+  expect(calls).toEqual([false, 'pressed']);
+});

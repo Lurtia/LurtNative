@@ -1,6 +1,5 @@
-import * as SwitchPrimitive from '@rn-primitives/switch';
 import { type Ref, type ComponentRef } from 'react';
-import type { PressableProps, View } from 'react-native';
+import { Pressable, type PressableProps, type View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -98,6 +97,7 @@ export function Switch({
   defaultChecked = false,
   onCheckedChange,
   disabled = false,
+  onPress,
   onPressIn,
   onPressOut,
   onHoverIn,
@@ -117,15 +117,20 @@ export function Switch({
   const active = pressed || hovered;
 
   return (
-    <SwitchPrimitive.Root
+    <Pressable
+      role="switch"
+      aria-disabled={disabled}
       hitSlop={hasText ? undefined : 14}
       {...props}
       {...handlers}
       {...choiceAria({ label, description }, { 'aria-label': ariaLabel, accessibilityHint })}
-      checked={checked}
-      onCheckedChange={setChecked}
+      aria-checked={checked}
+      accessibilityState={{ checked, disabled }}
+      onPress={(event) => {
+        setChecked(!checked);
+        onPress?.(event);
+      }}
       disabled={disabled}
-      aria-valuetext={undefined}
       className={cn(
         'flex-row items-center gap-2.5 self-start rounded-control web:outline-none',
         'web:focus-visible:shadow-focus-accent',
@@ -152,6 +157,6 @@ export function Switch({
         <Thumb size={size} checked={checked} disabled={disabled} pressed={pressed} />
       </AnimatedView>
       <ChoiceText label={label} description={description} disabled={disabled} />
-    </SwitchPrimitive.Root>
+    </Pressable>
   );
 }

@@ -12,6 +12,6 @@ module.exports = {
     '^marked$': '<rootDir>/node_modules/marked/lib/marked.umd.js',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(@react-native|react-native|@rn-primitives|lucide-react-native|@gorhom|uniwind)[/-])',
+    'node_modules/(?!(@react-native|react-native|lucide-react-native|@gorhom|uniwind)[/-])',
   ],
 };

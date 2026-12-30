@@ -393,11 +393,10 @@ The web library is written for Tailwind CSS v4, with its tokens as CSS variables
 
 Installed with the package:
 
-| Package                                              | Why                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| `@rn-primitives/checkbox`, `@rn-primitives/switch`   | Headless behaviour and accessibility, in the manner of Radix |
-| `class-variance-authority`, `clsx`, `tailwind-merge` | Variants and class merging, as in the web library            |
-| `lucide-react-native`                                | The icons of the web library                                 |
+| Package                                              | Why                                               |
+| ---------------------------------------------------- | ------------------------------------------------- |
+| `class-variance-authority`, `clsx`, `tailwind-merge` | Variants and class merging, as in the web library |
+| `lucide-react-native`                                | The icons of the web library                      |
 
 Provided by the app:
 
