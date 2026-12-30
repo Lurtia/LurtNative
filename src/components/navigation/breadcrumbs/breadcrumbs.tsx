@@ -69,7 +69,7 @@ export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps)
   );
 }
 
-export interface BreadcrumbProps extends Omit<PressableProps, 'children'> {
+export interface BreadcrumbProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
   /** A 16px icon before the label. A crumb with no label needs an `aria-label`. */
   icon?: ReactNode;

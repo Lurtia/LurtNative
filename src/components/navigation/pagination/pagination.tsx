@@ -23,7 +23,7 @@ import { paginationRange } from './pagination-range';
 /** What a pager item is: a page number or one of the arrows. */
 export type PaginationItemType = 'number' | 'previous' | 'next';
 
-export interface PaginationItemProps extends Omit<PressableProps, 'children'> {
+export interface PaginationItemProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
   /** The Figma `Type` property. @default 'number' */
   type?: PaginationItemType;
@@ -165,7 +165,7 @@ export function Pagination({
   const size =
     room === undefined
       ? wanted
-      : Math.min(wanted, Math.floor((room - gapSize * (slots - 1)) / slots));
+      : Math.max(0, Math.min(wanted, Math.floor((room - gapSize * (slots - 1)) / slots)));
   const step = size + gapSize;
 
   // What the slots said last, to know which way the numbers are moving and which

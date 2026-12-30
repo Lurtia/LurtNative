@@ -87,6 +87,8 @@ export function FloatingActionButton({
     onHoverIn,
     onHoverOut,
   });
+  // Expo's types have `hovered` in it and React Native's do not.
+  const state = { pressed, hovered };
   const looks = buttonLooks[variant];
   const look = disabled
     ? looks.disabled
@@ -145,7 +147,8 @@ export function FloatingActionButton({
               transform: [{ scale: pressed && !reduced ? 0.96 : 1 }],
             },
             stateTransition(boxProperties, pressed),
-            style as object,
+            // An animated component takes no function, so it is called here.
+            typeof style === 'function' ? style(state) : style,
           ]}
         >
           {renderIcon(icon, { size: sizing.icon, color: ink })}

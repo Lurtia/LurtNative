@@ -105,13 +105,13 @@ export function AppBar({
             accessibilityElementsHidden={waits}
             importantForAccessibility={waits ? 'no-hide-descendants' : 'auto'}
           >
-            <AnimatedView key={title} {...fade()}>
+            <AnimatedView key={`title ${title}`} {...fade()}>
               <Heading level="h5" numberOfLines={1}>
                 {title}
               </Heading>
             </AnimatedView>
             {subtitle !== undefined && (
-              <AnimatedView key={subtitle} {...fade()}>
+              <AnimatedView key={`subtitle ${subtitle}`} {...fade()}>
                 <Text size="sm" tone="muted" numberOfLines={1}>
                   {subtitle}
                 </Text>
