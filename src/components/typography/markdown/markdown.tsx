@@ -188,9 +188,10 @@ function link(token: Tokens.Link, key: number, options: Options) {
 
 function Picture({ token, options }: { token: Tokens.Image; options: Options }) {
   const url = safeUrl(decodeEntities(token.href));
-  const [failed, setFailed] = useState(false);
+  // The address that failed: another one in the same place is tried.
+  const [failed, setFailed] = useState<string>();
   const alt = decodeEntities(token.text);
-  if (!url || failed || (options.allowImage && !options.allowImage(url))) {
+  if (!url || failed === url || (options.allowImage && !options.allowImage(url))) {
     return (
       <Text size="md">
         <MarkdownLink href={url || undefined} onLinkPress={options.onLinkPress}>
@@ -201,7 +202,7 @@ function Picture({ token, options }: { token: Tokens.Image; options: Options }) 
   }
   const Own = options.components?.img;
   if (Own) return <Own src={url} alt={alt} title={token.title ?? undefined} />;
-  return <MarkdownImage src={url} alt={alt} onError={() => setFailed(true)} />;
+  return <MarkdownImage key={url} src={url} alt={alt} onError={() => setFailed(url)} />;
 }
 
 /** The image a token is, one in a link of its own included. */
