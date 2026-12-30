@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Button } from '../../forms/button';
 import { Picker, type PickerProps } from './picker';
@@ -19,6 +19,11 @@ function Example(props: Partial<PickerProps<boolean>>) {
   );
 }
 
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => jest.useRealTimers());
+
+const closed = () => act(async () => jest.runAllTimers());
+
 const open = () => fireEvent.press(screen.getByRole('button', { name: 'Label' }));
 const search = (text: string) => fireEvent.changeText(screen.getByPlaceholderText('Search…'), text);
 const option = (name: string) => screen.queryByRole(/^(radio|checkbox|menuitem|button)$/, { name });
@@ -30,9 +35,12 @@ test('picks one and closes', async () => {
   await open();
 
   await fireEvent.press(screen.getByText('Bug'));
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  // Not while the popup is still on its way out: iOS could not open a dialog then.
+  expect(onValueChange).not.toHaveBeenCalled();
+  await closed();
 
   expect(onValueChange).toHaveBeenCalledWith('bug');
-  expect(onOpenChange).toHaveBeenLastCalledWith(false);
 });
 
 test('picks several and stays open', async () => {
@@ -66,6 +74,8 @@ test('offers to create what it did not find', async () => {
   await search('Chore');
 
   await fireEvent.press(screen.getByText('Create “Chore”'));
+  expect(onCreate).not.toHaveBeenCalled();
+  await closed();
 
   expect(onCreate).toHaveBeenCalledWith('Chore');
 });

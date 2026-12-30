@@ -26,6 +26,7 @@ import { matches, toSections, type SelectOptions } from '../../forms/select/opti
 import { Text } from '../../typography/text';
 import { Floating } from '../popover/floating';
 import type { Align, Placement } from '../popover/place';
+import { afterClose } from '../shared/after-close';
 import { Toggle, useDisclosure } from '../shared/toggle';
 import { useSheetOnPhones } from '../sheet/sheet-on-phones';
 import {
@@ -64,7 +65,11 @@ export interface PickerProps<Multiple extends boolean | undefined = false> {
   value?: Held<Multiple>;
   /** The value picked at first. */
   defaultValue?: Held<Multiple>;
-  /** Called as an option is picked: with its value, or with all the picked ones. */
+  /**
+   * Called as an option is picked: with its value, or with all the picked ones.
+   * With one to pick on a wide screen, once the popup has closed, so that it can
+   * open a dialog.
+   */
   onValueChange?: (value: Picked<Multiple>) => void;
   open?: boolean;
   /** @default false */
@@ -97,7 +102,8 @@ export interface PickerProps<Multiple extends boolean | undefined = false> {
   resultsMessage?: (count: number) => string;
   /**
    * Offers to create what a search did not find, and is called with the text.
-   * Add the new option, and pick it, yourself.
+   * Add the new option, and pick it, yourself. Where picking closes the popup on
+   * a wide screen, once it has closed.
    */
   onCreate?: (text: string) => void;
   /** The text of the create row. @default (text) => `Create “${text}”` */
@@ -173,8 +179,10 @@ export function Picker<Multiple extends boolean | undefined = false>({
   const [value, setValue] = useControllableState<string | readonly string[] | null>(
     valueProp as string | readonly string[] | null | undefined,
     (defaultValue as string | readonly string[] | null | undefined) ?? null,
-    onValueChange as ((next: string | readonly string[] | null) => void) | undefined,
+    undefined,
   );
+  // Told apart from `setValue`, for it may have to wait for the popup to be gone.
+  const report = onValueChange as ((next: string | readonly string[]) => void) | undefined;
   const sheet = useSheetOnPhones(sheetOnPhones);
   const muted = useColor('text-muted');
   const accent = useColor('accent');
@@ -224,21 +232,27 @@ export function Picker<Multiple extends boolean | undefined = false>({
   }, [open, loading, search, count, resultsMessage, emptyMessage]);
 
   const pick = (item: PickerOption) => {
-    if (!several) {
-      setValue(item.value);
-      setOpen(false);
+    if (several) {
+      const next = values.includes(item.value)
+        ? values.filter((other) => other !== item.value)
+        : [...values, item.value];
+      setValue(next);
+      report?.(next);
       return;
     }
-    setValue(
-      values.includes(item.value)
-        ? values.filter((other) => other !== item.value)
-        : [...values, item.value],
-    );
+    setValue(item.value);
+    setOpen(false);
+    afterClose(!sheet, report && (() => report(item.value)));
   };
   const create = () => {
-    onCreate?.(search);
+    const text = search;
     setQuery('');
-    if (!several) setOpen(false);
+    if (several) {
+      onCreate?.(text);
+      return;
+    }
+    setOpen(false);
+    afterClose(!sheet, onCreate && (() => onCreate(text)));
   };
 
   const Input = sheet && Platform.OS !== 'web' ? SheetInput : TextInput;
