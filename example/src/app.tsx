@@ -1,0 +1,52 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { LurtProvider, useThemeName } from '@lurtia/lurt-native';
+import { useFonts } from 'expo-font';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { BackHandler, View } from 'react-native';
+import { Uniwind } from 'uniwind';
+
+import '../global.css';
+import './quiet';
+import { useShowcaseParams } from './params';
+import { Showcase } from './showcase';
+import { Storybook } from './storybook';
+
+export default function App() {
+  const [fontsLoaded] = useFonts({
+    'Inter-Regular': Inter_400Regular,
+    'Inter-Medium': Inter_500Medium,
+    'Inter-SemiBold': Inter_600SemiBold,
+  });
+  const params = useShowcaseParams();
+  const theme = useThemeName();
+  // Opened or closed by hand; until then, as the link says.
+  const [pressed, setStorybook] = useState<boolean | null>(null);
+  const storybook = pressed ?? params.open === 'storybook';
+
+  useEffect(() => {
+    if (params.theme) Uniwind.setTheme(params.theme);
+  }, [params.theme]);
+
+  useEffect(() => {
+    if (!storybook) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      setStorybook(false);
+      return true;
+    });
+    return () => back.remove();
+  }, [storybook]);
+
+  return (
+    <LurtProvider toast={{ position: 'bottom-center' }}>
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      <View className="flex-1 bg-bg">
+        {!fontsLoaded ? null : storybook ? (
+          <Storybook onClose={() => setStorybook(false)} />
+        ) : (
+          <Showcase params={params} onStorybook={() => setStorybook(true)} />
+        )}
+      </View>
+    </LurtProvider>
+  );
+}
