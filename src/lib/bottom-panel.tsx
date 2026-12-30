@@ -27,6 +27,7 @@ import { durations } from '../theme/tokens';
 import { useColor } from '../theme/use-theme';
 import { cn } from './cn';
 import { springs, timing } from './motion';
+import { popupEdge } from './popup-edge';
 import { useViewport, ViewportContext } from './windowed';
 
 /** From this width the sheet keeps to the middle instead of spanning the screen. */
@@ -57,7 +58,10 @@ function Background({ style, floating }: BottomSheetBackgroundProps & { floating
   return (
     <View
       style={style}
-      className={cn('bg-surface-raised shadow-soft-6', floating ? 'rounded-xl' : 'rounded-t-xl')}
+      className={cn(
+        'bg-surface-raised shadow-soft-6',
+        floating ? cn('rounded-xl', popupEdge) : 'rounded-t-xl dark:border-t dark:border-divider',
+      )}
     />
   );
 }

@@ -26,6 +26,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, springs, timing } from '../../../lib/motion';
+import { popupEdge } from '../../../lib/popup-edge';
 import { present } from '../../../lib/present';
 import { Spinner } from '../../../lib/spinner';
 import { durations } from '../../../theme/tokens';
@@ -294,7 +295,10 @@ export function ToastCard({
             testID="toast"
             onLayout={(event) => onHeight(id, event.nativeEvent.layout.height)}
             onAccessibilityEscape={dismiss}
-            className="flex-row items-center gap-3 rounded-xl bg-surface-raised py-3 pe-3.5 ps-4 shadow-soft-4"
+            className={cn(
+              'flex-row items-center gap-3 rounded-xl bg-surface-raised py-3 pe-3.5 ps-4 shadow-soft-4',
+              popupEdge,
+            )}
             style={{
               transitionProperty: ['height'],
               transitionDuration: reduced ? 0 : durations.base,

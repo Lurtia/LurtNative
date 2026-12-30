@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { durations, easings } from '../theme/tokens';
 import { AnimatedView } from './animated';
 import { cn } from './cn';
+import { popupEdge } from './popup-edge';
 import { useKeyboardHeight } from './use-keyboard-height';
 import { useViewport, ViewportContext } from './windowed';
 
@@ -195,6 +196,7 @@ function Panel({
         }}
         className={cn(
           'absolute rounded-xl bg-surface-raised p-surface shadow-elevation-4',
+          popupEdge,
           className,
         )}
         style={[
