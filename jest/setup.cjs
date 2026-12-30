@@ -9,6 +9,7 @@ jest.mock('react-native-reanimated', () => {
     cubicBezier: mock.cubicBezier ?? (() => ({})),
     useReducedMotion: mock.useReducedMotion ?? (() => false),
     useFrameCallback: mock.useFrameCallback ?? (() => ({ setActive: () => {} })),
+    LayoutAnimationConfig: mock.LayoutAnimationConfig ?? (({ children }) => children),
   };
 });
 jest.mock(
