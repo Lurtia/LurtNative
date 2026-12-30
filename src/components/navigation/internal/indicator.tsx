@@ -1,5 +1,5 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, { type AnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { cn } from '../../../lib/cn';
 
@@ -12,10 +12,11 @@ export function Indicator({
   className,
   testID,
 }: {
-  style: AnimatedStyle<ViewStyle>;
+  style: ViewStyle | null;
   className: string;
   testID?: string;
 }) {
+  if (!style) return null;
   return (
     // Left to right whatever the app is: it is placed by measured coordinates.
     <View aria-hidden pointerEvents="none" style={styles.layer}>

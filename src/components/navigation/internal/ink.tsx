@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { cubicBezier } from 'react-native-reanimated';
+import { cubicBezier, FadeIn, ReduceMotion } from 'react-native-reanimated';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { durations, easings, type ColorToken } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
+import { bezier, type Duration } from '../../../lib/motion';
 
 const curve = (ease: keyof typeof easings) =>
   cubicBezier(...(easings[ease] as unknown as [number, number, number, number]));
@@ -19,10 +20,14 @@ const late = curve('exit');
  * indicator arrives, and turns back at once when it leaves, so that nothing
  * vanishes on the way.
  */
-export function inkTransition(active: boolean, properties: string[] = ['color', 'opacity']) {
+export function inkTransition(
+  active: boolean,
+  properties: string[] = ['color', 'opacity'],
+  duration: Duration = 'base',
+) {
   return {
     transitionProperty: properties,
-    transitionDuration: active ? durations.base : durations.quick,
+    transitionDuration: active ? durations[duration] : durations.quick,
     transitionTimingFunction: active ? late : standard,
   } as object;
 }
@@ -34,12 +39,15 @@ export function InkIcon({
   color,
   activeColor,
   active,
+  duration,
 }: {
   icon: ReactNode;
   size: number;
   color: ColorToken;
   activeColor: ColorToken;
   active: boolean;
+  /** The one of the indicator it keeps step with. */
+  duration?: Duration;
 }) {
   const rest = useColor(color);
   const on = useColor(activeColor);
@@ -51,12 +59,14 @@ export function InkIcon({
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
-      <AnimatedView style={[{ opacity: active ? 0 : 1 }, inkTransition(active)]}>
+      <AnimatedView
+        style={[{ opacity: active ? 0 : 1 }, inkTransition(active, ['opacity'], duration)]}
+      >
         {renderIcon(icon, { size, color: rest })}
       </AnimatedView>
       <AnimatedView
         className="absolute"
-        style={[{ opacity: active ? 1 : 0 }, inkTransition(active)]}
+        style={[{ opacity: active ? 1 : 0 }, inkTransition(active, ['opacity'], duration)]}
       >
         {renderIcon(icon, { size, color: on })}
       </AnimatedView>
@@ -73,6 +83,7 @@ export function WeightText({
   active,
   className,
   activeClassName,
+  duration,
 }: {
   children: ReactNode;
   active: boolean;
@@ -80,6 +91,7 @@ export function WeightText({
   className: string;
   /** The semibold text style and the colour while active. */
   activeClassName: string;
+  duration?: Duration;
 }) {
   return (
     <View className="max-w-full">
@@ -88,7 +100,7 @@ export function WeightText({
         className={cn('text-center', activeClassName)}
         style={[
           { includeFontPadding: false, opacity: active ? 1 : 0 },
-          inkTransition(active, ['opacity']),
+          inkTransition(active, ['opacity'], duration),
         ]}
       >
         {children}
@@ -101,7 +113,7 @@ export function WeightText({
         className={cn('absolute inset-x-0 text-center', className)}
         style={[
           { includeFontPadding: false, opacity: active ? 0 : 1 },
-          inkTransition(active, ['opacity']),
+          inkTransition(active, ['opacity'], duration),
         ]}
       >
         {children}
@@ -109,3 +121,9 @@ export function WeightText({
     </View>
   );
 }
+
+/** For what joins a row: it fades in once the others have made some room. */
+export const appear = FadeIn.duration(durations.quick)
+  .delay(durations.instant)
+  .easing(bezier('enter'))
+  .reduceMotion(ReduceMotion.Never);

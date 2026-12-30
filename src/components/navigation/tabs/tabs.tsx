@@ -34,7 +34,7 @@ import { useControllableState } from '../../../lib/use-controllable-state';
 import { durations, type ColorToken } from '../../../theme/tokens';
 import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
-import { InkIcon, inkTransition } from '../internal/ink';
+import { appear, InkIcon, inkTransition } from '../internal/ink';
 import { useIndicator, type Box } from '../internal/use-indicator';
 
 /** The Figma `Style` of the tabs. */
@@ -288,7 +288,7 @@ export function Tab({
   return (
     <AnimatedView
       layout={layout()}
-      entering={fade('base').entering}
+      entering={appear}
       exiting={fade('base').exiting}
       onLayout={list.measure(value)}
     >

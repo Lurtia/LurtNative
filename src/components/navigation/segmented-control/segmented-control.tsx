@@ -16,7 +16,7 @@ import { fade, layout, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
-import { InkIcon, inkTransition } from '../internal/ink';
+import { appear, InkIcon, inkTransition } from '../internal/ink';
 import { useIndicator } from '../internal/use-indicator';
 
 /** Segments are 24, 32 or 40px high. */
@@ -191,7 +191,7 @@ export function Segment({
   return (
     <AnimatedView
       layout={layout()}
-      entering={fade('base').entering}
+      entering={appear}
       exiting={fade('base').exiting}
       onLayout={control.measure(value)}
       // Segments that hug their label move to a new row before they shrink.
