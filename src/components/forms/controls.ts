@@ -12,3 +12,4 @@ export * from './toggle';
 export * from './slider';
 export * from './tags-input';
 export * from './combobox';
+export * from './date-picker';

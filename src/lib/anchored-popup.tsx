@@ -41,6 +41,10 @@ export interface AnchoredPopupProps {
   /** Stays at the top while the rest scrolls. */
   header?: ReactNode;
   className?: string;
+  /** In place of the width of what it opens from. */
+  width?: number | undefined;
+  /** The most it may be high. @default 400 */
+  maxHeight?: number | undefined;
   children: ReactNode;
 }
 
@@ -69,7 +73,16 @@ function transition(open: boolean, reduced: boolean) {
   } as object;
 }
 
-function Panel({ open, onOpenChange, anchor, header, className, children }: AnchoredPopupProps) {
+function Panel({
+  open,
+  onOpenChange,
+  anchor,
+  header,
+  className,
+  width: ownWidth,
+  maxHeight = tallest,
+  children,
+}: AnchoredPopupProps) {
   const root = useRef<ComponentRef<typeof View>>(null);
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
@@ -125,7 +138,7 @@ function Panel({ open, onOpenChange, anchor, header, className, children }: Anch
     const limit = chosen === null ? Math.max(room.bottom, room.top) : room[side];
 
     const widest = screen.width - insets.left - insets.right - margin * 2;
-    const width = Math.min(Math.max(at.width, narrowest), widest);
+    const width = Math.min(ownWidth ?? Math.max(at.width, narrowest), widest);
     // Centred on the field, but never past an edge.
     const left = Math.min(
       Math.max(at.x + (at.width - width) / 2, insets.left + margin),
@@ -151,7 +164,7 @@ function Panel({ open, onOpenChange, anchor, header, className, children }: Anch
           {
             left,
             width,
-            maxHeight: Math.max(0, Math.min(tallest, limit)),
+            maxHeight: Math.max(0, Math.min(maxHeight, limit)),
             transformOrigin: side === 'bottom' ? 'top' : 'bottom',
             opacity: shown ? 1 : 0,
             transform: [
