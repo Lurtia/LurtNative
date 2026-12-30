@@ -1,5 +1,12 @@
 import { X } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import {
+  isValidElement,
+  useContext,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
@@ -7,9 +14,11 @@ import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition } from '../../../lib/motion';
+import { RevealContext } from '../../../lib/reveal';
 import { Spinner } from '../../../lib/spinner';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useColor } from '../../../theme/use-theme';
+import { Avatar } from '../../data/avatar';
 import { Text } from '../../typography/text';
 import { IconButton } from '../button/icon-button';
 
@@ -66,6 +75,9 @@ function Row({ item, onPick }: { item: Suggestion; onPick: (key: string) => void
         >
           {typeof item.icon === 'string' ? (
             <Text size="lg">{item.icon}</Text>
+          ) : isValidElement(item.icon) && item.icon.type === Avatar ? (
+            // It has a size and a colour of its own, which are not those of an icon.
+            item.icon
           ) : (
             renderIcon(item.icon, { size: 16, color })
           )}
@@ -108,6 +120,9 @@ export function SuggestionMenu({
 }: SuggestionMenuProps) {
   const color = useColor('text-muted');
   useAnnouncement(open, announcement);
+  const list = useRef<ComponentRef<typeof View>>(null);
+  const tall = useRef(0);
+  const reveal = useContext(RevealContext);
 
   return (
     <AutoHeight>
@@ -116,6 +131,12 @@ export function SuggestionMenu({
           entering={motion.entering}
           exiting={motion.exiting}
           className="border-t border-divider px-1 pb-1"
+          ref={list}
+          onLayout={(event) => {
+            const { height } = event.nativeEvent.layout;
+            reveal?.(list.current, height - tall.current);
+            tall.current = height;
+          }}
         >
           <View className="flex-row items-center justify-between ps-3">
             <Text
