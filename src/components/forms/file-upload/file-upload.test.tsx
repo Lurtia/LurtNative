@@ -63,7 +63,7 @@ test('shows how an upload is going, with cancel and retry', async () => {
     <FileUpload value={[pdf]} getFileState={() => ({ status: 'uploading', progress: 50 })} />,
   );
 
-  expect(screen.getByRole('progressbar', { name: 'a.pdf' })).toHaveProp('accessibilityValue', {
+  expect(screen.getByRole('progressbar', { name: 'a.pdf' })).toHaveAccessibilityValue({
     min: 0,
     max: 100,
     now: 50,

@@ -18,6 +18,7 @@ import { IconSwap } from '../../../lib/icon-swap';
 import { fade, layout, moveTransition, usePresenceMotion } from '../../../lib/motion';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useColor } from '../../../theme/use-theme';
+import { ProgressBar } from '../../feedback/progress';
 import { Text } from '../../typography/text';
 import { IconButton } from '../button';
 import { formatFileSize } from './files';
@@ -146,19 +147,8 @@ export function FileRow({
         ) : null}
         <LayoutAnimationConfig skipEntering>
           {uploading ? (
-            <AnimatedView
-              entering={motion.entering}
-              exiting={motion.exiting}
-              accessibilityRole="progressbar"
-              accessible
-              aria-label={name}
-              accessibilityValue={{ min: 0, max: 100, now: percent }}
-              className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-surface-raised"
-            >
-              <AnimatedView
-                className="h-full rounded-full bg-accent"
-                style={[{ width: `${share}%` }, moveTransition(['width'], 'base', reduced)]}
-              />
+            <AnimatedView entering={motion.entering} exiting={motion.exiting}>
+              <ProgressBar value={percent} aria-label={name} className="mt-0.5" />
             </AnimatedView>
           ) : null}
         </LayoutAnimationConfig>
