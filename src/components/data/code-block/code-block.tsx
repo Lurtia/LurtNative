@@ -11,7 +11,7 @@ import { fade, usePresenceMotion } from '../../../lib/motion';
 import { PillTabs } from '../../../lib/pill-tabs';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useControllableState } from '../../../lib/use-controllable-state';
-import { textStyles } from '../../../theme/tokens';
+import { durations, textStyles } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { Swap } from '../../forms/button/button-slot';
 import { IconButton } from '../../forms/button/icon-button';
@@ -97,6 +97,8 @@ const colors: Record<TokenKind, string> = {
 /** How long "Copied" stays. */
 const COPIED_MS = 2000;
 const swap = fade('quick', 'fast');
+// The new code waits for the old to fade: two texts in one place cannot be read.
+const arrive = fade('quick', 'fast').entering.delay(durations.fast);
 const lineStyle = {
   fontSize: textStyles['code-sm'].fontSize,
   lineHeight: 22,
@@ -308,7 +310,7 @@ export function CodeBlock({
             <AutoHeight>
               <AnimatedView
                 key={active.value}
-                entering={switched ? swap.entering : undefined}
+                entering={switched ? arrive : undefined}
                 exiting={swap.exiting}
               >
                 <Code
