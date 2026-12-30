@@ -7,6 +7,7 @@ import { BackHandler, View } from 'react-native';
 import { Uniwind } from 'uniwind';
 
 import '../global.css';
+import { FormsScreen } from './forms/screen';
 import './quiet';
 import { useShowcaseParams } from './params';
 import { Showcase } from './showcase';
@@ -23,6 +24,8 @@ export default function App() {
   // Opened or closed by hand; until then, as the link says.
   const [pressed, setStorybook] = useState<boolean | null>(null);
   const storybook = pressed ?? params.open === 'storybook';
+  const [chosen, setForms] = useState<boolean | null>(null);
+  const forms = chosen ?? params.screen === 'forms';
 
   useEffect(() => {
     if (params.theme) Uniwind.setTheme(params.theme);
@@ -43,8 +46,14 @@ export default function App() {
       <View className="flex-1 bg-bg">
         {!fontsLoaded ? null : storybook ? (
           <Storybook onClose={() => setStorybook(false)} />
+        ) : forms ? (
+          <FormsScreen params={params} onBack={() => setForms(false)} />
         ) : (
-          <Showcase params={params} onStorybook={() => setStorybook(true)} />
+          <Showcase
+            params={params}
+            onStorybook={() => setStorybook(true)}
+            onForms={() => setForms(true)}
+          />
         )}
       </View>
     </LurtProvider>
