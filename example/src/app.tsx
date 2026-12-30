@@ -8,6 +8,7 @@ import { Uniwind } from 'uniwind';
 
 import '../global.css';
 import './quiet';
+import { NavigationHost } from './navigation';
 import { useShowcaseParams } from './params';
 import { Showcase } from './showcase';
 import { Storybook } from './storybook';
@@ -44,7 +45,9 @@ export default function App() {
         {!fontsLoaded ? null : storybook ? (
           <Storybook onClose={() => setStorybook(false)} />
         ) : (
-          <Showcase params={params} onStorybook={() => setStorybook(true)} />
+          <NavigationHost open={params.open}>
+            <Showcase params={params} onStorybook={() => setStorybook(true)} />
+          </NavigationHost>
         )}
       </View>
     </LurtProvider>

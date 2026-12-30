@@ -24,6 +24,7 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
+import { NavigationEntry } from './navigation';
 import type { ShowcaseParams } from './params';
 
 const fruit = [
@@ -381,6 +382,7 @@ export function Showcase({
             </View>
           ))}
         </View>
+        <NavigationEntry />
       </View>
     </ScrollView>
   );
