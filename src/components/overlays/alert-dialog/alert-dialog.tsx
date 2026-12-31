@@ -209,7 +209,7 @@ export function AlertDialogContent({
   ...props
 }: AlertDialogContentProps) {
   const dialog = useAlertDialog('AlertDialogContent');
-  const sheet = useSheetOnPhones(sheetOnPhones);
+  const sheet = useSheetOnPhones(sheetOnPhones, dialog.open);
   const { open, setOpen } = dialog;
   const centered = layout === 'centered';
   const busy = pending || dialog.working;

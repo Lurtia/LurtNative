@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 /** A narrower window is a phone, as below `sm` in the web library. */
@@ -24,10 +24,20 @@ export function SheetOnPhonesProvider({ enabled = true, children }: SheetOnPhone
 
 /**
  * Whether a popup is a sheet here: asked for, by its own prop before the
- * provider, and on a phone.
+ * provider, and on a phone. Decided as the popup opens: a window that turns or is
+ * resized under an open one does not swap it for the other, which would lose what
+ * is typed in it.
  */
-export function useSheetOnPhones(own: boolean | undefined) {
+export function useSheetOnPhones(own: boolean | undefined, open = false) {
   const inherited = useContext(SheetOnPhonesContext);
   const { width } = useWindowDimensions();
-  return (own ?? inherited) && width < phoneWidth;
+  const narrow = width < phoneWidth;
+  const [state, setState] = useState({ open, held: open ? narrow : null });
+  if (state.open !== open) {
+    // Latched as it opens, and kept after it closes, for the way out.
+    setState({ open, held: open ? narrow : state.held });
+  }
+  // What has never been open follows the window.
+  const phone = state.held === null || (open && !state.open) ? narrow : state.held;
+  return (own ?? inherited) && phone;
 }

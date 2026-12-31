@@ -125,7 +125,7 @@ export function ModalContent({
   ...props
 }: ModalContentProps) {
   const modal = useModal('ModalContent');
-  const sheet = useSheetOnPhones(sheetOnPhones);
+  const sheet = useSheetOnPhones(sheetOnPhones, modal.open);
   const danger = useColor('danger');
   const close = () => modal.setOpen(false);
 

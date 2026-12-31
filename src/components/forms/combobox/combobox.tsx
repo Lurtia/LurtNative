@@ -225,7 +225,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
 
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const [focused, setFocused] = useState(false);
-  const asSheet = useSheetOnPhones(sheetOnPhones);
+  const asSheet = useSheetOnPhones(sheetOnPhones, open);
   const control = useFieldControl({
     name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error }),

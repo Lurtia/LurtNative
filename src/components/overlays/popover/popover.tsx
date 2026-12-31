@@ -107,7 +107,7 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps) {
   const popover = usePopover('PopoverContent');
-  const sheet = useSheetOnPhones(sheetOnPhones);
+  const sheet = useSheetOnPhones(sheetOnPhones, popover.open);
   const close = () => popover.setOpen(false);
   const label = ariaLabel ?? readText(title);
 
