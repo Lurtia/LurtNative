@@ -87,8 +87,13 @@ export const tagInks: Record<TagTone, Ink> = {
   },
 };
 
-export const tagSizes: Record<TagSize, { text: string; icon: number; slop: number }> = {
-  sm: { text: 'text-label-xs', icon: 12, slop: 16 },
-  md: { text: 'text-label-sm', icon: 14, slop: 15 },
-  lg: { text: 'text-label-md', icon: 16, slop: 14 },
+export const tagSizes: Record<
+  TagSize,
+  { text: string; icon: number; slop: number; edge: string; reach: string }
+> = {
+  // `edge` takes the X over the end padding of the chip and `reach` gives the
+  // room back inside it: a `hitSlop` does not reach past the box around a button.
+  sm: { text: 'text-label-xs', icon: 12, slop: 16, edge: '-ms-1 -me-1.5', reach: 'ps-1 pe-1.5' },
+  md: { text: 'text-label-sm', icon: 14, slop: 15, edge: '-ms-1 -me-2', reach: 'ps-1 pe-2' },
+  lg: { text: 'text-label-md', icon: 16, slop: 14, edge: '-ms-1 -me-2.5', reach: 'ps-1 pe-2.5' },
 };

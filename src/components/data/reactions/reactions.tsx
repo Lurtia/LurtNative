@@ -269,45 +269,55 @@ export function Reactions({
 
   return (
     <>
-      <TagGroup aria-label={text.group} {...props} role="group" className={cn('gap-1', className)}>
-        {reactions.map(({ emoji, count, reacted = false, users }) => (
-          <Pill
-            key={emoji}
-            emoji={emoji}
-            count={count}
-            reacted={reacted}
-            disabled={disabled}
-            readOnly={readOnly}
-            label={text.reaction(emoji, count, users?.length ? text.names(users) : '')}
-            onPress={() => press(emoji)}
-          />
-        ))}
-        {readOnly ? null : (
-          <AnimatedPressable
-            key="add"
-            accessibilityRole="button"
-            aria-label={text.add}
-            accessibilityState={{ disabled, expanded: open }}
-            aria-expanded={open}
-            disabled={disabled}
-            hitSlop={{ top: 9, bottom: 9 }}
-            onPress={() => setOpen(true)}
-            {...add.handlers}
-            className={cn(
-              pill,
-              'w-8.5 justify-center',
-              disabled
-                ? 'bg-disabled-bg'
-                : add.pressed || add.hovered || open
-                  ? 'bg-row-hover'
-                  : 'bg-row',
-            )}
-            style={stateTransition(['backgroundColor'], add.pressed)}
-          >
-            <SmilePlus size={16} color={muted} />
-          </AnimatedPressable>
-        )}
-      </TagGroup>
+      {/* A `hitSlop` does not reach past the parent, so the row has that room inside
+          it, taken back outside so that nothing around it moves. */}
+      <View pointerEvents="box-none" className="-my-[9px]">
+        <TagGroup
+          aria-label={text.group}
+          {...props}
+          pointerEvents="box-none"
+          role="group"
+          className={cn('gap-1 py-[9px]', className)}
+        >
+          {reactions.map(({ emoji, count, reacted = false, users }) => (
+            <Pill
+              key={emoji}
+              emoji={emoji}
+              count={count}
+              reacted={reacted}
+              disabled={disabled}
+              readOnly={readOnly}
+              label={text.reaction(emoji, count, users?.length ? text.names(users) : '')}
+              onPress={() => press(emoji)}
+            />
+          ))}
+          {readOnly ? null : (
+            <AnimatedPressable
+              key="add"
+              accessibilityRole="button"
+              aria-label={text.add}
+              accessibilityState={{ disabled, expanded: open }}
+              aria-expanded={open}
+              disabled={disabled}
+              hitSlop={{ top: 9, bottom: 9 }}
+              onPress={() => setOpen(true)}
+              {...add.handlers}
+              className={cn(
+                pill,
+                'w-8.5 justify-center',
+                disabled
+                  ? 'bg-disabled-bg'
+                  : add.pressed || add.hovered || open
+                    ? 'bg-row-hover'
+                    : 'bg-row',
+              )}
+              style={stateTransition(['backgroundColor'], add.pressed)}
+            >
+              <SmilePlus size={16} color={muted} />
+            </AnimatedPressable>
+          )}
+        </TagGroup>
+      </View>
       {readOnly ? null : (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent title={text.add}>

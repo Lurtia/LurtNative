@@ -125,7 +125,12 @@ export function TagPill({
         )}
       </AnimatedView>
       {removable ? (
-        <AnimatedView entering={swap.entering} exiting={swap.exiting} layout={layout('quick')}>
+        <AnimatedView
+          entering={swap.entering}
+          exiting={swap.exiting}
+          layout={layout('quick')}
+          className={cn('self-stretch', sizing.edge)}
+        >
           <Pressable
             accessibilityRole="button"
             aria-label={name ? `${removeLabel} ${name}` : removeLabel}
@@ -136,7 +141,7 @@ export function TagPill({
             onPress={remove}
             onPressIn={() => setPressed(true)}
             onPressOut={() => setPressed(false)}
-            className="items-center justify-center rounded-control"
+            className={cn('flex-1 items-center justify-center rounded-control', sizing.reach)}
           >
             <X size={sizing.icon} color={color} />
           </Pressable>
