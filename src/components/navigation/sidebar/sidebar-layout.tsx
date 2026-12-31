@@ -1,6 +1,8 @@
 import {
   useContext,
   useEffect,
+  useEffectEvent,
+  useRef,
   useState,
   type ReactNode,
   type ComponentRef,
@@ -85,6 +87,17 @@ export function SidebarLayout({
         : withSpring(to, shown ? springs.open : springs.close),
     );
   }, [shown, swipes, reduced, progress]);
+
+  // Docked beside the page, it is no longer an open drawer: a window that narrows
+  // again does not bring it back over the page unasked.
+  const wasDrawer = useRef(drawer);
+  const dock = useEffectEvent(() => {
+    if (open) setOpen(false);
+  });
+  useEffect(() => {
+    if (wasDrawer.current && !drawer) dock();
+    wasDrawer.current = drawer;
+  }, [drawer]);
 
   // It would lie over the drawer.
   useEffect(() => {
