@@ -455,7 +455,7 @@ function Block({
         <Text
           size="xs"
           weight="semibold"
-          numberOfLines={1}
+          numberOfLines={short ? 1 : 2}
           maxFontSizeMultiplier={1.2}
           className={ink}
         >
@@ -780,7 +780,7 @@ export function EventCalendar({
             </AutoHeight>
           </View>
         </GestureDetector>
-        <Collapse open={view === 'month'}>
+        <Collapse open={view === 'month'} gap={12}>
           <View className="gap-2">
             <Text
               size="sm"
