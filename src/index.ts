@@ -25,6 +25,7 @@ export * from './components/data/collapsible';
 export * from './components/data/color-dot';
 export * from './components/data/data-table';
 export * from './components/data/divider';
+export * from './components/data/event-calendar';
 export * from './components/data/filter-bar';
 export * from './components/data/list';
 export * from './components/data/reactions';
