@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useContext } from 'react';
 import { Keyboard, Pressable, ScrollView } from 'react-native';
+import * as SafeAreaContext from 'react-native-safe-area-context';
 
 import { RevealContext } from '../../../lib/reveal';
 import { Text } from '../../typography/text';
@@ -52,4 +53,36 @@ test('scrolls by what an editor grew once the keyboard would cover it', async ()
   await grow();
   expect(scrollTo).toHaveBeenLastCalledWith({ y: 32, animated: true });
   jest.useRealTimers();
+});
+
+const content = () => screen.getByTestId('scroll').props.contentContainerStyle;
+
+test('adds the insets to the padding of its content', async () => {
+  jest
+    .spyOn(SafeAreaContext, 'useSafeAreaInsets')
+    .mockReturnValue({ top: 59, bottom: 34, left: 10, right: 10 });
+  const { rerender } = await render(
+    <KeyboardAwareScrollView testID="scroll" contentContainerStyle={{ padding: 16 }} />,
+  );
+  expect(content()).toMatchObject({
+    paddingTop: 75,
+    paddingBottom: 50,
+    paddingLeft: 26,
+    paddingRight: 26,
+  });
+
+  await rerender(
+    <KeyboardAwareScrollView
+      testID="scroll"
+      edges={['bottom']}
+      contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingStart: 20 }}
+    />,
+  );
+  expect(content()).toMatchObject({
+    paddingTop: 4,
+    paddingBottom: 34,
+    paddingLeft: 20,
+    paddingRight: 12,
+  });
+  expect(content()).not.toHaveProperty('paddingStart');
 });
