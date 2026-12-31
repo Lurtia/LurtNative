@@ -12,6 +12,7 @@ import { fade, layout as layoutMotion } from '../../../lib/motion';
 import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
+import { useLiveRegion } from '../../../lib/use-announcement';
 import { Text } from '../../typography/text';
 import { FieldContext } from './field-context';
 
@@ -95,6 +96,8 @@ function Message({
   const color = useColor(disabled ? 'disabled-text' : token);
   const Icon = icons[state];
   const text = typeof children === 'string' ? children : undefined;
+  // A count that moves as one types is not news each time.
+  useLiveRegion(state === 'default' || text === undefined ? undefined : text);
 
   return (
     <AnimatedView

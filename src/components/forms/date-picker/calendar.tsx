@@ -10,6 +10,7 @@ import { cn } from '../../../lib/cn';
 import { bezier, fade, moveTransition, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { durations } from '../../../theme/tokens';
+import { useLiveRegion } from '../../../lib/use-announcement';
 import { Text } from '../../typography/text';
 import { Button } from '../button/button';
 import { IconButton } from '../button/icon-button';
@@ -309,6 +310,7 @@ export function Calendar(props: CalendarProps) {
     new Intl.DateTimeFormat(locale, options);
   const title = formatter({ month: 'long', year: 'numeric' }).format(fromDay(firstOfMonth(month)));
   const weekday = formatter({ weekday: 'short' });
+  useLiveRegion(title, false);
   const number = new Intl.NumberFormat(locale);
   const full = formatter({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const weeks = weeksOf(month, weekStartsOn);
