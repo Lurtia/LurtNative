@@ -136,9 +136,9 @@ const swap = fade('quick', 'fast');
 const turn = fade('quick', 'fast').entering.delay(durations.instant);
 
 const pill = 'min-h-6.5 flex-row items-center rounded-control';
-// What is pressed is taller than the pill, 40px: a `hitSlop` does not reach past
+// What is pressed is taller than the pill, 44px: a `hitSlop` does not reach past
 // the box around a button. The row takes the room back outside.
-const target = 'py-[7px]';
+const target = 'py-[9px]';
 
 function Pill({
   emoji,
@@ -272,7 +272,7 @@ export function Reactions({
 
   return (
     <>
-      <View pointerEvents="box-none" className={readOnly ? undefined : '-my-[7px]'}>
+      <View pointerEvents="box-none" className={readOnly ? undefined : '-my-[9px]'}>
         <TagGroup
           aria-label={text.group}
           {...props}
@@ -302,7 +302,7 @@ export function Reactions({
               disabled={disabled}
               onPress={() => setOpen(true)}
               {...add.handlers}
-              className={target}
+              className={cn(target, 'px-[5px]')}
             >
               <AnimatedView
                 className={cn(

@@ -331,3 +331,12 @@ test('puts the keyboard away as the drawer opens', async () => {
   await fireEvent.press(item('Open sidebar'));
   expect(dismiss).toHaveBeenCalledTimes(1);
 });
+
+test('does not bring the drawer back over a window that was wide in between', async () => {
+  const onOpenChange = jest.fn();
+  windowOf(390);
+  const view = await render(<Screen defaultOpen onOpenChange={onOpenChange} />);
+  windowOf(900);
+  await view.rerender(<Screen defaultOpen onOpenChange={onOpenChange} />);
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+});

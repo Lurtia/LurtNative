@@ -48,6 +48,7 @@ export function PaginationItem({
   ...props
 }: PaginationItemProps) {
   const color = useColor(disabled ? 'disabled-text' : 'text');
+  const reduced = useReducedMotion();
   const { pressed, hovered, handlers } = usePressState(props);
   const Arrow = type === 'previous' ? ChevronLeft : type === 'next' ? ChevronRight : null;
 
@@ -55,7 +56,7 @@ export function PaginationItem({
     <AnimatedPressable
       role="button"
       aria-label={type === 'previous' ? 'Previous page' : type === 'next' ? 'Next page' : undefined}
-      hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
+      hitSlop={4}
       {...props}
       {...handlers}
       disabled={disabled}
@@ -63,7 +64,7 @@ export function PaginationItem({
       className={cn('items-center justify-center overflow-hidden rounded-control', className)}
       style={[
         { width: size, height: size },
-        moveTransition(['width', 'height'], 'base', false),
+        moveTransition(['width', 'height'], 'base', reduced),
         props.style,
       ]}
     >

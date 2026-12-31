@@ -87,6 +87,13 @@ export const tagInks: Record<TagTone, Ink> = {
   },
 };
 
+/**
+ * The room around a removable tag that still counts as its X, which is 44pt with
+ * it. The boxes that hold the tag need it too: a touch outside a box that cuts
+ * its content never gets to what is within.
+ */
+export const tagReach = { top: 10, bottom: 10, right: 11 } as const;
+
 export const tagSizes: Record<
   TagSize,
   { text: string; icon: number; slop: number; edge: string; reach: string }

@@ -3,8 +3,10 @@ import { useWindowDimensions, View, type ViewProps } from 'react-native';
 
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
+import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { Button } from '../../forms/button/button';
 import { Text } from '../../typography/text';
 import { Floating } from '../popover/floating';
@@ -87,25 +89,29 @@ export function ActionSheetContent({
     <ActionSheetContext value={sheet}>
       <CloseContext value={close}>
         <View {...props} role="menu" aria-label={label} className={cn('gap-1', className)}>
-          {present(title) || present(description) ? (
-            <View className="items-center gap-0.5 border-b border-divider px-3.5 pt-1 pb-3">
-              {present(title) ? (
-                <Text
-                  size="md"
-                  weight="semibold"
-                  accessibilityRole="header"
-                  className="text-center"
-                >
-                  {title}
-                </Text>
-              ) : null}
-              {present(description) ? (
-                <Text size="sm" tone="muted" className="text-center">
-                  {description}
-                </Text>
-              ) : null}
+          <Collapse open={present(title) || present(description)} gap={4}>
+            <View className="gap-0.5 border-b border-divider px-3.5 pt-1 pb-3">
+              <Collapse open={present(title)}>
+                <Crossfade swapKey={textKey(title)}>
+                  <Text
+                    size="md"
+                    weight="semibold"
+                    accessibilityRole="header"
+                    className="text-center"
+                  >
+                    {title}
+                  </Text>
+                </Crossfade>
+              </Collapse>
+              <Collapse open={present(description)} gap={2}>
+                <Crossfade swapKey={textKey(description)}>
+                  <Text size="sm" tone="muted" className="text-center">
+                    {description}
+                  </Text>
+                </Crossfade>
+              </Collapse>
             </View>
-          ) : null}
+          </Collapse>
           {children}
         </View>
       </CloseContext>

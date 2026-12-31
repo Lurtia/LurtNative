@@ -151,3 +151,12 @@ test('closes an open row when another one is touched', async () => {
   await fireEvent(screen.getByTestId('second'), 'touchStart');
   expect(opened).toHaveBeenLastCalledWith(null);
 });
+
+test('makes a row that is not pressed an element that holds its actions', async () => {
+  await render(
+    <SwipeableRow trailingActions={[{ label: 'Archive', onPress: () => {} }]}>
+      <ListItem title="Mail" testID="row" />
+    </SwipeableRow>,
+  );
+  expect(screen.getByTestId('row')).toHaveProp('accessible', true);
+});

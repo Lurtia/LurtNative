@@ -300,11 +300,13 @@ function Panel({
   const count = sections.reduce((total, section) => total + section.commands.length, 0);
   const title = emptyTitle(search);
 
-  // Once it is drawn, or Android does not bring the keyboard up.
+  // Once it is drawn, or Android does not bring the keyboard up. Also when it is
+  // opened again while on its way out, which keeps it mounted.
   useEffect(() => {
+    if (!open) return;
     const timer = setTimeout(() => input.current?.focus(), 60);
     return () => clearTimeout(timer);
-  }, []);
+  }, [open]);
 
   const where = step?.label;
   useEffect(() => {

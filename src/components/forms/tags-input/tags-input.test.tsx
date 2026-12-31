@@ -67,7 +67,7 @@ test('picks from the suggestions that match', async () => {
   await fireEvent(input(), 'focus');
   await type('a');
   await placePopup();
-  await fireEvent.press(screen.getByRole('checkbox', { name: 'Ash' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ash' }));
 
   expect(onValueChange).toHaveBeenCalledWith(['Ash']);
 });

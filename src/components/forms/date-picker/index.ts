@@ -1,5 +1,6 @@
 export {
   Calendar,
+  type CalendarBaseProps,
   type CalendarOptions,
   type CalendarProps,
   type RangeCalendarProps,

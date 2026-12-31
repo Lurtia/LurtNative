@@ -13,8 +13,11 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { AnimatedView } from '../../../lib/animated';
+import { Collapse } from '../../../lib/collapse';
 import { timing } from '../../../lib/motion';
+import { useScreenReader } from '../../../lib/use-screen-reader';
 import { Spinner } from '../../feedback/spinner';
+import { Button } from '../../forms/button/button';
 import { Frame, useList, type PullProps } from './list';
 import { judgePull, pullDistance, threshold } from './pull';
 
@@ -23,7 +26,15 @@ const circle = 40;
 // Built here, as the worklets of the gesture cannot call the helper.
 const settle = timing('base');
 
-export function GesturePull({ refreshing, onRefresh, disabled, children }: PullProps) {
+export function GesturePull({
+  refreshing,
+  onRefresh,
+  refreshLabel,
+  disabled,
+  children,
+}: PullProps) {
+  // TalkBack cannot pull: the gesture is ours, and no list offers it to it.
+  const reader = useScreenReader();
   const reduced = useReducedMotion();
   const { offset, ref } = useList(children);
   // How far down the circle is, from just above the list.
@@ -107,6 +118,13 @@ export function GesturePull({ refreshing, onRefresh, disabled, children }: PullP
   return (
     <GestureDetector gesture={pan}>
       <Frame
+        header={
+          <Collapse open={reader}>
+            <Button variant="ghost" disabled={disabled || refreshing} onPress={onRefresh}>
+              {refreshLabel}
+            </Button>
+          </Collapse>
+        }
         indicator={
           <AnimatedView
             testID="pull-indicator"

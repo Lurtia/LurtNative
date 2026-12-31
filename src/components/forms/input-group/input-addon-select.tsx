@@ -64,7 +64,7 @@ export function InputAddonSelect({
     onValueChange as (next: string | null) => void,
   );
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
-  const asSheet = useSheetOnPhones(sheetOnPhones);
+  const asSheet = useSheetOnPhones(sheetOnPhones, open);
   const reduced = useReducedMotion();
   const trigger = useRef<ComponentRef<typeof View>>(null);
   const { pressed, handlers } = usePressState();

@@ -19,6 +19,11 @@ export interface PullToRefreshProps {
   label?: string;
   /** Said as it ends. @default 'Updated' */
   doneLabel?: string;
+  /**
+   * On Android with TalkBack, which cannot pull, the button above the list.
+   * @default 'Refresh'
+   */
+  refreshLabel?: string;
   /** A `ScrollView`, `FlatList` or `SectionList`: what takes a `refreshControl`. */
   children: ReactElement<{ refreshControl?: ReactElement<RefreshControlProps> }>;
 }
@@ -37,6 +42,7 @@ export function PullToRefresh({
   disabled = false,
   label = 'Refreshing',
   doneLabel = 'Updated',
+  refreshLabel = 'Refresh',
   children,
 }: PullToRefreshProps) {
   const [busy, setBusy] = useState(false);
@@ -75,7 +81,12 @@ export function PullToRefresh({
 
   const Pull = Platform.OS === 'android' ? GesturePull : NativePull;
   return (
-    <Pull refreshing={refreshing} onRefresh={refresh} disabled={disabled}>
+    <Pull
+      refreshing={refreshing}
+      onRefresh={refresh}
+      refreshLabel={refreshLabel}
+      disabled={disabled}
+    >
       {children as List}
     </Pull>
   );

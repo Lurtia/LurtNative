@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
+import { choiceRole } from '../../../lib/choice-role';
 import { cn } from '../../../lib/cn';
 import { fade, layout, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
@@ -82,12 +83,9 @@ function Row({
   const marked = selected && !multiple;
   return (
     <AnimatedPressable
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ checked: selected, disabled: off }}
-      aria-checked={selected}
-      aria-disabled={off}
+      {...choiceRole(multiple ? 'checkbox' : 'radio', selected, off)}
       // Left unset, or Pressable would write it over the state above.
       disabled={disabled ? true : undefined}
       onPress={() => {

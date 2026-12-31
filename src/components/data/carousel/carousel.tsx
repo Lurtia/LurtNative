@@ -30,6 +30,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AnimatedText } from '../../../lib/animated';
+import { useScreenReader } from '../../../lib/use-screen-reader';
 import { cn } from '../../../lib/cn';
 import { Collapse } from '../../../lib/collapse';
 import { fade, timing } from '../../../lib/motion';
@@ -198,6 +199,7 @@ export function Carousel({
   const at = useRef({ index, interval });
   const dragged = useRef(false);
   const [settles, setSettles] = useState(0);
+  const reader = useScreenReader();
   useEffect(() => {
     if (slideWidth <= 0) return;
     const resized = at.current.interval !== interval;
@@ -216,7 +218,8 @@ export function Carousel({
   }, [index, interval, slideWidth, reduced, settles, opacity, progress]);
 
   const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!dragged.current || slideWidth <= 0) return;
+    // A screen reader scrolls with no drag to tell of it.
+    if ((!dragged.current && !reader) || slideWidth <= 0) return;
     const next = clamp(Math.round(event.nativeEvent.contentOffset.x / interval));
     dragged.current = false;
     at.current = { index: next, interval };

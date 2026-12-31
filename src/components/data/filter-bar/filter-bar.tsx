@@ -3,6 +3,7 @@ import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type ViewProps } from 'react-native';
 
+import { choiceRole } from '../../../lib/choice-role';
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, layout, stateTransition } from '../../../lib/motion';
@@ -105,11 +106,10 @@ function Option({
   const { disabled = false } = option;
   return (
     <Pressable
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityLabel={
         option.count === undefined ? option.label : `${option.label}, ${option.count}`
       }
-      accessibilityState={{ checked, disabled }}
+      {...choiceRole(multiple ? 'checkbox' : 'radio', checked, disabled)}
       disabled={disabled}
       onPress={onPress}
       className="min-h-11 flex-row items-center gap-3 rounded-lg px-3 py-2 active:bg-surface-hover"

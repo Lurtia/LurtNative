@@ -88,6 +88,7 @@ export function CarouselMarks({
   goToLabel: (slide: number) => string;
   onPick: ((index: number) => void) | undefined;
 }) {
+  const side = kind === 'dots' ? 8 : 3;
   return (
     <View
       role={onPick ? 'group' : undefined}
@@ -99,7 +100,8 @@ export function CarouselMarks({
     >
       <Growing
         keys={keys}
-        gap={6}
+        // Dots that are picked stand 24pt apart, the least a target may.
+        gap={onPick && kind === 'dots' ? 16 : 6}
         render={(_, at) =>
           onPick ? (
             <Pressable
@@ -107,8 +109,8 @@ export function CarouselMarks({
               aria-label={goToLabel(at + 1)}
               accessibilityState={{ selected: at === index }}
               aria-selected={at === index}
-              // Marks stand too close for a wider target: it only grows up and down.
-              hitSlop={{ top: 10, bottom: 10, left: 3, right: 3 }}
+              // Marks stand too close for a wider target than half the gap.
+              hitSlop={{ top: 10, bottom: 10, left: side, right: side }}
               onPress={() => onPick(at)}
               className="h-6 justify-center"
             >

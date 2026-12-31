@@ -3,6 +3,7 @@ import { Pressable, type PressableProps, type View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
+import { choiceRole } from '../../../lib/choice-role';
 import { cn } from '../../../lib/cn';
 import { moveTransition, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
@@ -68,9 +69,7 @@ export function Radio({
       {...props}
       {...handlers}
       {...choiceAria({ label, description }, { 'aria-label': ariaLabel, accessibilityHint })}
-      accessibilityRole="radio"
-      accessibilityState={{ checked, disabled }}
-      aria-checked={checked}
+      {...choiceRole('radio', checked, disabled)}
       disabled={disabled}
       onPress={(event) => {
         if (!checked) group?.onValueChange(value);

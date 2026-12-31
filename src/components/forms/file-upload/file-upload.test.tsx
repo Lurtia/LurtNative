@@ -107,3 +107,11 @@ test('writes sizes and progress the way it is told to', async () => {
   );
   expect(screen.getByText('50 z 100')).toBeOnTheScreen();
 });
+
+test('brings in a button that a row gets later, as the others come in', async () => {
+  const { rerender } = await render(<FileRow name="a.pdf" />);
+  await rerender(<FileRow name="a.pdf" status="done" onRemove={() => {}} />);
+  let node = screen.getByRole('button', { name: 'Remove a.pdf' }).parent;
+  while (node && !node.props.exiting) node = node.parent;
+  expect(node?.props.entering).toBeDefined();
+});

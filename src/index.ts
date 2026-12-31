@@ -50,6 +50,7 @@ export {
   type IconButtonProps,
 } from './components/forms/button';
 export { Checkbox, type CheckboxProps, type CheckboxSize } from './components/forms/checkbox';
+export type { ChoiceTextProps } from './components/forms/choice/choice-text';
 export type { FieldProps, FieldSize } from './components/forms/field';
 export * from './components/forms/editor';
 export * from './components/forms/markdown-editor';
@@ -73,6 +74,7 @@ export * from './components/overlays/sheet';
 export { WindowHost, type WindowHostProps } from './components/overlays/shared/window-host';
 export * from './components/typography/text';
 export { cn } from './lib/cn';
+export { keepsOwnLook } from './lib/icon';
 export { bezier, fade, layout, movement, timing, type Duration, type Ease } from './lib/motion';
 export * from './theme/tokens';
 export { useColor, useThemeName } from './theme/use-theme';

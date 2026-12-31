@@ -7,6 +7,7 @@ import { cn } from '../../../lib/cn';
 import { fade } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { useLiveRegion } from '../../../lib/use-announcement';
 import { Text } from '../../typography/text';
 import { CheckboxGroupContext, type CheckboxGroupLayout } from './checkbox-group-context';
 
@@ -65,6 +66,7 @@ export function CheckboxGroup({
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const invalid = present(error);
   const tone = disabled ? 'disabled' : 'default';
+  useLiveRegion(invalid && typeof error === 'string' ? error : undefined);
   const [locked, setLocked] = useState<string[]>([]);
   const lock = useCallback((entry: string) => {
     setLocked((all) => [...all, entry]);

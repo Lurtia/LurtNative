@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { ScrollView, TextInput } from 'react-native';
+import { Dimensions, ScrollView, TextInput } from 'react-native';
 
 import { placePopup } from '../../../test/popup';
 import { TimeField } from './time-field';
@@ -197,4 +197,13 @@ test('turns a wheel back from a value the app does not take', async () => {
   expect(offsets).toHaveLength(2);
   expect(offsets[1]).not.toBe(offsets[0]);
   scrollTo.mockRestore();
+});
+
+test('takes sheetOnPhones as the other fields do', async () => {
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
+  await render(<TimeField label="Pick-up" sheetOnPhones defaultOpen />);
+  expect(screen.getByTestId('sheet-swipe-away', { includeHiddenElements: true })).toBeTruthy();
+  jest.restoreAllMocks();
 });

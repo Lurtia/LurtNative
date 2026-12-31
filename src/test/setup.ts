@@ -10,3 +10,6 @@ jest.mock('uniwind', () => ({
   ...jest.requireActual('uniwind'),
   useCSSVariable: () => undefined,
 }));
+// Tests ask for the roles of checkboxes and radio buttons, which iOS shows as buttons.
+// `lib/choice-role.test.tsx` checks what a device gets.
+jest.mock('../lib/native-roles', () => ({ choicesAreButtons: () => false }));
