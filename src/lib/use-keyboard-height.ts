@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-/** The height of the keyboard, so that what is at the bottom can stay above it. */
+/**
+ * How far up from the bottom of the screen the keyboard reaches, so that what is
+ * at the bottom can stay above it. `0` while there is none.
+ */
 export function useKeyboardHeight() {
+  const insets = useSafeAreaInsets();
   // It may be up already: a list that opens from the next field is told nothing.
   const [height, setHeight] = useState(() => Keyboard.metrics()?.height ?? 0);
   useEffect(() => {
@@ -23,5 +28,6 @@ export function useKeyboardHeight() {
       hide.remove();
     };
   }, []);
-  return height;
+  // Android measures its keyboard from the top of the navigation bar.
+  return height > 0 && Platform.OS === 'android' ? height + insets.bottom : height;
 }
