@@ -2,7 +2,7 @@ import SmilePlus from 'lucide-react-native/icons/face-slightly-smiling-plus';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, Text as RNText, View } from 'react-native';
 
-import { AnimatedPressable, AnimatedText } from '../../../lib/animated';
+import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
@@ -136,6 +136,9 @@ const swap = fade('quick', 'fast');
 const turn = fade('quick', 'fast').entering.delay(durations.instant);
 
 const pill = 'min-h-6.5 flex-row items-center rounded-control';
+// What is pressed is taller than the pill, 40px: a `hitSlop` does not reach past
+// the box around a button. The row takes the room back outside.
+const target = 'py-[7px]';
 
 function Pill({
   emoji,
@@ -203,13 +206,13 @@ function Pill({
       accessibilityState={{ selected: reacted, disabled }}
       aria-selected={reacted}
       disabled={disabled}
-      hitSlop={{ top: 9, bottom: 9 }}
       onPress={onPress}
       {...press.handlers}
-      className={box}
-      style={stateTransition(['backgroundColor'], press.pressed)}
+      className={target}
     >
-      {content}
+      <AnimatedView className={box} style={stateTransition(['backgroundColor'], press.pressed)}>
+        {content}
+      </AnimatedView>
     </AnimatedPressable>
   );
 }
@@ -269,15 +272,13 @@ export function Reactions({
 
   return (
     <>
-      {/* A `hitSlop` does not reach past the parent, so the row has that room inside
-          it, taken back outside so that nothing around it moves. */}
-      <View pointerEvents="box-none" className="-my-[9px]">
+      <View pointerEvents="box-none" className={readOnly ? undefined : '-my-[7px]'}>
         <TagGroup
           aria-label={text.group}
           {...props}
           pointerEvents="box-none"
           role="group"
-          className={cn('gap-1 py-[9px]', className)}
+          className={cn('gap-1', !readOnly && 'gap-y-0', className)}
         >
           {reactions.map(({ emoji, count, reacted = false, users }) => (
             <Pill
@@ -299,21 +300,24 @@ export function Reactions({
               accessibilityState={{ disabled, expanded: open }}
               aria-expanded={open}
               disabled={disabled}
-              hitSlop={{ top: 9, bottom: 9 }}
               onPress={() => setOpen(true)}
               {...add.handlers}
-              className={cn(
-                pill,
-                'w-8.5 justify-center',
-                disabled
-                  ? 'bg-disabled-bg'
-                  : add.pressed || add.hovered || open
-                    ? 'bg-row-hover'
-                    : 'bg-row',
-              )}
-              style={stateTransition(['backgroundColor'], add.pressed)}
+              className={target}
             >
-              <SmilePlus size={16} color={muted} />
+              <AnimatedView
+                className={cn(
+                  pill,
+                  'w-8.5 justify-center',
+                  disabled
+                    ? 'bg-disabled-bg'
+                    : add.pressed || add.hovered || open
+                      ? 'bg-row-hover'
+                      : 'bg-row',
+                )}
+                style={stateTransition(['backgroundColor'], add.pressed)}
+              >
+                <SmilePlus size={16} color={muted} />
+              </AnimatedView>
             </AnimatedPressable>
           )}
         </TagGroup>
