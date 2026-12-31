@@ -217,10 +217,10 @@ Without Expo, leave out `useFonts` and the font imports: the linked fonts are th
 The components draw with native modules and ship ES modules, which Jest does not load as they are. `withLurt` adds what it takes to the app's own config: mocks of Reanimated, Worklets, Gesture Handler, the safe area and the bottom sheet, the transforms and the module paths. It needs Jest and the Testing Library:
 
 ```sh
-npx expo install jest-expo jest @testing-library/react-native test-renderer
+npx expo install expo-asset jest-expo jest @testing-library/react-native test-renderer
 ```
 
-Without Expo, install `@react-native/jest-preset` in place of `jest-expo`.
+Without Expo, leave out `expo-asset` and install `@react-native/jest-preset` in place of `jest-expo`.
 
 ```js
 // jest.config.js
@@ -230,6 +230,8 @@ module.exports = withLurt({ preset: 'jest-expo' }); // without Expo: '@react-nat
 ```
 
 A sheet is rendered only while it is open, and theme colours are those of the default theme.
+
+On an iOS device, checkboxes, radio buttons, segments and the options of lists are buttons, `selected` or `checked`, as iOS has no role of their own for them. With `withLurt` they keep the `checkbox` and `radio` roles in tests, so the same queries work for both platforms. A test that drives a device, such as with Maestro or Detox, sees buttons.
 
 A sheet, and the list of a `Combobox` or a `TagsInput`, is drawn by the provider and not where it is written, so it sees only the contexts from around `LurtProvider`. Put your own providers, such as those of a store or of translations, above it. `ClipboardProvider` and `FilePickerProvider` reach into a sheet from wherever they are. Where a context has to stay around one screen, such as the navigation of that screen, put `<WindowHost toasts={false}>` around it, under the provider: its sheets and lists then come up within that screen.
 
@@ -277,7 +279,9 @@ State works controlled or uncontrolled, as on the web: `value` / `defaultValue` 
 
 ### Style, size and large text
 
-The components take `className`, `style` and `ref`. `style` and `ref` go on the outermost view, and on the text input itself where there is one to type in. A control has a minimum height rather than a fixed one, so that it can grow with the system's text size: set `min-h-*` to change it. `buttonVariants`, `iconButtonVariants` and `choiceChipVariants` give the classes of those boxes, without their text.
+The components that draw a view of their own take `className`, `style` and `ref`; `Field`, `InputAddon`, the password meters, `SheetContent`, menu items, `Picker` and `CommandPalette` take no `ref`, and providers and roots such as `Sheet` and `Modal` take none of the three. `style` and `ref` go on the outermost view, and on the text input itself where there is one to type in. A control has a minimum height rather than a fixed one, so that it can grow with the system's text size: set `min-h-*` to change it. `buttonVariants`, `iconButtonVariants` and `choiceChipVariants` give the classes of those boxes, without their text.
+
+An icon of a row or a button takes its size and colour from the place it is in. A component of your own that keeps its own look there, such as one around a `ColorDot`, says so once with `keepsOwnLook(MyDot)`.
 
 Text follows the system's size. Where there is no room to grow, as in `BottomNavigation`, `Sidebar`, `Pagination`, the month title of a calendar or the label of a `FloatingActionButton`, it stops at 1.2 to 1.4 times.
 
@@ -400,10 +404,11 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 ## Differences from the web library
 
 - A screen has no hover, so components answer to presses. Small controls take a touch of at least 44px.
-- These web components are not here: `Tooltip`, `HoverCard`, `ContextMenu`, `NavigationMenu`, `SplitButton`, `DockedDrawer`, `ResizeHandle`, `TabLinks`, `KeyboardKey`, `Form`, `Dropzone`, `FileRowList`, `TimeSlot` (give a `TimePicker` its `slots`), `Presence` and `useIndicator`.
+- These web components are not here: `Tooltip`, `HoverCard`, `ContextMenu`, `NavigationMenu`, `SplitButton`, `DockedDrawer`, `ResizeHandle`, `TabLinks`, `KeyboardKey`, `Link`, `SearchButton`, `SwatchPicker`, `Form`, `Dropzone`, `FileRowList`, `TimeSlot` (give a `TimePicker` its `slots`), `Presence` and `useIndicator`.
 - `onValueChange`, `onCheckedChange`, `onOpenChange` and the like get the new value only: there is no `eventDetails`, so no `cancel()`. To turn a change down, control the value and leave it as it is.
 - `render`, which most web components take, is only on `Text`, `Heading`, `Stack`, `Grid`, `Container`, `CollapsibleTrigger` and the triggers and close buttons of the overlays.
-- `BarChart` and `LineChart` have no `categoryLabel`, `keepMounted` is only on `TabsPanel` and `CollapsiblePanel`, and `headingLevel` only on `Markdown`.
+- `BarChart` and `LineChart` have no `categoryLabel`, `keepMounted` is only on `TabsPanel`, `Collapsible` and `CollapsiblePanel`, and `headingLevel` only on `Markdown`.
+- Also missing: `pointLabel` and `seriesLabel` of `ScatterChart`, `smallStep` and `largeStep` of `NumberInput`, `dividers`, `hotkey` and `groupLabelVariant` of `CommandPalette`, `labelVariant` of `SidebarGroup` and `dividers` of `SidebarNav`.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
 - `FileUpload` and `PictureField` pick from the camera, the photo library or the files instead of taking drops, and their value is a `PickedFile` (`uri`, `name`, `size`, `mimeType`) rather than a `File`.
