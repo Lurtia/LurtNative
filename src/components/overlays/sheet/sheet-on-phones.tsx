@@ -1,5 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
+
+import { durations } from '../../../theme/tokens';
 
 /** A narrower window is a phone, as below `sm` in the web library. */
 const phoneWidth = 640;
@@ -37,7 +39,13 @@ export function useSheetOnPhones(own: boolean | undefined, open = false) {
     // Latched as it opens, and kept after it closes, for the way out.
     setState({ open, held: open ? narrow : state.held });
   }
-  // What has never been open follows the window.
+  // Once it is gone it follows the window again, as what has a closed look must.
+  const leaving = !open && state.held !== null;
+  useEffect(() => {
+    if (!leaving) return;
+    const gone = setTimeout(() => setState({ open: false, held: null }), durations.slow);
+    return () => clearTimeout(gone);
+  }, [leaving]);
   const phone = state.held === null || (open && !state.open) ? narrow : state.held;
   return (own ?? inherited) && phone;
 }
