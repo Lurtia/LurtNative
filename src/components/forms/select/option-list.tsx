@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
+import { choiceRole } from '../../../lib/choice-role';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition } from '../../../lib/motion';
@@ -65,11 +66,8 @@ function Option({
 
   return (
     <AnimatedPressable
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityLabel={item.label}
-      accessibilityState={{ checked: selected, disabled }}
-      aria-checked={selected}
-      aria-disabled={disabled}
+      {...choiceRole(multiple ? 'checkbox' : 'radio', selected, disabled)}
       disabled={disabled}
       onPress={() => onPick(item.value)}
       onPressIn={() => setPressed(true)}

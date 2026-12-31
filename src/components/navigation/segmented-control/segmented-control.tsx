@@ -19,6 +19,7 @@ import {
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
+import { choiceRole } from '../../../lib/choice-role';
 import { cn } from '../../../lib/cn';
 import { textRuns } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
@@ -226,10 +227,7 @@ export function Segment({
         hitSlop={{ top: sizing.slop, bottom: sizing.slop }}
         {...props}
         {...handlers}
-        accessibilityRole="radio"
-        accessibilityState={{ checked: active, disabled }}
-        aria-checked={active}
-        aria-disabled={disabled}
+        {...choiceRole('radio', active, disabled)}
         disabled={disabled}
         onPress={(event) => {
           onPress?.(event);
