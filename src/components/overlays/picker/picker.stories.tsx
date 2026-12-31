@@ -10,7 +10,15 @@ const options = [
   { value: 'design', label: 'Design', unavailable: 'Ask the design team' },
 ];
 
-function Example({ multiple, sheetOnPhones }: { multiple: boolean; sheetOnPhones: boolean }) {
+function Example({
+  multiple,
+  sheetOnPhones,
+  searchable = true,
+}: {
+  multiple: boolean;
+  sheetOnPhones: boolean;
+  searchable?: boolean;
+}) {
   return (
     <Picker
       key={String(multiple)}
@@ -18,6 +26,7 @@ function Example({ multiple, sheetOnPhones }: { multiple: boolean; sheetOnPhones
       options={options}
       multiple={multiple}
       sheetOnPhones={sheetOnPhones}
+      searchable={searchable}
       onCreate={() => {}}
       trigger={
         <Button size="md" variant="secondary">
@@ -31,7 +40,7 @@ function Example({ multiple, sheetOnPhones }: { multiple: boolean; sheetOnPhones
 const meta = {
   title: 'Overlays/Picker',
   component: Example,
-  args: { multiple: true, sheetOnPhones: true },
+  args: { multiple: true, sheetOnPhones: true, searchable: true },
 } satisfies Meta<typeof Example>;
 
 export default meta;
