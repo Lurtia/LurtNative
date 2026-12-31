@@ -23,7 +23,7 @@ function Example({ count, ...props }: Omit<TabsProps, 'children'> & { count: num
   );
 }
 
-const tab = (name: string) => screen.getByRole('tab', { name });
+const tab = (name: string) => screen.getByRole('button', { name });
 
 /** The selection moves a frame after the removal. */
 const nextFrame = () =>

@@ -185,13 +185,13 @@ test('previews the text and keeps it', async () => {
     />,
   );
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Preview' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Preview' }));
   expect(screen.getByText('Nothing to preview')).toBeOnTheScreen();
   expect(onModeChange).toHaveBeenCalledWith('preview');
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Write' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Write' }));
   await type('hi');
-  await fireEvent.press(screen.getByRole('tab', { name: 'Preview' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Preview' }));
   expect(screen.getByText('Preview of hi')).toBeOnTheScreen();
 });
 

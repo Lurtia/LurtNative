@@ -34,6 +34,7 @@ import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
 import { appear, InkIcon, WeightText } from '../internal/ink';
 import { useIndicator, type Box } from '../internal/use-indicator';
+import { tabRole } from '../internal/tab-role';
 import { useSelection } from '../internal/use-selection';
 import { ActionIcon } from './action-icon';
 
@@ -340,7 +341,7 @@ export function BottomNavigationItem({
       <Pressable
         {...props}
         {...handlers}
-        accessibilityRole="tab"
+        accessibilityRole={tabRole}
         accessibilityLabel={ariaLabel ?? text}
         accessibilityState={{ selected: active, disabled }}
         aria-selected={active}

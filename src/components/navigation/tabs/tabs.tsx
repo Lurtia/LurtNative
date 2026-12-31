@@ -38,6 +38,7 @@ import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
 import { appear, InkIcon, inkTransition } from '../internal/ink';
 import { useIndicator, type Box } from '../internal/use-indicator';
+import { tabRole } from '../internal/tab-role';
 import { useSelection } from '../internal/use-selection';
 
 /** The Figma `Style` of the tabs. */
@@ -319,7 +320,7 @@ export function Tab({
         hitSlop={{ top: 4, bottom: 4 }}
         {...props}
         {...handlers}
-        accessibilityRole="tab"
+        accessibilityRole={tabRole}
         accessibilityState={{ selected: active, disabled }}
         aria-selected={active}
         aria-disabled={disabled}

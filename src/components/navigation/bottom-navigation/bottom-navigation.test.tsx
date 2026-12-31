@@ -24,7 +24,7 @@ function Example(props: Omit<BottomNavigationProps, 'children'>) {
   );
 }
 
-const tab = (name: string) => screen.getByRole('tab', { name });
+const tab = (name: string) => screen.getByRole('button', { name });
 
 test.each(['tiles', 'dock', 'line'] as const)(
   'selects a destination in the %s bar',

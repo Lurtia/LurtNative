@@ -60,7 +60,7 @@ test.each(['pill', 'underline'] as const)('%s tabs grow with their labels', asyn
     </Tabs>,
   );
 
-  grows(screen.getByRole('tab', { name: 'Overview' }).props.className);
+  grows(screen.getByRole('button', { name: 'Overview' }).props.className);
 });
 
 test('an addon and the room for it grow with its text', async () => {
