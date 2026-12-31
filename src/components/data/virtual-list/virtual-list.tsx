@@ -83,8 +83,16 @@ export interface VirtualListProps<Item> extends Omit<
   gap?: number;
   /** A row was pressed. */
   onAction?: (item: Item, index: number) => void;
-  /** Stays at the top while the rows scroll under it. */
+  /** Above the rows. */
   header?: ReactNode;
+  /**
+   * Whether the header stays at the top while the rows scroll under it, rather
+   * than scrolling away with them.
+   * @default true
+   */
+  stickyHeader?: boolean;
+  /** Added to the box around the header, such as another background. */
+  headerClassName?: string;
   /** Shown when there are no items. */
   empty?: ReactNode;
   actionsRef?: Ref<VirtualListActions>;
@@ -112,6 +120,8 @@ export function VirtualList<Item>({
   gap = 2,
   onAction,
   header,
+  stickyHeader = true,
+  headerClassName,
   empty,
   actionsRef,
   ref,
@@ -262,9 +272,11 @@ export function VirtualList<Item>({
         // neighbour that animates its own height.
         itemLayoutAnimation={reordered && !reduced ? layout('base') : undefined}
         ListHeaderComponent={
-          present(header) ? <View className="bg-surface-raised pb-0.5">{header}</View> : undefined
+          present(header) ? (
+            <View className={cn('bg-surface-raised pb-0.5', headerClassName)}>{header}</View>
+          ) : undefined
         }
-        stickyHeaderIndices={present(header) ? [0] : undefined}
+        stickyHeaderIndices={present(header) && stickyHeader ? [0] : undefined}
         ListEmptyComponent={
           present(empty) ? (
             <AnimatedView entering={appear.entering}>{empty}</AnimatedView>

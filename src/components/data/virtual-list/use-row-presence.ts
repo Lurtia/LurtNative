@@ -45,6 +45,12 @@ function breaks(before: readonly { key: string }[], after: readonly { key: strin
   ).length;
 }
 
+/** Whether every row is still there, together and in order, with others only around them. */
+function grewAround(before: readonly { key: string }[], after: readonly { key: string }[]) {
+  const from = after.findIndex((row) => row.key === before[0]?.key);
+  return from >= 0 && before.every((row, at) => after[from + at]?.key === row.key);
+}
+
 /**
  * The rows of a long list, with those just added marked and those just removed
  * kept for as long as their animation takes. Unlike `usePresenceList`, it does
@@ -77,13 +83,24 @@ export function useRowPresence<Item>(
         present.filter((row) => keys.has(row.key)),
         next.filter((row) => before.has(row.key)),
       );
-    const replaced = before.size > 0 && (added + removed > most || shuffled() > most);
+    // A page more, as of an endless list, leaves what is read where it was.
+    const paged = before.size > 0 && grewAround(present, next);
+    const replaced = before.size > 0 && !paged && (added + removed > most || shuffled() > most);
     const reordered = !added && !removed && next.some((row, at) => present[at]?.key !== row.key);
 
     if (replaced) {
       setState({ ...state, next: items });
     } else {
       for (const row of next) row.fresh = before.get(row.key)?.fresh ?? !before.has(row.key);
+      if (paged && added > most) {
+        // Only those next to what was there grow in: the rest are out of sight,
+        // and as many rows of no height would all be drawn at once.
+        const first = next.findIndex((row) => row.key === present[0]!.key);
+        const end = first + present.length;
+        next.forEach((row, at) => {
+          if (at < first - most || at >= end + most) row.fresh = false;
+        });
+      }
       // What left stays after the neighbour it followed.
       state.rows.forEach((row, at) => {
         if (keys.has(row.key)) return;

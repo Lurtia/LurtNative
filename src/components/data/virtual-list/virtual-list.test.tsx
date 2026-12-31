@@ -98,3 +98,37 @@ test('keeps the list it shows when another is taken back before the swap', async
   expect(screen.getByText('Item 1')).toBeOnTheScreen();
   expect(screen.queryByText('Item 1000')).toBeNull();
 });
+
+test('keeps a list that a page is added to, and fades over to another', async () => {
+  jest.useFakeTimers();
+  const page = (from: number, count: number) =>
+    Array.from({ length: count }, (_, index) => `Row ${from + index}`);
+  const { rerender } = await render(list(page(1, 8)));
+
+  await rerender(list(page(1, 28)));
+  // Already there, with no fade to wait for.
+  expect(screen.getByText('Row 9', { includeHiddenElements: true })).toBeOnTheScreen();
+
+  await rerender(list(page(100, 28)));
+  expect(screen.queryByText('Row 100', { includeHiddenElements: true })).toBeNull();
+  await act(async () => jest.advanceTimersByTime(600));
+  expect(screen.getByText('Row 100', { includeHiddenElements: true })).toBeOnTheScreen();
+});
+
+test('lets the header scroll away when it is not sticky', async () => {
+  const draw = (stickyHeader: boolean) => (
+    <VirtualList
+      testID="list"
+      items={['A']}
+      getKey={(item) => item}
+      header={<Text>Title</Text>}
+      stickyHeader={stickyHeader}
+      renderItem={(item) => <Text>{item}</Text>}
+    />
+  );
+  const { rerender } = await render(draw(true));
+  expect(screen.getByTestId('list').props.stickyHeaderIndices).toEqual([0]);
+  await rerender(draw(false));
+  expect(screen.getByTestId('list').props.stickyHeaderIndices).toEqual([]);
+  expect(screen.getByText('Title')).toBeOnTheScreen();
+});
