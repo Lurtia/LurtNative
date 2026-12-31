@@ -39,3 +39,4 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 export const Single: Story = { args: { multiple: false, sheetOnPhones: false } };
+export const WithoutSearch: Story = { args: { searchable: false } };
