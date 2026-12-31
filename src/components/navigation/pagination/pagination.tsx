@@ -56,7 +56,7 @@ export function PaginationItem({
     <AnimatedPressable
       role="button"
       aria-label={type === 'previous' ? 'Previous page' : type === 'next' ? 'Next page' : undefined}
-      hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
+      hitSlop={4}
       {...props}
       {...handlers}
       disabled={disabled}
