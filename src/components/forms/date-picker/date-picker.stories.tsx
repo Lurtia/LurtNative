@@ -26,7 +26,8 @@ export const Examples: Story = {
         isDateDisabled={(date) => date.getDay() === 0 || date.getDay() === 6}
         min={new Date()}
       />
-      <DateRangePicker label="Stay" />
+      <DateRangePicker label="Stay" clearable />
+      <DatePicker label="Reminder" clearable sheetOnPhones defaultValue={new Date()} />
       <DatePicker label="Disabled" disabled defaultValue={new Date(2026, 11, 31)} />
       <Calendar defaultValue={new Date()} />
       <Calendar mode="range" confirm />

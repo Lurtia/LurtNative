@@ -105,3 +105,25 @@ test('shows a date that is none as no date', async () => {
 
   expect(screen.getByText('December 2026')).toBeOnTheScreen();
 });
+
+test.each([
+  ['a date', <DatePicker key="one" clearable defaultValue={today} aria-label="Due" />],
+  [
+    'a range',
+    <DateRangePicker
+      key="two"
+      clearable
+      aria-label="Due"
+      defaultValue={{ start: today, end: today }}
+    />,
+  ],
+])('takes %s away with the button under the calendar', async (kind, picker) => {
+  await draw(picker);
+  await fireEvent.press(screen.getByRole('button', { name: 'Due' }));
+  await placePopup();
+
+  await press('Clear');
+  expect(screen.getByRole('button', { name: 'Due' })).toHaveAccessibilityValue({
+    text: kind === 'a date' ? 'Select a date' : 'Select dates',
+  });
+});
