@@ -163,6 +163,7 @@ function Panel({
           : null}
         <AnimatedView
           testID="popup"
+          onAccessibilityEscape={onClose}
           pointerEvents={open ? 'auto' : 'none'}
           className={cn(
             'absolute rounded-xl bg-surface-raised p-surface shadow-elevation-4',
