@@ -194,7 +194,11 @@ export function FileRow({
           </AnimatedView>
         ) : null}
         {primary ? (
-          <AnimatedView exiting={motion.exiting} layout={layout('quick')}>
+          <AnimatedView
+            entering={motion.entering}
+            exiting={motion.exiting}
+            layout={layout('quick')}
+          >
             <IconButton
               variant="ghost"
               disabled={disabled}
