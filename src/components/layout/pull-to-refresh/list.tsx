@@ -12,6 +12,8 @@ export type List = ReactElement<
 
 export interface PullProps {
   refreshing: boolean;
+  /** The name of the button that refreshes where a screen reader cannot pull. */
+  refreshLabel: string;
   onRefresh: () => void;
   disabled: boolean;
   children: List;
@@ -46,14 +48,18 @@ export function useList(children: List): {
 
 /** The list, with its indicator over it. It takes the room that the list would. */
 export function Frame({
+  header,
   indicator,
   children,
 }: {
+  /** Above the list. */
+  header?: ReactElement;
   indicator: ReactElement;
   children: ReactElement;
 }) {
   return (
     <View style={styles.frame} collapsable={false}>
+      {header}
       {children}
       {/* Clipped here, so that the shadows of the list are not. */}
       <View aria-hidden pointerEvents="none" style={styles.over}>
