@@ -15,6 +15,8 @@ import type { Align, Placement } from './place';
 
 /** The side of its trigger a floating element opens on. */
 export type OverlayPlacement = Placement;
+/** Where along its side of the trigger a popup stands. */
+export type OverlayAlign = Align;
 
 const { Context: PopoverContext, useParts: usePopover } = createDisclosure('Popover');
 

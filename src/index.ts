@@ -50,6 +50,7 @@ export {
   type IconButtonProps,
 } from './components/forms/button';
 export { Checkbox, type CheckboxProps, type CheckboxSize } from './components/forms/checkbox';
+export type { ChoiceTextProps } from './components/forms/choice/choice-text';
 export type { FieldProps, FieldSize } from './components/forms/field';
 export * from './components/forms/editor';
 export * from './components/forms/markdown-editor';

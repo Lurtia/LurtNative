@@ -46,7 +46,7 @@ export interface CalendarOptions {
   today?: Date;
 }
 
-interface CalendarBaseProps extends Omit<ViewProps, 'children'>, CalendarOptions {
+export interface CalendarBaseProps extends Omit<ViewProps, 'children'>, CalendarOptions {
   ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** `card` is a panel of its own; `plain` sits in another one. @default 'card' */
