@@ -32,6 +32,8 @@ The React Native version of [Lurt](https://github.com/Lurtia/Lurt), for iOS and 
 | `Accordion`, `Collapsible`                                  | Content that opens and closes                                       |
 | `List`, `ListSection`, `ListItem`, `SwipeableRow`           | Rows as in the system settings, with actions behind a swipe         |
 | `Table` and its parts                                       | Columns on a wide screen, cards on a phone, sorting and selection   |
+| `DataTable`                                                 | Search, filters, sorting, pages and selection; cards on a phone     |
+| `EventCalendar`                                             | Events by month or week, a swipe apart                              |
 | `VirtualList`                                               | Thousands of rows, with what comes and goes animated                |
 | `SortableList`, `SortableItem`                              | Rows reordered by dragging                                          |
 | `FilterBar`, `FilterChip`                                   | Filter chips, and a panel with every field                          |
@@ -409,6 +411,7 @@ Durations and curves are the web library's; what a finger can throw, a sheet or 
 - `render`, which most web components take, is only on `Text`, `Heading`, `Stack`, `Grid`, `Container`, `CollapsibleTrigger` and the triggers and close buttons of the overlays.
 - `BarChart` and `LineChart` have no `categoryLabel`, `keepMounted` is only on `TabsPanel`, `Collapsible` and `CollapsiblePanel`, and `headingLevel` only on `Markdown`.
 - Also missing: `pointLabel` and `seriesLabel` of `ScatterChart`, `smallStep` and `largeStep` of `NumberInput`, `dividers`, `hotkey` and `groupLabelVariant` of `CommandPalette`, `labelVariant` of `SidebarGroup` and `dividers` of `SidebarNav`.
+- `DataTable` has `onRowPress` for `onRowClick`, and sorts its cards from a row of buttons rather than a menu. `EventCalendar` has `onEventPress` for `onEventClick`; it is turned by swiping, and has no keyboard movement between days.
 - `onClick` is `onPress`, apart from `actionProps.onClick` of a toast, which keeps the web name.
 - `Sheet` is the web `Drawer` with `side="bottom"`; `Drawer` has it too.
 - `FileUpload` and `PictureField` pick from the camera, the photo library or the files instead of taking drops, and their value is a `PickedFile` (`uri`, `name`, `size`, `mimeType`) rather than a `File`.
