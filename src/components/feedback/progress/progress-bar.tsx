@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -20,6 +21,7 @@ export interface ProgressBarProps extends ViewProps {
   format?: Intl.NumberFormatOptions;
   locale?: string;
   className?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** How far something with a known length is. Name it with `aria-label`. */

@@ -79,3 +79,11 @@ test('offers to create what it did not find', async () => {
 
   expect(onCreate).toHaveBeenCalledWith('Chore');
 });
+
+test('leaves out the search field when asked to', async () => {
+  await render(<Example searchable={false} />);
+  await open();
+
+  expect(screen.getByText('Bug')).toBeOnTheScreen();
+  expect(screen.queryByPlaceholderText('Search…')).toBeNull();
+});

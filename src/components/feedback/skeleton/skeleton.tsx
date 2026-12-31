@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
@@ -28,6 +29,7 @@ export interface SkeletonProps extends Omit<ViewProps, 'children'> {
   shape?: SkeletonShape;
   /** Changes the size, such as `w-3/4`. */
   className?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**

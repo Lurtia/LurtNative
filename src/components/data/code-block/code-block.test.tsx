@@ -88,13 +88,13 @@ test('shows and copies the picked tab', async () => {
   const writeText = jest.fn();
   const onValueChange = jest.fn();
   await render(<CodeBlock tabs={tabs} writeText={writeText} onValueChange={onValueChange} />);
-  expect(screen.getByRole('tab', { name: 'npm', selected: true })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'npm', selected: true })).toBeOnTheScreen();
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'pnpm' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'pnpm' }));
   await copy();
 
   expect(onValueChange).toHaveBeenCalledWith('pnpm');
-  expect(screen.getByRole('tab', { name: 'pnpm', selected: true })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'pnpm', selected: true })).toBeOnTheScreen();
   expect(writeText).toHaveBeenCalledWith('pnpm add @lurtia/lurt-native');
 });
 

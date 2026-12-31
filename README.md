@@ -214,7 +214,13 @@ Without Expo, leave out `useFonts` and the font imports: the linked fonts are th
 
 ## Testing with Jest
 
-The components draw with native modules and ship ES modules, which Jest does not load as they are. `withLurt` adds what it takes to the app's own config: mocks of Reanimated, Worklets, Gesture Handler, the safe area and the bottom sheet, the transforms and the module paths.
+The components draw with native modules and ship ES modules, which Jest does not load as they are. `withLurt` adds what it takes to the app's own config: mocks of Reanimated, Worklets, Gesture Handler, the safe area and the bottom sheet, the transforms and the module paths. It needs Jest and the Testing Library:
+
+```sh
+npx expo install jest-expo jest @testing-library/react-native test-renderer
+```
+
+Without Expo, install `@react-native/jest-preset` in place of `jest-expo`.
 
 ```js
 // jest.config.js

@@ -114,7 +114,6 @@ function FitKeyboard() {
     (to, before) => {
       if (to !== undefined && to !== before) move?.(to, ANIMATION_SOURCE.SNAP_POINT_CHANGE);
     },
-    [turned, keyboard, detents, move],
   );
 
   useEffect(() => {
@@ -146,7 +145,6 @@ function FitKeyboard() {
       if (Math.abs(state.height - taken) < 1) return;
       keyboard?.set({ ...state, height: taken });
     },
-    [taken, keyboard],
   );
   return null;
 }

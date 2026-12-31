@@ -75,6 +75,12 @@ export interface PickerProps<Multiple extends boolean | undefined = false> {
   /** @default false */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Whether there is a field to search the options with. Without it a sheet is
+   * only as high as its list.
+   * @default true
+   */
+  searchable?: boolean;
   /** The text in the search field. It is empty each time the popup opens. */
   query?: string;
   /** Called with the new text. */
@@ -153,6 +159,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  searchable = true,
   query: queryProp,
   onQueryChange,
   filter,
@@ -200,7 +207,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
     if (open) empty();
   }, [open]);
 
-  const search = query.trim();
+  const search = searchable ? query.trim() : '';
   const all = toSections(options as SelectOptions) as PickerSection[];
   const keeps = (item: PickerOption) => {
     if (search === '' || filter === null) return true;
@@ -308,8 +315,8 @@ export function Picker<Multiple extends boolean | undefined = false>({
         <BottomPanel
           open={open}
           onOpenChange={setOpen}
-          height="85%"
-          header={field}
+          height={searchable ? '85%' : undefined}
+          header={searchable ? field : undefined}
           contentClassName={cn('px-2', className)}
         >
           <View aria-label={label} className="pt-2">
@@ -328,8 +335,8 @@ export function Picker<Multiple extends boolean | undefined = false>({
           label={label}
           role="dialog"
           className={className}
-          header={<View className="p-surface pb-1">{field}</View>}
-          contentClassName="px-2 pb-2"
+          header={searchable ? <View className="p-surface pb-1">{field}</View> : undefined}
+          contentClassName={cn('px-2 pb-2', !searchable && 'pt-2')}
         >
           {list}
         </Floating>

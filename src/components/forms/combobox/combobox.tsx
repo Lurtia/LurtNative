@@ -386,7 +386,23 @@ export function Combobox<Multiple extends boolean | undefined = true>({
           disabled={disabled}
           accessibilityRole={pickerRole}
           aria-label={control.label}
-          accessibilityValue={{ text: several ? tags.map((tag) => tag.label).join(', ') : shown }}
+          accessibilityValue={{
+            text: (several ? tags.map((tag) => tag.label).join(', ') : shown) || placeholder,
+          }}
+          // The chips are inside the pressed field, where a screen reader cannot
+          // reach their X: the field removes them itself.
+          accessibilityActions={
+            locked
+              ? []
+              : tags.map((tag) => ({
+                  name: `remove:${tag.value}`,
+                  label: `${removeLabel} ${tag.label}`,
+                }))
+          }
+          onAccessibilityAction={(event) => {
+            const { actionName } = event.nativeEvent;
+            if (actionName.startsWith('remove:')) remove(actionName.slice('remove:'.length));
+          }}
           accessibilityHint={control.hint}
           aria-expanded={open}
           onPress={() => {

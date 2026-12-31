@@ -23,8 +23,6 @@ import { durations } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
 import { Text } from '../../typography/text';
-import { Avatar } from '../avatar';
-import { ColorDot } from '../color-dot';
 import { ListRowContext } from './list-context';
 
 export interface ListProps extends ViewProps {
@@ -127,10 +125,6 @@ const swap = fade('quick', 'fast');
 // A new value waits for the old one to leave: the two would otherwise be read as one.
 const turn = fade('quick', 'fast').entering.delay(durations.fast);
 
-// An icon takes the size and colour of the row; these have their own.
-const ownSize = (leading: ReactNode) =>
-  isValidElement(leading) && (leading.type === Avatar || leading.type === ColorDot);
-
 /** One row of a `ListSection`. */
 export function ListItem({
   className,
@@ -179,12 +173,10 @@ export function ListItem({
           )}
           style={leadingColor !== undefined ? { backgroundColor: leadingColor } : undefined}
         >
-          {ownSize(leading)
-            ? leading
-            : renderIcon(leading, {
-                size: leadingColor !== undefined ? 16 : 20,
-                color: leadingColor !== undefined ? tileInk : muted,
-              })}
+          {renderIcon(leading, {
+            size: leadingColor !== undefined ? 16 : 20,
+            color: leadingColor !== undefined ? tileInk : muted,
+          })}
         </View>
       ) : null}
       <View className="min-w-0 flex-1 gap-0.5">

@@ -68,6 +68,15 @@ const cases: Record<string, Draw> = {
       Title
     </Lurt.Heading>
   ),
+  Alert: (p) => <Lurt.Alert ref={p.ref} style={p.style} title="Saved" />,
+  EmptyState: (p) => <Lurt.EmptyState ref={p.ref} style={p.style} />,
+  ProgressBar: (p) => <Lurt.ProgressBar ref={p.ref} style={p.style} aria-label="Upload" />,
+  ProgressCircle: (p) => <Lurt.ProgressCircle ref={p.ref} style={p.style} aria-label="Upload" />,
+  Skeleton: (p) => <Lurt.Skeleton ref={p.ref} style={p.style} />,
+  SkeletonContent: (p) => (
+    <Lurt.SkeletonContent ref={p.ref} style={p.style} loading={false} skeleton={null} />
+  ),
+  Spinner: (p) => <Lurt.Spinner ref={p.ref} style={p.style} />,
   KeyboardAwareScrollView: (p) => <Lurt.KeyboardAwareScrollView ref={p.ref} style={p.style} />,
   AccordionItem: (p) => (
     <Lurt.Accordion>
