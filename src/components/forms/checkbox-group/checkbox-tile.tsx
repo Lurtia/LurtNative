@@ -12,7 +12,7 @@ import { usePressState } from '../button/use-press-state';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import type { CheckboxProps } from '../checkbox/checkbox';
 import { choiceAria, ChoiceText } from '../choice/choice-text';
-import { CheckboxGroupContext, groupChoice } from './checkbox-group-context';
+import { CheckboxGroupContext, groupChoice, useLockedValue } from './checkbox-group-context';
 
 export interface CheckboxTileProps extends Omit<CheckboxProps, 'size' | 'label' | 'parent'> {
   label: ReactNode;
@@ -41,10 +41,12 @@ export function CheckboxTile({
   onHoverOut,
   'aria-label': ariaLabel,
   accessibilityHint,
+  style,
   ...props
 }: CheckboxTileProps) {
   const group = useContext(CheckboxGroupContext);
   const choice = group ? groupChoice(group, { value, parent: false }) : null;
+  useLockedValue(group, value, disabledProp);
   const [checked, setChecked] = useControllableState(
     choice ? choice.checked : checkedProp,
     defaultChecked,
@@ -63,6 +65,8 @@ export function CheckboxTile({
   const note = typeof meta === 'string' ? meta : undefined;
   const aria = choiceAria({ label, description }, { 'aria-label': ariaLabel, accessibilityHint });
 
+  // A variable, as the state has `hovered` only where the types of the web are loaded.
+  const state = { pressed, hovered };
   return (
     <AnimatedPressable
       {...props}
@@ -90,7 +94,10 @@ export function CheckboxTile({
               : 'bg-row',
         className,
       )}
-      style={stateTransition(['backgroundColor'], pressed)}
+      style={[
+        stateTransition(['backgroundColor'], pressed),
+        typeof style === 'function' ? style(state) : style,
+      ]}
     >
       <AutoHeight>
         <View className="flex-row items-center gap-2.5 px-4 py-3">

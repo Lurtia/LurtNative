@@ -1,5 +1,8 @@
-import { Check, Copy, FileText, X } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Check from 'lucide-react-native/icons/check';
+import Copy from 'lucide-react-native/icons/copy';
+import FileText from 'lucide-react-native/icons/file-text';
+import X from 'lucide-react-native/icons/x';
+import { useEffect, useRef, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { ScrollView, Text as NativeText, View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -83,6 +86,7 @@ export interface CodeBlockProps extends Omit<ViewProps, 'children'> {
   copyFailedLabel?: string;
   /** Names the code for a screen reader. @default 'Code' */
   codeLabel?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const colors: Record<TokenKind, string> = {
@@ -210,7 +214,7 @@ function Notice({
       entering={motion.entering}
       exiting={motion.exiting}
       className={cn(
-        'absolute end-2 z-10 h-9 flex-row items-center gap-2 rounded-control bg-text ps-3.5 pe-4 shadow-float-label',
+        'absolute end-2 z-10 min-h-9 flex-row items-center gap-2 rounded-control bg-text ps-3.5 pe-4 shadow-float-label',
         below ? 'top-full mt-1' : 'top-12',
       )}
     >
@@ -315,7 +319,7 @@ export function CodeBlock({
                     key={tab.value}
                     value={tab.value}
                     hitSlop={{ top: 8, bottom: 8 }}
-                    className="h-7 px-3"
+                    className="min-h-7 px-3"
                   >
                     {tab.label}
                   </Tab>

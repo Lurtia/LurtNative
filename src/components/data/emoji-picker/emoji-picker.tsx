@@ -1,5 +1,5 @@
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useState } from 'react';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { Platform, ScrollView, Text as NativeText, View, type ViewProps } from 'react-native';
 import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 
@@ -47,6 +47,7 @@ export interface EmojiPickerProps extends Omit<ViewProps, 'children'> {
   emojis?: readonly Emoji[];
   /** Replaces what the picker says, such as in another language. */
   labels?: Partial<EmojiPickerLabels>;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const columns = 7;

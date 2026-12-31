@@ -1,5 +1,7 @@
-import { Folder, Search, TriangleAlert } from 'lucide-react-native';
-import { type ReactNode } from 'react';
+import Folder from 'lucide-react-native/icons/folder';
+import Search from 'lucide-react-native/icons/search';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
+import { type ReactNode, type ComponentRef, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AutoHeight } from '../../../lib/auto-height';
@@ -53,6 +55,7 @@ export interface EmptyStateProps extends Omit<ViewProps, 'children'> {
   /** A change of it cross-fades the whole content. @default type */
   swapKey?: string;
   className?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** What shows where there is nothing to show. */

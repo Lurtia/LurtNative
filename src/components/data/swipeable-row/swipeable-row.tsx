@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   type ComponentRef,
-  type ReactElement,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -19,7 +18,7 @@ import {
   type AccessibilityActionEvent,
   type ViewProps,
 } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   ReduceMotion,
   useAnimatedReaction,
@@ -148,6 +147,8 @@ export function SwipeableRow({
   onOpenChange,
   children,
   onLayout,
+  onTouchStart,
+  testID,
   ...props
 }: SwipeableRowProps) {
   const x = useSharedValue(0);
@@ -158,8 +159,13 @@ export function SwipeableRow({
   // Which side the finger has uncovered: its buttons are drawn only then.
   const [side, setSide] = useState<SwipeSide | null>(null);
   const [open, setOpen] = useState<SwipeSide | null>(null);
-  // Destructive actions run so far.
-  const [sent, setSent] = useState(0);
+  // A destructive action has run and the row is on its way out.
+  const [leaving, setLeaving] = useState(false);
+  // The same, answering at once, before the next render.
+  const [gone] = useState(() => {
+    let value = false;
+    return { is: () => value, set: (next: boolean) => void (value = next) };
+  });
 
   // Which way a swipe towards the end goes: `x` counts from the left either way.
   const forward = I18nManager.isRTL ? -1 : 1;
@@ -200,6 +206,8 @@ export function SwipeableRow({
 
   const run = useCallback(
     (action: SwipeAction, from: 1 | -1) => {
+      // It can be pressed, swiped or asked for again before it has gone.
+      if (gone.is()) return;
       if (!action.destructive) {
         close();
         action.onPress();
@@ -208,19 +216,24 @@ export function SwipeableRow({
       settle(null);
       armed.set(withTiming(1, movement('quick')));
       x.set(withTiming(from * width.value, movement('base')));
+      gone.set(true);
+      setLeaving(true);
       action.onPress();
-      setSent((count) => count + 1);
     },
-    [armed, close, settle, width, x],
+    [armed, close, gone, settle, width, x],
   );
 
   // Still here after a destructive action: whoever was asked has kept the row,
   // so it comes back.
   useEffect(() => {
-    if (!sent) return;
-    const timer = setTimeout(close, 700);
+    if (!leaving) return;
+    const timer = setTimeout(() => {
+      gone.set(false);
+      setLeaving(false);
+      close();
+    }, 700);
     return () => clearTimeout(timer);
-  }, [sent, close]);
+  }, [leaving, gone, close]);
 
   const commit = (from: 1 | -1) => {
     const action = from === forward ? leadingActions[0] : trailingActions[0];
@@ -234,16 +247,17 @@ export function SwipeableRow({
     },
   );
 
-  const pan = usePanGesture({
-    enabled: !disabled && leading + trailing > 0,
-    activeOffsetX: [-12, 12],
-    failOffsetY: [-12, 12],
-    onActivate: () => {
+  const pan = Gesture.Pan()
+    .withTestId(`${testID ?? 'swipeable-row'}-pan`)
+    .enabled(!disabled && !leaving && leading + trailing > 0)
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-12, 12])
+    .onStart(() => {
       'worklet';
       start.set(x.value);
       past.set(false);
-    },
-    onUpdate: (event) => {
+    })
+    .onUpdate((event) => {
       'worklet';
       let next = start.value + event.translationX;
       const actions = next * forward > 0 ? leading : trailing;
@@ -259,20 +273,20 @@ export function SwipeableRow({
         past.set(far);
         armed.set(withTiming(far ? 1 : 0, arm));
       }
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((event, success) => {
       'worklet';
       const from = x.value > 0 ? 1 : -1;
       const actions = from === forward ? leading : trailing;
       const room = actions * actionWidth;
-      if (past.value && !event.canceled) {
+      if (past.value && success) {
         past.set(false);
         scheduleOnRN(commit, from);
         return;
       }
       // Where the finger would have sent it.
       const reach = (x.value + event.velocityX * 0.1) * from;
-      const stays = !event.canceled && actions > 0 && reach > room / 2;
+      const stays = success && actions > 0 && reach > room / 2;
       armed.set(withTiming(0, arm));
       x.set(
         withSpring(stays ? from * room : 0, {
@@ -282,26 +296,29 @@ export function SwipeableRow({
         }),
       );
       scheduleOnRN(settle, stays ? (from === forward ? 'leading' : 'trailing') : null);
-    },
-  });
+    });
 
   const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const actions = [...leadingActions, ...trailingActions];
-  const spoken = {
-    accessibilityActions: actions.map((action) => ({ name: action.label, label: action.label })),
-    onAccessibilityAction: (event: AccessibilityActionEvent) => {
-      const action = actions.find((each) => each.label === event.nativeEvent.actionName);
-      if (!action) return;
-      if (action.destructive)
-        run(action, leadingActions.includes(action) === (forward === 1) ? 1 : -1);
-      else action.onPress();
-    },
-  };
-  // The row is what a screen reader stops at, so the actions go on it.
-  const row =
-    isValidElement<Record<string, unknown>>(children) && !disabled
-      ? cloneElement(children as ReactElement<Record<string, unknown>>, spoken)
-      : children;
+  // The row is what a screen reader stops at, so the actions go on it, after
+  // those it already has.
+  let row = children;
+  if (isValidElement<ViewProps>(children) && !disabled && actions.length > 0) {
+    const { accessibilityActions = [], onAccessibilityAction } = children.props;
+    row = cloneElement(children, {
+      accessibilityActions: [
+        ...accessibilityActions.filter(
+          (own) => !actions.some((action) => action.label === own.name),
+        ),
+        ...actions.map((action) => ({ name: action.label, label: action.label })),
+      ],
+      onAccessibilityAction: (event: AccessibilityActionEvent) => {
+        const action = actions.find((each) => each.label === event.nativeEvent.actionName);
+        if (!action) onAccessibilityAction?.(event);
+        else run(action, leadingActions.includes(action) === (forward === 1) ? 1 : -1);
+      },
+    });
+  }
 
   const actionsOf = (name: SwipeSide, list: readonly SwipeAction[]) => {
     const from = (name === 'leading') === (forward === 1) ? 1 : -1;
@@ -335,6 +352,15 @@ export function SwipeableRow({
   return (
     <View
       {...props}
+      testID={testID}
+      // A touch on this row closes the one that is open elsewhere.
+      onTouchStart={(event) => {
+        onTouchStart?.(event);
+        if (closeOpen && closeOpen !== close) {
+          closeOpen();
+          closeOpen = null;
+        }
+      }}
       className={cn('overflow-hidden', className)}
       onLayout={(event) => {
         onLayout?.(event);

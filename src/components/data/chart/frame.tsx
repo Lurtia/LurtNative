@@ -1,10 +1,6 @@
+import { type ComponentRef, type Ref } from 'react';
 import { View, type AccessibilityActionEvent, type ViewProps } from 'react-native';
-import {
-  GestureDetector,
-  useCompetingGestures,
-  usePanGesture,
-  useTapGesture,
-} from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -45,6 +41,7 @@ export interface ChartFrameProps extends Omit<ViewProps, 'children'> {
   actions?: { name: string; label: string; run: () => void }[];
   /** The drawing: screen readers are told about it in words. */
   children: React.ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const motion = fade('quick', 'fast');
@@ -77,34 +74,30 @@ export function ChartFrame({
   ...props
 }: ChartFrameProps) {
   // A sideways drag reads the points; up and down scrolls the page. Where the
-  // points run downwards it takes a long press first. (The Worklets plugin does
-  // not take a spread in a hook's config, so both ways are spelled out.)
-  const downwards = usePanGesture({
-    enabled: !empty && vertical,
-    runOnJS: true,
-    testID: 'chart-drag-down',
-    activateAfterLongPress: 200,
-    onActivate: (event) => onPoint(event.x, event.y),
-    onUpdate: (event) => onPoint(event.x, event.y),
-  });
-  const sideways = usePanGesture({
-    enabled: !empty && !vertical,
-    runOnJS: true,
-    testID: 'chart-drag',
-    activeOffsetX: [-8, 8],
-    failOffsetY: [-10, 10],
-    onActivate: (event) => onPoint(event.x, event.y),
-    onUpdate: (event) => onPoint(event.x, event.y),
-  });
-  const tap = useTapGesture({
-    enabled: !empty,
-    runOnJS: true,
-    testID: 'chart-tap',
-    onDeactivate: (event) => {
-      if (!event.canceled) onTap(event.x, event.y);
-    },
-  });
-  const gesture = useCompetingGestures(sideways, downwards, tap);
+  // points run downwards it takes a long press first.
+  const downwards = Gesture.Pan()
+    .enabled(!empty && vertical)
+    .runOnJS(true)
+    .withTestId('chart-drag-down')
+    .activateAfterLongPress(200)
+    .onStart((event) => onPoint(event.x, event.y))
+    .onUpdate((event) => onPoint(event.x, event.y));
+  const sideways = Gesture.Pan()
+    .enabled(!empty && !vertical)
+    .runOnJS(true)
+    .withTestId('chart-drag')
+    .activeOffsetX([-8, 8])
+    .failOffsetY([-10, 10])
+    .onStart((event) => onPoint(event.x, event.y))
+    .onUpdate((event) => onPoint(event.x, event.y));
+  const tap = Gesture.Tap()
+    .enabled(!empty)
+    .runOnJS(true)
+    .withTestId('chart-tap')
+    .onEnd((event, success) => {
+      if (success) onTap(event.x, event.y);
+    });
+  const gesture = Gesture.Race(sideways, downwards, tap);
   const tall = useGlide(height);
   const size = useAnimatedStyle(() => ({ height: tall.value }));
 

@@ -1,4 +1,6 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react-native';
+import ArrowDown from 'lucide-react-native/icons/arrow-down';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
+import ChevronsUpDown from 'lucide-react-native/icons/chevrons-up-down';
 import { useContext, type ReactNode } from 'react';
 import { View } from 'react-native';
 

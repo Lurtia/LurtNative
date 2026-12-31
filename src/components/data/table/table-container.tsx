@@ -1,5 +1,6 @@
-import { Search, TriangleAlert } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import Search from 'lucide-react-native/icons/search';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
+import { useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -12,16 +13,20 @@ import { present } from '../../../lib/present';
 import { useAnnouncement } from '../../../lib/use-announcement';
 import { useColor } from '../../../theme/use-theme';
 import { Heading, Text } from '../../typography/text';
+import { TableContainerContext, type TableStatus } from './table-context';
 
-type BoxProps = ViewProps & { className?: string };
+type BoxProps = ViewProps & { className?: string; ref?: Ref<ComponentRef<typeof View>> };
 
 /** The card around a tiled table and its toolbar, selection bar and footer. */
 export function TableContainer({ className, ...props }: BoxProps) {
+  const [status, report] = useState<TableStatus>('rows');
   return (
-    <View
-      {...props}
-      className={cn('w-full rounded-xl bg-surface-raised p-surface shadow-soft-4', className)}
-    />
+    <TableContainerContext value={{ status, report }}>
+      <View
+        {...props}
+        className={cn('w-full rounded-xl bg-surface-raised p-surface shadow-soft-4', className)}
+      />
+    </TableContainerContext>
   );
 }
 
@@ -94,7 +99,11 @@ export function TableFooter({ summary, className, children, ...props }: TableFoo
 }
 
 export interface TableSelectionBarProps extends BoxProps {
-  /** How many rows are selected. The bar opens above zero; at zero it closes. */
+  /**
+   * How many rows are selected. The bar opens above zero; at zero it closes. In a
+   * `TableContainer` it also stays closed while the table loads or shows an
+   * error, as the rows it would act on are not there.
+   */
   count: number;
   /** The bar's text, also said by screen readers. @default "1 selected on this page" */
   formatCount?: (count: number) => string;
@@ -113,10 +122,12 @@ export function TableSelectionBar({
   // While it closes, the bar keeps the last number rather than showing zero.
   const [shown, setShown] = useState(count);
   if (count > 0 && count !== shown) setShown(count);
-  useAnnouncement(count > 0, formatCount(count));
+  const status = useContext(TableContainerContext)?.status;
+  const open = count > 0 && status !== 'loading' && status !== 'error';
+  useAnnouncement(open, formatCount(count));
 
   return (
-    <Collapse open={count > 0}>
+    <Collapse open={open}>
       <View className="pb-0.5">
         <View
           {...props}

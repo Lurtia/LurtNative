@@ -70,7 +70,7 @@ test('writes the picked date in the field and closes', async () => {
   await draw(
     <DatePicker label="Due" today={today} locale={locale} onValueChange={onValueChange} />,
   );
-  const field = () => screen.getByRole('combobox', { name: 'Due', ...hidden });
+  const field = () => screen.getByRole('button', { name: 'Due', ...hidden });
   expect(field().props.accessibilityValue).toEqual({ text: 'Select a date' });
 
   await fireEvent.press(field());
@@ -90,7 +90,40 @@ test('writes a range in the field', async () => {
     />,
   );
 
-  expect(screen.getByRole('combobox').props.accessibilityValue).toEqual({
+  expect(screen.getByRole('button').props.accessibilityValue).toEqual({
     text: 'December 14, 2026 – December 18, 2026',
+  });
+});
+
+test('shows a date that is none as no date', async () => {
+  const none = new Date('nope');
+  await draw(<DatePicker aria-label="Day" locale={locale} value={none} />);
+  await draw(
+    <DateRangePicker aria-label="Stay" locale={locale} value={{ start: none, end: today }} />,
+  );
+  await draw(<Calendar locale={locale} today={none} month={none} defaultMonth={today} />);
+
+  expect(screen.getByText('December 2026')).toBeOnTheScreen();
+});
+
+test.each([
+  ['a date', <DatePicker key="one" clearable defaultValue={today} aria-label="Due" />],
+  [
+    'a range',
+    <DateRangePicker
+      key="two"
+      clearable
+      aria-label="Due"
+      defaultValue={{ start: today, end: today }}
+    />,
+  ],
+])('takes %s away with the button under the calendar', async (kind, picker) => {
+  await draw(picker);
+  await fireEvent.press(screen.getByRole('button', { name: 'Due' }));
+  await placePopup();
+
+  await press('Clear');
+  expect(screen.getByRole('button', { name: 'Due' })).toHaveAccessibilityValue({
+    text: kind === 'a date' ? 'Select a date' : 'Select dates',
   });
 });

@@ -1,4 +1,6 @@
-import { Camera, FolderOpen, Image as ImageIcon } from 'lucide-react-native';
+import Camera from 'lucide-react-native/icons/camera';
+import FolderOpen from 'lucide-react-native/icons/folder-open';
+import ImageIcon from 'lucide-react-native/icons/image';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 

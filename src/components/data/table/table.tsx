@@ -1,12 +1,17 @@
 import {
   Children,
   isValidElement,
+  useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { ScrollView, useWindowDimensions, View, type ViewProps } from 'react-native';
 
@@ -22,7 +27,9 @@ import { columnStyles } from './columns';
 import { TableHead, type TableHeadProps } from './table-cell';
 import { nextSort, SelectAll, SortArrow } from './table-controls';
 import {
+  TableContainerContext,
   TableContext,
+  TablePresenceContext,
   TableRowPlaceContext,
   TableSectionContext,
   type TableCheckboxProps,
@@ -30,6 +37,7 @@ import {
   type TableDensity,
   type TableLayout,
   type TableSort,
+  type TableSortLabels,
   type TableStatus,
   type TableVariant,
 } from './table-context';
@@ -47,7 +55,8 @@ export interface TableSelectionProps {
   defaultSelectedKeys?: string[];
   /**
    * The `value` of every row "select all" works through. Leave out the disabled
-   * ones. Without it, "select all" works through the rows of the `TableBody`.
+   * ones. Without it, "select all" works through the rows of the `TableBody`
+   * that are shown.
    */
   allKeys?: readonly string[];
   /** A checkbox changed. Keys of rows that are not shown are kept. */
@@ -85,6 +94,11 @@ export interface TableProps extends ViewProps, TableSelectionProps {
   loadingLabel?: string;
   /** Names the check column while `check` stands in its header. @default 'Selection' */
   selectionColumnLabel?: string;
+  /** Names a sort button, given its column. @default "Sort by Name" */
+  sortByLabel?: (column: string) => string;
+  /** How a sort button says its state. @default 'Not sorted', 'ascending', 'descending' */
+  sortStateLabels?: Partial<TableSortLabels['state']>;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** Narrower than this, a table is shown as cards. */
@@ -112,6 +126,7 @@ export interface TableBodyProps extends ViewProps {
   error?: ReactNode;
   /** `TableRow`s or `TableStackedRow`s. Give each a `key`: they animate. */
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 function statusOf({ loading, error, children }: TableBodyProps): TableStatus {
@@ -141,6 +156,8 @@ export function Table({
   selectRowLabel = (label) => `Select ${label}`,
   loadingLabel = 'Loading',
   selectionColumnLabel = 'Selection',
+  sortByLabel = (column) => `Sort by ${column}`,
+  sortStateLabels,
   className,
   children,
   onLayout,
@@ -165,6 +182,15 @@ export function Table({
   const [kept, setKept] = useState(() => renderCheckbox);
   if (renderCheckbox && kept !== renderCheckbox) setKept(() => renderCheckbox);
 
+  // Body rows say that they are there, so that "select all" also finds those a
+  // component of the caller's draws. Until the first has, the rows are read.
+  const [joined, setJoined] = useState<{ value: string }[]>();
+  const join = useCallback((value: string) => {
+    const member = { value };
+    setJoined((now = []) => [...now, member]);
+    return () => setJoined((now = []) => now.filter((other) => other !== member));
+  }, []);
+
   const header = elementsOf<object>(children, TableHeader)[0];
   const heads = elementsOf<TableRowProps>(header?.props.children, TableRow)[0];
   const described: TableColumn[] = elementsOf<TableHeadProps>(heads?.props.children, TableHead).map(
@@ -187,19 +213,32 @@ export function Table({
     setSelected,
     selectable:
       allKeys ??
-      rows.flatMap(({ props: row }) =>
-        row.value === undefined || row.disabled ? [] : [row.value],
-      ),
+      (joined
+        ? [...new Set(joined.map((member) => member.value))]
+        : rows.flatMap(({ props: row }) =>
+            row.value === undefined || row.disabled ? [] : [row.value],
+          )),
     renderCheckbox,
     selectAllLabel,
     selectRowLabel,
+    join: renderCheckbox && !allKeys ? join : undefined,
   };
+
+  const report = useContext(TableContainerContext)?.report;
+  useLayoutEffect(() => {
+    report?.(status);
+    return () => report?.('rows');
+  }, [report, status]);
 
   const cells = Math.max(described.length, 1);
   const least = cells * columnFloor + (renderCheckbox ? checkWidth : 0);
   const scrolls = !cards && cells > 1 && measured !== undefined && least > measured;
 
-  const content = <View style={scrolls ? { width: least } : undefined}>{children}</View>;
+  // Back at the start once everything fits.
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (!scrolls) scroller.current?.scrollTo({ x: 0, animated: false });
+  }, [scrolls]);
 
   return (
     <TableContext
@@ -214,6 +253,15 @@ export function Table({
         selection,
         drawCheckbox: renderCheckbox ?? kept,
         status,
+        sortLabels: {
+          sortBy: sortByLabel,
+          state: {
+            none: 'Not sorted',
+            ascending: 'ascending',
+            descending: 'descending',
+            ...sortStateLabels,
+          },
+        },
         loadingLabel,
         selectionColumnLabel,
       }}
@@ -228,13 +276,20 @@ export function Table({
           setMeasured(event.nativeEvent.layout.width);
         }}
       >
-        {scrolls ? (
-          <ScrollView horizontal bounces={false}>
-            {content}
-          </ScrollView>
-        ) : (
-          content
-        )}
+        {/* Always there, so that the cells stay as the table gets narrower or wider. */}
+        <ScrollView
+          ref={scroller}
+          horizontal
+          bounces={false}
+          scrollEnabled={scrolls}
+          showsHorizontalScrollIndicator={scrolls}
+          keyboardShouldPersistTaps="handled"
+          // It is as high as its rows; a ScrollView would take what it can.
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ width: scrolls ? least : '100%' }}
+        >
+          <View className="min-w-0 flex-1">{children}</View>
+        </ScrollView>
       </View>
     </TableContext>
   );
@@ -243,7 +298,10 @@ export function Table({
 const useTable = () => useContext(TableContext)!;
 
 /** Holds one `TableRow` of `TableHead`s. Folds away while the body shows an error. */
-export function TableHeader({ children, ...props }: ViewProps & { className?: string }) {
+export function TableHeader({
+  children,
+  ...props
+}: ViewProps & { className?: string; ref?: Ref<ComponentRef<typeof View>> }) {
   const { status, cards } = useTable();
   return (
     <Collapse open={status !== 'error'}>
@@ -256,7 +314,7 @@ export function TableHeader({ children, ...props }: ViewProps & { className?: st
 
 /** Cards have no header row: what it could do is offered above them. */
 function SortBar() {
-  const { columns, sort, setSort, selection, drawCheckbox, status } = useTable();
+  const { columns, sort, setSort, selection, drawCheckbox, status, sortLabels } = useTable();
   const sortable = columns.filter((column) => column.column !== undefined);
   if (!sortable.length && !selection.renderCheckbox) return null;
   return (
@@ -278,8 +336,8 @@ function SortBar() {
               key={column.column}
               size="md"
               variant={direction === 'none' ? 'ghost' : 'secondary'}
-              accessibilityLabel={`Sort by ${column.text ?? column.column}`}
-              accessibilityValue={{ text: direction === 'none' ? 'Not sorted' : direction }}
+              accessibilityLabel={sortLabels.sortBy(column.text ?? column.column!)}
+              accessibilityValue={{ text: sortLabels.state[direction] }}
               rightIcon={<SortArrow direction={direction} />}
               onPress={() => setSort(nextSort(sort, column.column!))}
             >
@@ -310,6 +368,7 @@ function useReordered(keys: string) {
 
 function Rows({ children }: { children: ReactNode }) {
   const { variant } = useTable();
+  const here = useContext(TablePresenceContext);
   const rows = useMemo(() => Children.toArray(children).filter(isValidElement), [children]);
   const { entries, exited, entered } = usePresenceList(rows, (row) => row.key!);
   const shown = entries.filter((entry) => entry.present);
@@ -320,22 +379,24 @@ function Rows({ children }: { children: ReactNode }) {
       {entries.map((entry) => {
         const first = entry.key === shown[0]?.key;
         return (
-          <Collapse
-            key={entry.key}
-            open={entry.present}
-            appear={entry.fresh}
-            // Only for a change of order: left on, rows would trail behind a
-            // neighbour that animates its own height.
-            {...(reordered && { layout: glide('base') })}
-            onOpened={() => entered(entry.key)}
-            onClosed={() => exited(entry.key)}
-          >
-            <View className={variant === 'tiled' ? 'pb-0.5' : undefined}>
-              <TableRowPlaceContext value={{ first, last: entry.key === shown.at(-1)?.key }}>
-                {entry.item}
-              </TableRowPlaceContext>
-            </View>
-          </Collapse>
+          // Around the Collapse, which keeps what it showed as it closes.
+          <TablePresenceContext key={entry.key} value={here && entry.present}>
+            <Collapse
+              open={entry.present}
+              appear={entry.fresh}
+              // Only for a change of order: left on, rows would trail behind a
+              // neighbour that animates its own height.
+              {...(reordered && { layout: glide('base') })}
+              onOpened={() => entered(entry.key)}
+              onClosed={() => exited(entry.key)}
+            >
+              <View className={variant === 'tiled' ? 'pb-0.5' : undefined}>
+                <TableRowPlaceContext value={{ first, last: entry.key === shown.at(-1)?.key }}>
+                  {entry.item}
+                </TableRowPlaceContext>
+              </View>
+            </Collapse>
+          </TablePresenceContext>
         );
       })}
     </View>
@@ -374,19 +435,20 @@ export function TableBody(props: TableBodyProps) {
   return (
     <View role="rowgroup" {...rest}>
       {entries.map((entry) => (
-        <Collapse
-          key={entry.key}
-          open={entry.present}
-          appear={entry.fresh}
-          onOpened={() => entered(entry.key)}
-          onClosed={() => exited(entry.key)}
-        >
-          {entry.item.status === 'rows' || entry.item.status === 'loading' ? (
-            <Rows>{entry.item.content}</Rows>
-          ) : (
-            <View>{entry.item.content}</View>
-          )}
-        </Collapse>
+        <TablePresenceContext key={entry.key} value={entry.present}>
+          <Collapse
+            open={entry.present}
+            appear={entry.fresh}
+            onOpened={() => entered(entry.key)}
+            onClosed={() => exited(entry.key)}
+          >
+            {entry.item.status === 'rows' || entry.item.status === 'loading' ? (
+              <Rows>{entry.item.content}</Rows>
+            ) : (
+              <View>{entry.item.content}</View>
+            )}
+          </Collapse>
+        </TablePresenceContext>
       ))}
     </View>
   );

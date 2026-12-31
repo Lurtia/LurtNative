@@ -95,9 +95,9 @@
       --color-shadow-inset-6: #00000047;
       --color-shadow-focus-accent: #496de8;
       --color-shadow-focus-danger: #da503d;
-      --text-color-accent: #2f52d6;
-      --text-color-accent-hover: #2640ac;
-      --text-color-accent-pressed: #1f338a;
+      --text-color-accent: var(--color-accent-text);
+      --text-color-accent-hover: var(--color-accent-text-hover);
+      --text-color-accent-pressed: var(--color-accent-text-pressed);
     }
 
     @variant dark {
@@ -190,9 +190,9 @@
       --color-shadow-inset-6: #000000eb;
       --color-shadow-focus-accent: #6388fb;
       --color-shadow-focus-danger: #f26d5b;
-      --text-color-accent: #7292f5;
-      --text-color-accent-hover: #7292f5;
-      --text-color-accent-pressed: #93acff;
+      --text-color-accent: var(--color-accent-text);
+      --text-color-accent-hover: var(--color-accent-text-hover);
+      --text-color-accent-pressed: var(--color-accent-text-pressed);
     }
   }
 }
@@ -275,6 +275,28 @@
   --container-page-lg: 960px;
   --container-page-xl: 1200px;
   --container-page-2xl: 1440px;
+}
+
+/* `font-semibold` and the like pick the face of the weight. The heaviest face
+   loaded is SemiBold: `font-bold` takes `--font-sans-bold` once an app sets it. */
+@utility font-normal {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+@utility font-medium {
+  font-family: var(--font-sans-medium);
+  font-weight: 500;
+}
+
+@utility font-semibold {
+  font-family: var(--font-sans-semibold);
+  font-weight: 600;
+}
+
+@utility font-bold {
+  font-family: var(--font-sans-bold, var(--font-sans-semibold));
+  font-weight: 700;
 }
 
 /* The text styles. A utility, not `--text-*`, to set the family of the weight. */

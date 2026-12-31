@@ -3,4 +3,4 @@ export { PersonTag, type PersonTagProps } from './person-tag';
 export { Tag, type TagProps, type TagSize, type TagTone } from './tag';
 export { TagGroup, type TagGroupProps } from './tag-group';
 export type { TagBaseProps } from './tag-pill';
-export { tagVariants } from './tag-variants';
+export { choiceChipVariants, tagVariants } from './tag-variants';

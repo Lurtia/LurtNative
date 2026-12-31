@@ -11,6 +11,7 @@ import {
   type ComponentRef,
   type ReactElement,
   type ReactNode,
+  type Ref,
 } from 'react';
 import {
   Pressable,
@@ -37,6 +38,7 @@ import { usePressState } from '../../forms/button/use-press-state';
 import { Indicator } from '../internal/indicator';
 import { appear, InkIcon, inkTransition } from '../internal/ink';
 import { useIndicator, type Box } from '../internal/use-indicator';
+import { tabRole } from '../internal/tab-role';
 import { useSelection } from '../internal/use-selection';
 
 /** The Figma `Style` of the tabs. */
@@ -86,6 +88,7 @@ export interface TabsProps extends Omit<ViewProps, 'children'> {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -102,11 +105,16 @@ export function Tabs({
   children,
   ...props
 }: TabsProps) {
-  const [value, select] = useControllableState<string | undefined>(
+  const [own, select] = useControllableState<string | undefined>(
     valueProp,
-    defaultValue ?? firstTab(children),
+    defaultValue,
     onValueChange as ((next: string | undefined) => void) | undefined,
   );
+  // Kept once there is one, though tabs that are loaded come after the first render.
+  const [first, setFirst] = useState(() => firstTab(children));
+  const arrived = first === undefined ? firstTab(children) : undefined;
+  if (arrived !== undefined) setFirst(arrived);
+  const value = own ?? first;
   const all = Children.toArray(children);
   const panels = all.filter((child) => isValidElement(child) && child.type === TabsPanel);
   const rest = all.filter((child) => !panels.includes(child));
@@ -115,7 +123,8 @@ export function Tabs({
     <TabsContext value={{ variant, value, select }}>
       <View {...props} className={cn('min-w-0 gap-4', className)}>
         {rest}
-        {panels.length > 0 ? (
+        {/* Also while there are no tabs yet, so that what comes eases in. */}
+        {panels.length > 0 || first === undefined ? (
           <AutoHeight>
             {/* The one shown from the start does not fade in. */}
             <LayoutAnimationConfig skipEntering>{panels}</LayoutAnimationConfig>
@@ -131,6 +140,7 @@ export interface TabsListProps extends Omit<ViewProps, 'children'> {
   className?: string;
   /** Name it with `aria-label`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The room kept beside a tab that is scrolled into view. */
@@ -249,6 +259,8 @@ export interface TabProps extends Omit<PressableProps, 'children' | 'style' | 'd
   disabled?: boolean;
   /** The label, and icons before or after it. */
   children: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A button that shows the panel with the same `value`. */
@@ -308,7 +320,7 @@ export function Tab({
         hitSlop={{ top: 4, bottom: 4 }}
         {...props}
         {...handlers}
-        accessibilityRole="tab"
+        accessibilityRole={tabRole}
         accessibilityState={{ selected: active, disabled }}
         aria-selected={active}
         aria-disabled={disabled}
@@ -320,8 +332,8 @@ export function Tab({
         className={cn(
           'flex-row justify-center gap-2 web:outline-none web:focus-visible:shadow-focus-accent',
           pill
-            ? 'h-9 items-center rounded-control px-4'
-            : 'h-[37px] items-start rounded-sm px-2 pt-2.5',
+            ? 'min-h-9 items-center rounded-control px-4 py-1'
+            : 'min-h-[37px] items-start rounded-sm px-2 pt-2.5 pb-1.5',
           className,
         )}
       >
@@ -375,6 +387,7 @@ export interface TabsPanelProps extends Omit<ViewProps, 'children'> {
   /** Stays mounted while another tab is selected. @default false */
   keepMounted?: boolean;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** What a tab shows. It cross-fades with the one before it. */

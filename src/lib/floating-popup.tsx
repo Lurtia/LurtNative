@@ -13,8 +13,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { durations, easings } from '../theme/tokens';
 import { AnimatedView } from './animated';
 import { cn } from './cn';
+import { popupEdge } from './popup-edge';
 import { Portal } from './portal';
 import { useKeyboardHeight } from './use-keyboard-height';
+import { useViewport, ViewportContext } from './windowed';
 
 /** Between the popup and what it opens from. */
 const sideOffset = 8;
@@ -67,15 +69,22 @@ function transition(open: boolean, placed: boolean, reduced: boolean) {
   } as object;
 }
 
-function Panel({ open, onClose, anchor, className, children }: FloatingPopupProps) {
+function Panel({
+  open,
+  onClose,
+  anchor,
+  className,
+  children,
+  keyboard,
+}: FloatingPopupProps & { keyboard: number }) {
   const root = useRef<ComponentRef<typeof View>>(null);
   const insets = useSafeAreaInsets();
-  const keyboard = useKeyboardHeight();
   const reduced = useReducedMotion();
   const [screen, setScreen] = useState<Box | null>(null);
   const [at, setAt] = useState<Box | null>(null);
   const [natural, setNatural] = useState<number | null>(null);
   const [placed, setPlaced] = useState(false);
+  const viewport = useViewport();
 
   // What it opens from moves: the keyboard comes, the field grows by a row. So
   // it is followed frame by frame for as long as the popup is there.
@@ -157,6 +166,7 @@ function Panel({ open, onClose, anchor, className, children }: FloatingPopupProp
           pointerEvents={open ? 'auto' : 'none'}
           className={cn(
             'absolute rounded-xl bg-surface-raised p-surface shadow-elevation-4',
+            popupEdge,
             className,
           )}
           style={[
@@ -177,9 +187,15 @@ function Panel({ open, onClose, anchor, className, children }: FloatingPopupProp
             transition(open, placed, reduced),
           ]}
         >
-          <ScrollView keyboardShouldPersistTaps="always" bounces={false}>
+          <ScrollView
+            keyboardShouldPersistTaps="always"
+            bounces={false}
+            onLayout={viewport.onLayout}
+            onScroll={viewport.onScroll}
+            scrollEventThrottle={16}
+          >
             <View onLayout={(event) => setNatural(event.nativeEvent.layout.height)}>
-              {children}
+              <ViewportContext value={viewport}>{children}</ViewportContext>
             </View>
           </ScrollView>
         </AnimatedView>
@@ -208,6 +224,9 @@ export function FloatingPopup(props: FloatingPopupProps) {
   const { open } = props;
   // It stays for as long as it takes to leave.
   const [mounted, setMounted] = useState(open);
+  // Heard from here, which is there before the list: iOS says that the keyboard
+  // is coming as it sets off, and a list opened by it would be told too late.
+  const keyboard = useKeyboardHeight();
   if (open && !mounted) setMounted(true);
   useEffect(() => {
     if (open || !mounted) return;
@@ -218,7 +237,7 @@ export function FloatingPopup(props: FloatingPopupProps) {
   if (!mounted) return null;
   return (
     <Portal>
-      <Panel {...props} />
+      <Panel {...props} keyboard={keyboard} />
     </Portal>
   );
 }

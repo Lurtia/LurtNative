@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useState } from 'react';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { I18nManager, View, type ViewProps } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Keyframe, LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
@@ -46,6 +47,7 @@ export interface CalendarOptions {
 }
 
 interface CalendarBaseProps extends Omit<ViewProps, 'children'>, CalendarOptions {
+  ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** `card` is a panel of its own; `plain` sits in another one. @default 'card' */
   variant?: 'card' | 'plain';
@@ -96,11 +98,16 @@ const width = cell * 7;
 
 function picked(value: Date | DateRangeSelection | null | undefined): Picked {
   if (value && !(value instanceof Date)) {
-    return { start: toDay(value.start), end: toDay(value.end) };
+    const start = toDay(value.start);
+    return start === null ? { start, end: null } : { start, end: toDay(value.end) };
   }
   const day = toDay(value);
   return { start: day, end: null };
 }
+
+/** The new month comes once the old one is gone: two are not read over each other. */
+const leaving = fade('quick', 'instant').exiting;
+const arriving = fade('quick').entering.delay(durations.instant);
 
 /** The new month comes from the side it was on. */
 function slide(direction: number) {
@@ -108,10 +115,10 @@ function slide(direction: number) {
   return new Keyframe({
     0: { opacity: 0, transform: [{ translateX: from }] },
     100: { opacity: 1, transform: [{ translateX: 0 }], easing: bezier('emphasized') },
-  }).duration(durations.base);
+  })
+    .duration(durations.base)
+    .delay(durations.instant);
 }
-
-const motion = fade('quick', 'fast');
 
 function Day({
   day,
@@ -236,7 +243,7 @@ export function Calendar(props: CalendarProps) {
     undefined,
   );
   const reduced = useReducedMotion();
-  const today = toDay(todayProp ?? new Date())!;
+  const today = toDay(todayProp) ?? toDay(new Date())!;
 
   const emit = onValueChange as ((next: Date | DateRangeSelection) => void) | undefined;
   // With a footer the range is a draft until Apply.
@@ -250,7 +257,7 @@ export function Calendar(props: CalendarProps) {
   const { start, end } = draft ?? committed;
 
   const [month, setMonth] = useControllableState<number>(
-    monthProp ? monthOf(toDay(monthProp)!) : undefined,
+    toDay(monthProp) === null ? undefined : monthOf(toDay(monthProp)!),
     monthOf(toDay(defaultMonth) ?? committed.start ?? today),
     (next) => onMonthChange?.(fromDay(firstOfMonth(next))),
   );
@@ -308,19 +315,18 @@ export function Calendar(props: CalendarProps) {
   const low = start === null ? null : Math.min(start, end ?? start);
   const high = start === null ? null : Math.max(start, end ?? start);
 
-  const swipe = usePanGesture({
-    testID: 'calendar-swipe',
-    enabled: !disabled,
-    runOnJS: true,
+  const swipe = Gesture.Pan()
+    .withTestId('calendar-swipe')
+    .enabled(!disabled)
+    .runOnJS(true)
     // Across it turns the month; a tap picks, and up and down scrolls.
-    activeOffsetX: [-16, 16],
-    failOffsetY: [-12, 12],
-    onDeactivate: (event) => {
-      if (event.canceled || Math.abs(event.translationX) < 40) return;
+    .activeOffsetX([-16, 16])
+    .failOffsetY([-12, 12])
+    .onEnd((event, success) => {
+      if (!success || Math.abs(event.translationX) < 40) return;
       const forward = event.translationX < 0 !== I18nManager.isRTL;
       go(forward ? 1 : -1);
-    },
-  });
+    });
 
   return (
     <View
@@ -345,8 +351,8 @@ export function Calendar(props: CalendarProps) {
           <LayoutAnimationConfig skipEntering>
             <AnimatedView
               key={month}
-              entering={motion.entering}
-              exiting={motion.exiting}
+              entering={arriving}
+              exiting={leaving}
               className="absolute inset-0 items-center justify-center"
             >
               <Text
@@ -355,6 +361,7 @@ export function Calendar(props: CalendarProps) {
                 accessibilityLiveRegion="polite"
                 className="text-label-lg"
                 numberOfLines={1}
+                maxFontSizeMultiplier={1.4}
               >
                 {title}
               </Text>
@@ -407,8 +414,8 @@ export function Calendar(props: CalendarProps) {
           <LayoutAnimationConfig skipEntering>
             <AnimatedView
               key={month}
-              entering={direction === 0 || reduced ? motion.entering : slide(direction)}
-              exiting={motion.exiting}
+              entering={direction === 0 || reduced ? arriving : slide(direction)}
+              exiting={leaving}
               className="absolute start-0 top-0"
               style={{ width }}
             >

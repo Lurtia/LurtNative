@@ -1,4 +1,5 @@
-import { Check, Plus } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Plus from 'lucide-react-native/icons/plus';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -6,6 +7,7 @@ import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { fade, layout, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
+import { useWindowed } from '../../../lib/windowed';
 import { useColor } from '../../../theme/use-theme';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { CheckboxBox } from '../../forms/checkbox/checkbox-box';
@@ -49,7 +51,7 @@ const rowMotion = fade('quick', 'fast');
 const rowLayout = layout('quick');
 
 // Past this many rows the list just changes: nobody sees them move, and animating
-// hundreds of them stalls the screen.
+// hundreds of them stalls the screen. Only those near what is in view are drawn.
 const inSight = 60;
 
 function Row({
@@ -219,6 +221,22 @@ export function PickerList({
   const count = sections.reduce((total, section) => total + section.options.length, 0);
   const rich = sections.some((section) => section.options.some((item) => present(item.leading)));
   const animated = count <= inSight;
+  const windowed = useWindowed(
+    sections.map((section) => section.options),
+    (item) => item.value,
+  );
+  const row = (item: PickerOption) => (
+    <Option
+      key={item.value}
+      item={item}
+      selected={selected.includes(item.value)}
+      multiple={multiple}
+      rich={rich}
+      animated={animated}
+      appear={animated && opened}
+      onPick={onPick}
+    />
+  );
 
   return (
     <View className="gap-1" onLayout={() => setOpened(true)}>
@@ -247,18 +265,7 @@ export function PickerList({
               {section.label}
             </Text>
           )}
-          {section.options.map((item) => (
-            <Option
-              key={item.value}
-              item={item}
-              selected={selected.includes(item.value)}
-              multiple={multiple}
-              rich={rich}
-              animated={animated}
-              appear={animated && opened}
-              onPick={onPick}
-            />
-          ))}
+          {animated ? section.options.map(row) : windowed(index, row)}
         </AnimatedView>
       ))}
       {createText !== null ? (

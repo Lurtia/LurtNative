@@ -138,6 +138,7 @@ export function EditableTitle({
             {'\u200b'}
           </Text>
           <Input
+            disableFullscreenUI
             {...props}
             ref={input}
             accessibilityRole="header"

@@ -28,10 +28,14 @@ function assign(slots: ReadonlyMap<string, number>, series: readonly ChartSeries
   return rest.length ? next : slots;
 }
 
-/** The series with their colours, which follow them and not their place. */
+/**
+ * The series with their colours, which follow them and not their place. A `key`
+ * that comes twice is one series.
+ */
 export function useSeriesColors<Series extends ChartSeries>(
-  series: readonly Series[],
+  given: readonly Series[],
 ): (Series & PaintedSeries)[] {
+  const series = given.filter((each, at) => given.findIndex((one) => one.key === each.key) === at);
   const [slots, setSlots] = useState(() => assign(new Map(), series));
   const next = assign(slots, series);
   if (next !== slots) setSlots(next);

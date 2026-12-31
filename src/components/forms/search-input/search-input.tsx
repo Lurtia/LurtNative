@@ -1,4 +1,5 @@
-import { Search, X } from 'lucide-react-native';
+import Search from 'lucide-react-native/icons/search';
+import X from 'lucide-react-native/icons/x';
 import { useImperativeHandle, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
 import type { TextInput } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';

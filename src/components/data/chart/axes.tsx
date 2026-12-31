@@ -6,7 +6,7 @@ import { AnimatedView } from '../../../lib/animated';
 import { fade, stateTransition } from '../../../lib/motion';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
-import { along, type Axis } from './scale';
+import { along, uniqueKeys, type Axis } from './scale';
 import type { ChartReference } from './types';
 import { useGlide } from './use-glide';
 
@@ -190,11 +190,12 @@ export function References({
   width: number;
   height: number;
 }) {
+  const keys = uniqueKeys(references.map((each) => each.key ?? each.label));
   return (
     <>
-      {references.map((each) => (
+      {references.map((each, index) => (
         <Reference
-          key={each.key ?? each.label}
+          key={keys[index]}
           at={(1 - along(each.value, scale)) * height}
           width={width}
           label={each.label}

@@ -41,16 +41,18 @@ export function BottomScreen({ onBack }: { onBack: () => void }) {
   const [items, setItems] = useState(3);
   const [action, setAction] = useState(true);
   return (
-    <View className="flex-1">
+    <View className="flex-1" style={{ paddingTop: insets.top }}>
       <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top + 8, padding: 16, gap: 24 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 8, gap: 24 }}
         className="flex-1"
       >
         <View className="flex-row items-center gap-3">
           <IconButton variant="secondary" aria-label="Back" onPress={onBack}>
             <ArrowLeft />
           </IconButton>
-          <Heading level="h3">BottomNavigation</Heading>
+          <Heading level="h3" className="min-w-0 flex-1">
+            BottomNavigation
+          </Heading>
         </View>
         <Text size="md" tone="muted">{`You are on ${page}`}</Text>
         <Bar value={page} onValueChange={setPage} items={items} />

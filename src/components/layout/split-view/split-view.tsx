@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import {
   BackHandler,
   I18nManager,
@@ -7,7 +15,7 @@ import {
   View,
   type ViewProps,
 } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
   useAnimatedStyle,
   useReducedMotion,
@@ -65,6 +73,7 @@ export interface SplitViewProps extends ViewProps {
   swipeEdgeWidth?: number;
   /** A `SplitViewPrimary`, then a `SplitViewDetail`. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -119,29 +128,28 @@ export function SplitView({
     setSwipes((count) => count + 1);
   };
 
-  const swipe = usePanGesture({
-    enabled: narrow && open,
-    hitSlop: side > 0 ? { left: 0, width: swipeEdgeWidth } : { right: 0, width: swipeEdgeWidth },
-    activeOffsetX: 16 * side,
-    failOffsetY: [-16, 16],
-    onActivate: () => {
+  const swipe = Gesture.Pan()
+    .enabled(narrow && open)
+    .hitSlop(side > 0 ? { left: 0, width: swipeEdgeWidth } : { right: 0, width: swipeEdgeWidth })
+    .activeOffsetX(16 * side)
+    .failOffsetY([-16, 16])
+    .onStart(() => {
       'worklet';
       start.set(progress.get());
-    },
-    onUpdate: (event) => {
+    })
+    .onUpdate((event) => {
       'worklet';
       const next = start.get() - (side * event.translationX) / width;
       progress.set(Math.min(1, Math.max(0, next)));
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((event, success) => {
       'worklet';
       const speed = side * event.velocityX;
-      const to = event.canceled ? true : Math.abs(speed) > 500 ? speed < 0 : progress.get() > 0.5;
+      const to = !success ? true : Math.abs(speed) > 500 ? speed < 0 : progress.get() > 0.5;
       const velocity = -speed / width;
       progress.set(withSpring(to ? 1 : 0, { ...(to ? springs.open : springs.close), velocity }));
       scheduleOnRN(settle, to);
-    },
-  });
+    });
 
   return (
     <SplitContext value={{ narrow, open, setOpen, progress, width, primaryWidth }}>
@@ -164,6 +172,7 @@ export function SplitView({
 export interface SplitViewPrimaryProps extends ViewProps {
   className?: string;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The first pane: the list. */
@@ -201,6 +210,7 @@ export interface SplitViewDetailProps extends ViewProps {
   /** What is shown, such as an id. Cross-fades the pane when it changes. */
   contentKey?: string | number;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The second pane: what is picked from the first one, or a word on what to pick. */

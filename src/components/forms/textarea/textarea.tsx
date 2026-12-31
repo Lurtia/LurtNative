@@ -104,6 +104,7 @@ export function Textarea({
       >
         <View className="min-w-0 flex-1" style={{ height: height - 16 }}>
           <Input
+            disableFullscreenUI
             ref={input}
             {...props}
             multiline

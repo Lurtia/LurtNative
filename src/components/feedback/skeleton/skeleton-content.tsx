@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
@@ -18,6 +19,7 @@ export interface SkeletonContentProps extends Omit<ViewProps, 'children'> {
    */
   loadingLabel?: string | null;
   className?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**

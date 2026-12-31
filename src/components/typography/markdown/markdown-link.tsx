@@ -1,4 +1,5 @@
-import { Linking, type TextProps } from 'react-native';
+import { type ComponentRef, type Ref } from 'react';
+import { Linking, type Text as NativeText, type TextProps } from 'react-native';
 
 import { cn } from '../../../lib/cn';
 import { Text } from '../text/text';
@@ -6,6 +7,7 @@ import { Text } from '../text/text';
 /** Besides these, takes the props of React Native's `Text`. */
 export interface MarkdownLinkProps extends TextProps {
   className?: string;
+  ref?: Ref<ComponentRef<typeof NativeText>>;
   /** Where it leads. Without one it is plain text. */
   href?: string | undefined;
   title?: string | undefined;

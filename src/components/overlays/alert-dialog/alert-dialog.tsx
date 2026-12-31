@@ -1,4 +1,6 @@
-import { CircleQuestionMark, Trash2, TriangleAlert } from 'lucide-react-native';
+import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
+import Trash2 from 'lucide-react-native/icons/trash';
+import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { View, type GestureResponderEvent, type ViewProps } from 'react-native';
 
@@ -101,8 +103,9 @@ export function AlertDialog({
         if (session.current !== asked) return;
         running.current = false;
         if (!openNow.current) return;
+        // Cleared also where it closes: the caller may keep it open.
+        setWorking(false);
         if (close) setOpen(false);
-        else setWorking(false);
       };
       result.then(
         (value) => settle(value !== false),

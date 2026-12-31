@@ -1,6 +1,8 @@
 import { Button, Card, Heading } from '@lurtia/lurt-native';
 import { useEffect, type ComponentType, type ReactNode } from 'react';
 import { BackHandler, View } from 'react-native';
+
+import { Transition } from '../transition';
 import { AppBarScreen } from './app-bar-screen';
 import { BottomScreen } from './bottom-screen';
 import { KeyboardScreen } from './keyboard-screen';
@@ -79,5 +81,9 @@ export function NavigationHost({ open, children }: { open?: string; children: Re
   }, [chosen]);
 
   const Shown = chosen ? screens[chosen] : undefined;
-  return Shown ? <Shown onBack={close} /> : children;
+  return (
+    <Transition name={chosen ?? 'showcase'}>
+      {Shown ? <Shown onBack={close} /> : children}
+    </Transition>
+  );
 }

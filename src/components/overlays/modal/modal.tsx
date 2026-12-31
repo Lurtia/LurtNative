@@ -1,4 +1,5 @@
-import { Trash2, X } from 'lucide-react-native';
+import Trash2 from 'lucide-react-native/icons/trash';
+import X from 'lucide-react-native/icons/x';
 import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 

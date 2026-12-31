@@ -1,5 +1,5 @@
 import { Children, useContext, type ReactNode, type Ref, type ComponentRef } from 'react';
-import type { PressableProps, View } from 'react-native';
+import type { PressableProps, View, StyleProp, ViewStyle } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/animated';
@@ -8,12 +8,14 @@ import { IconSwap } from '../../../lib/icon-swap';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { drawRuns } from '../../../lib/plain-text';
 import { useColor } from '../../../theme/use-theme';
 import { touchSlop } from '../button/button-styles';
 import { usePressState } from '../button/use-press-state';
 import { ToggleGroupContext, type ToggleSize, type ToggleVariant } from './toggle-group-context';
 
 export interface ToggleProps extends Omit<PressableProps, 'children' | 'disabled' | 'style'> {
+  style?: StyleProp<ViewStyle>;
   className?: string;
   /** `ghost` has no edge; `outline` always has one. @default 'ghost' */
   variant?: ToggleVariant;
@@ -90,6 +92,7 @@ export function Toggle({
   onPressOut,
   onHoverIn,
   onHoverOut,
+  style,
   ...props
 }: ToggleProps) {
   const group = useContext(ToggleGroupContext);
@@ -169,7 +172,7 @@ export function Toggle({
         fill,
         className,
       )}
-      style={stateTransition(['backgroundColor', 'borderColor'], pressed)}
+      style={[stateTransition(['backgroundColor', 'borderColor'], pressed), style]}
     >
       <LayoutAnimationConfig skipEntering>
         {icon ? (
@@ -186,7 +189,21 @@ export function Toggle({
           </AnimatedView>
         ) : null}
         {!isText ? (
-          children
+          drawRuns(children, (run, key) => (
+            <AnimatedText
+              key={key}
+              layout={layout('quick')}
+              className={cn(
+                'shrink text-center',
+                sizing.text,
+                sizing.label,
+                disabled ? 'text-disabled-text' : on ? 'text-on-accent' : 'text-text',
+              )}
+              style={[{ includeFontPadding: false }, stateTransition(['color'], pressed)]}
+            >
+              {run}
+            </AnimatedText>
+          ))
         ) : hasLabel ? (
           <AnimatedText
             key={text}

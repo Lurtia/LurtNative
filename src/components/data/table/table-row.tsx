@@ -1,4 +1,12 @@
-import { Children, isValidElement, useContext, type ReactNode } from 'react';
+import {
+  Children,
+  isValidElement,
+  useContext,
+  useLayoutEffect,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AnimatedPressable } from '../../../lib/animated';
@@ -11,6 +19,7 @@ import { rowButton, TablePerson } from './table-cell';
 import {
   TableCellContext,
   TableContext,
+  TablePresenceContext,
   TableRowPlaceContext,
   TableSectionContext,
 } from './table-context';
@@ -32,6 +41,7 @@ export interface TableRowProps extends Omit<ViewProps, 'children'> {
   onPress?: () => void;
   /** `TableCell`s, or `TableHead`s in the header. */
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const rowHeight = {
@@ -57,6 +67,11 @@ function RowFrame({
   const { pressed, handlers } = usePressState({});
   const selected = selectedProp ?? (value !== undefined && selection.selected.has(value));
   const interactive = Boolean(onPress) && !disabled;
+
+  const present = useContext(TablePresenceContext);
+  const member = present && !disabled ? value : undefined;
+  const { join } = selection;
+  useLayoutEffect(() => (member === undefined ? undefined : join?.(member)), [join, member]);
 
   const box =
     value !== undefined && drawCheckbox

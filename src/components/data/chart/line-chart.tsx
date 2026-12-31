@@ -13,7 +13,7 @@ import { fade, movement } from '../../../lib/motion';
 import { AXIS_HEIGHT, BottomLabels, References, ValueAxis } from './axes';
 import { ChartFrame } from './frame';
 import { between, pair, path, type PathPoint } from './path';
-import { along, axis, formatNumber, gutterFor, isValue } from './scale';
+import { along, axis, formatNumber, gutterFor, isValue, uniqueKeys } from './scale';
 import { useSeriesColors, type PaintedSeries } from './series-colors';
 import { TooltipRows, TooltipValue, type TooltipPoint } from './tooltip';
 import type { ChartBaseProps, ChartDatum, ChartReference, ChartSeries } from './types';
@@ -168,7 +168,7 @@ export function LineChart({
   const painted = useSeriesColors(series);
   const [width, setWidth] = useState(0);
   const count = data.length;
-  const single = series.length === 1;
+  const single = painted.length === 1;
 
   const values = data.flatMap((datum) => series.map((each) => datum.values[each.key]));
   const finite = values.filter(isValue);
@@ -182,7 +182,7 @@ export function LineChart({
   const down = (value: number) => (1 - along(value, scale)) * plotHeight;
   const baseline = down(Math.max(scale.min, Math.min(scale.max, 0))) + bleed;
 
-  const keyOf = (datum: ChartDatum) => datum.key ?? datum.label;
+  const keys = uniqueKeys(data.map((datum) => datum.key ?? datum.label));
   const titleOf = (datum: ChartDatum) => datum.title ?? datum.label;
   const read = (index: number) =>
     painted.map((each) => {
@@ -220,7 +220,7 @@ export function LineChart({
   if (picked && !empty) {
     const rows = read(cursor.active!);
     tooltip = {
-      id: `${keyOf(picked)}|${titleOf(picked)}|${rows.map((row) => `${row.name}${row.text}`)}`,
+      id: `${keys[cursor.active!]}|${titleOf(picked)}|${rows.map((row) => `${row.name}${row.text}`)}`,
       placement: 'side',
       inverse: single,
       x: start + across(cursor.active!) * span,
@@ -251,7 +251,7 @@ export function LineChart({
         return;
       }
       const x = across(index) * span + bleed;
-      points.push({ key: keyOf(datum), x, y: down(value) + bleed, move: gap });
+      points.push({ key: keys[index]!, x, y: down(value) + bleed, move: gap });
       gap = false;
     });
     return { series: each, points };
@@ -344,7 +344,7 @@ export function LineChart({
         <BottomLabels
           width={span}
           labels={(empty ? [] : data).map((each, index) => ({
-            key: keyOf(each),
+            key: keys[index]!,
             label: each.label,
             at: across(index),
           }))}

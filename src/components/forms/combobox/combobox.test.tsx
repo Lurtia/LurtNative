@@ -5,6 +5,11 @@ import { PortalHost } from '../../../lib/portal';
 import { OverlayModal } from '../../overlays/shared/overlay-modal';
 import { Combobox } from './combobox';
 
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => ({ width: 390, height: 844, scale: 2, fontScale: 1 }),
+}));
+
 const options = [
   { value: 'oak', label: 'Oak' },
   { value: 'ash', label: 'Ash' },
@@ -82,4 +87,27 @@ test('draws its list in the window of a dialog, not behind it', async () => {
   await open();
 
   expect(within(screen.getByTestId('overlay')).getByRole('checkbox', { name: 'Oak' })).toBeTruthy();
+});
+
+test('lets a screen reader remove a chip of the field that opens a sheet', async () => {
+  const onValueChange = jest.fn();
+  await render(
+    <PortalHost>
+      <Combobox
+        aria-label="Wood"
+        sheetOnPhones
+        options={options}
+        defaultValue={['oak', 'ash']}
+        onValueChange={onValueChange}
+      />
+    </PortalHost>,
+  );
+
+  const field = screen.getByLabelText('Wood');
+  expect(field.props.accessibilityActions).toContainEqual({
+    name: 'remove:oak',
+    label: 'Remove Oak',
+  });
+  await fireEvent(field, 'accessibilityAction', { nativeEvent: { actionName: 'remove:oak' } });
+  expect(onValueChange).toHaveBeenLastCalledWith(['ash']);
 });

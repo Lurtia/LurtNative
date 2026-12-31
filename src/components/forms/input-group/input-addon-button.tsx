@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { cn } from '../../../lib/cn';
 import { Button, type ButtonProps } from '../button/button';
 import { IconButton, type IconButtonProps } from '../button/icon-button';
-import { addonHeights, InputGroupContext } from './input-group-context';
+import { addonBoxes, InputGroupContext } from './input-group-context';
 
 export type InputAddonButtonProps = Omit<ButtonProps, 'size' | 'loading' | 'loadingLabel'>;
 
@@ -40,7 +40,7 @@ export function InputAddonIconButton({ className, disabled, ...props }: InputAdd
       variant="ghost-neutral"
       size={group.size === 'lg' ? 'md' : 'sm'}
       disabled={group.disabled || disabled}
-      className={cn(addonHeights[group.size], group.size === 'sm' && 'w-6', className)}
+      className={cn(addonBoxes[group.size], className)}
     />
   );
 }

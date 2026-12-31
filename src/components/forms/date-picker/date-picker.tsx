@@ -1,13 +1,18 @@
-import { Calendar as CalendarIcon } from 'lucide-react-native';
+import CalendarIcon from 'lucide-react-native/icons/calendar';
 
+import { Collapse } from '../../../lib/collapse';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { Button } from '../button/button';
 import { PickerField, type PickerFieldProps } from '../field/picker-field';
 import { Calendar, type CalendarOptions } from './calendar';
+import { toDay } from './dates';
 import type { DateRange, DateRangeSelection } from './types';
 
 /** 280px of days and 16px on either side. */
 const popupWidth = 312;
 const popupHeight = 440;
+/** More for the button that clears. */
+const clearRoom = 56;
 
 export interface DatePickerOptions extends CalendarOptions, PickerFieldProps {
   open?: boolean;
@@ -16,6 +21,10 @@ export interface DatePickerOptions extends CalendarOptions, PickerFieldProps {
   onOpenChange?: (open: boolean) => void;
   /** How the date is written. @default { day: 'numeric', month: 'long', year: 'numeric' } */
   formatOptions?: Intl.DateTimeFormatOptions;
+  /** A button under the calendar that takes the date away. @default false */
+  clearable?: boolean;
+  /** The text of that button. @default 'Clear' */
+  clearLabel?: string;
 }
 
 export interface DatePickerProps extends DatePickerOptions {
@@ -54,6 +63,8 @@ function useDatePicker({
   defaultOpen = false,
   onOpenChange,
   formatOptions = long,
+  clearable = false,
+  clearLabel = 'Clear',
   ...field
 }: DatePickerOptions) {
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
@@ -70,7 +81,18 @@ function useDatePicker({
     ...(today && { today }),
   };
   const format = new Intl.DateTimeFormat(locale, formatOptions);
-  return { open, setOpen, options, field, format };
+  return { open, setOpen, options, field, format, clearable, clearLabel };
+}
+
+/** Takes the value away. It grows in once there is one to take. */
+function Clear({ open, label, onPress }: { open: boolean; label: string; onPress: () => void }) {
+  return (
+    <Collapse open={open} className="items-center pb-3" boxClassName="self-stretch">
+      <Button variant="ghost" onPress={onPress}>
+        {label}
+      </Button>
+    </Collapse>
+  );
 }
 
 /** A field that picks a date from a calendar. */
@@ -86,7 +108,7 @@ export function DatePicker({
     defaultValue,
     onValueChange,
   );
-  const { open, setOpen, options, field, format } = useDatePicker(props);
+  const { open, setOpen, options, field, format, clearable, clearLabel } = useDatePicker(props);
 
   return (
     <PickerField
@@ -94,10 +116,11 @@ export function DatePicker({
       open={open}
       onOpenChange={setOpen}
       icon={<CalendarIcon />}
-      text={value ? format.format(value) : ''}
+      // A date made of a text that was none is shown as no date.
+      text={toDay(value) === null ? '' : format.format(value!)}
       placeholder={placeholder}
       popupWidth={popupWidth}
-      popupHeight={popupHeight}
+      popupHeight={popupHeight + (clearable ? clearRoom : 0)}
     >
       <Calendar
         {...options}
@@ -106,6 +129,14 @@ export function DatePicker({
         value={value}
         onValueChange={(next) => {
           setValue(next);
+          setOpen(false);
+        }}
+      />
+      <Clear
+        open={clearable && !field.readOnly && toDay(value) !== null}
+        label={clearLabel}
+        onPress={() => {
+          setValue(null);
           setOpen(false);
         }}
       />
@@ -127,9 +158,12 @@ export function DateRangePicker({
     defaultValue,
     onValueChange,
   );
-  const { open, setOpen, options, field, format } = useDatePicker(props);
+  const { open, setOpen, options, field, format, clearable, clearLabel } = useDatePicker(props);
   // Without `formatRange`, which Hermes does not have everywhere.
-  const text = value ? `${format.format(value.start)} – ${format.format(value.end)}` : '';
+  const text =
+    value && toDay(value.start) !== null && toDay(value.end) !== null
+      ? `${format.format(value.start)} – ${format.format(value.end)}`
+      : '';
 
   return (
     <PickerField
@@ -140,7 +174,7 @@ export function DateRangePicker({
       text={text}
       placeholder={placeholder}
       popupWidth={popupWidth}
-      popupHeight={popupHeight}
+      popupHeight={popupHeight + (clearable ? clearRoom : 0)}
     >
       <Calendar
         {...options}
@@ -155,6 +189,14 @@ export function DateRangePicker({
           setOpen(false);
         }}
         onCancel={() => setOpen(false)}
+      />
+      <Clear
+        open={clearable && !field.readOnly && text !== ''}
+        label={clearLabel}
+        onPress={() => {
+          setValue(null);
+          setOpen(false);
+        }}
       />
     </PickerField>
   );

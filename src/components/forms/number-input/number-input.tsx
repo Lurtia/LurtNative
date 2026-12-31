@@ -1,5 +1,6 @@
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { Minus, Plus } from 'lucide-react-native';
+import Minus from 'lucide-react-native/icons/minus';
+import Plus from 'lucide-react-native/icons/plus';
 import {
   useEffect,
   useImperativeHandle,
@@ -241,13 +242,34 @@ export function NumberInput({
 
   // The newest value, for a button held down and for the commit after it.
   const latest = useRef(value);
+  // A parent may answer a change with another value, or keep the one it has, so
+  // every change is looked at again once it has been rendered.
+  const [changes, setChanges] = useState(0);
+  // The commit that waits for that, and whether it is also said out loud.
+  const owed = useRef<{ say: boolean }>(undefined);
+  const settle = useRef(() => {});
+  useEffect(() => {
+    settle.current = () => {
+      const commit = owed.current;
+      if (!commit) return;
+      owed.current = undefined;
+      onValueCommitted?.(latest.current);
+      if (commit.say) {
+        AccessibilityInfo.announceForAccessibility(formatNumber(latest.current, locale, format));
+      }
+    };
+  });
   useEffect(() => {
     latest.current = value;
-  }, [value]);
+    settle.current();
+  }, [value, changes]);
+  // The press that commits may be the one that takes the field away.
+  useEffect(() => () => settle.current(), []);
 
   const change = (next: number | null) => {
     latest.current = next;
     setValue(next);
+    setChanges((count) => count + 1);
   };
   const stepBy = (direction: 1 | -1) => {
     const current = latest.current;
@@ -258,10 +280,9 @@ export function NumberInput({
     setDraft(null);
     change(next);
   };
-  const commit = () => {
-    onValueCommitted?.(latest.current);
-    // The press leaves a screen reader on the button, so it hears the value here.
-    AccessibilityInfo.announceForAccessibility(formatNumber(latest.current, locale, format));
+  const commit = (say: boolean) => {
+    owed.current = { say };
+    setChanges((count) => count + 1);
   };
 
   const whole = Number.isInteger(step) && (min ?? -1) >= 0;
@@ -270,7 +291,8 @@ export function NumberInput({
     : reduced || motion.direction === 0
       ? fade('quick').entering
       : roll(motion.direction);
-  const button = { size, onStep: stepBy, onDone: commit };
+  // The press leaves a screen reader on the button, so it hears the value.
+  const button = { size, onStep: stepBy, onDone: () => commit(true) };
 
   return (
     <FieldFrame
@@ -298,6 +320,7 @@ export function NumberInput({
         />
         <View className="min-w-0 flex-1 self-stretch">
           <Input
+            disableFullscreenUI
             ref={input}
             {...props}
             value={shown}
@@ -332,7 +355,7 @@ export function NumberInput({
                   current === null || allowOutOfRange ? current : clamp(current, { min, max });
                 if (next !== current) change(next);
                 setDraft(null);
-                onValueCommitted?.(next);
+                commit(false);
               }
               onBlur?.(event);
             }}
@@ -345,7 +368,7 @@ export function NumberInput({
             onAccessibilityAction={(event) => {
               if (disabled || readOnly) return;
               stepBy(event.nativeEvent.actionName === 'increment' ? 1 : -1);
-              commit();
+              commit(true);
             }}
             placeholderTextColor={placeholder}
             selectionColor={accent}

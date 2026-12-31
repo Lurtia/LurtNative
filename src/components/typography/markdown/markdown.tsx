@@ -1,6 +1,21 @@
 import type { Token, Tokens } from 'marked';
-import { useMemo, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
-import { Platform, ScrollView, Text as NativeText, View, type ViewProps } from 'react-native';
+import {
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
+import {
+  Platform,
+  ScrollView,
+  Text as NativeText,
+  useWindowDimensions,
+  View,
+  type ViewProps,
+} from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
@@ -73,6 +88,7 @@ export interface MarkdownProps extends Omit<ViewProps, 'children'> {
   onLinkPress?: (href: string) => void;
   /** Draws elements your way. */
   components?: MarkdownComponents;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const mentionScheme = 'mention:';
@@ -85,6 +101,8 @@ interface Options extends Pick<
   'allowImage' | 'renderMention' | 'codeLineNumbers' | 'onLinkPress' | 'components'
 > {
   headingLevel: MarkdownHeadingLevel;
+  /** How much larger the reader has made text. */
+  fontScale: number;
   /** The task items of the text, in their order. */
   tasks: Tokens.ListItem[];
   toggle: ((index: number, checked: boolean) => void) | undefined;
@@ -188,9 +206,10 @@ function link(token: Tokens.Link, key: number, options: Options) {
 
 function Picture({ token, options }: { token: Tokens.Image; options: Options }) {
   const url = safeUrl(decodeEntities(token.href));
-  const [failed, setFailed] = useState(false);
+  // The address that failed: another one in the same place is tried.
+  const [failed, setFailed] = useState<string>();
   const alt = decodeEntities(token.text);
-  if (!url || failed || (options.allowImage && !options.allowImage(url))) {
+  if (!url || failed === url || (options.allowImage && !options.allowImage(url))) {
     return (
       <Text size="md">
         <MarkdownLink href={url || undefined} onLinkPress={options.onLinkPress}>
@@ -201,7 +220,7 @@ function Picture({ token, options }: { token: Tokens.Image; options: Options }) 
   }
   const Own = options.components?.img;
   if (Own) return <Own src={url} alt={alt} title={token.title ?? undefined} />;
-  return <MarkdownImage src={url} alt={alt} onError={() => setFailed(true)} />;
+  return <MarkdownImage key={url} src={url} alt={alt} onError={() => setFailed(url)} />;
 }
 
 /** The image a token is, one in a link of its own included. */
@@ -288,8 +307,8 @@ function list(token: Tokens.List, key: number, muted: boolean, options: Options)
       {token.items.map((item, index) => (
         <View key={index} role="listitem" className="flex-row">
           <View
-            className="h-5 flex-row items-center"
-            style={{ width: token.ordered ? 12 + widest * 9 : 24 }}
+            className="min-h-5 flex-row items-center"
+            style={{ width: token.ordered ? 12 + widest * 9 * options.fontScale : 24 }}
           >
             {item.task ? (
               <Task item={item} options={options} />
@@ -443,10 +462,12 @@ export function Markdown({
   // What the text opens with is just there; what is added to it fades in.
   const [first] = useState(children);
   const [changed, setChanged] = useState(false);
+  const { fontScale } = useWindowDimensions();
   if (!changed && children !== first) setChanged(true);
 
   const options: Options = {
     headingLevel,
+    fontScale,
     allowImage,
     renderMention,
     codeLineNumbers,

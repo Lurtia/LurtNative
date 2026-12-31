@@ -10,7 +10,13 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: { children: unknown }) => children,
-  usePanGesture: (config: object) => config,
+  // Every setting of a gesture hands the gesture back.
+  Gesture: {
+    Pan: () => {
+      const gesture: object = new Proxy({}, { get: () => () => gesture });
+      return gesture;
+    },
+  },
 }));
 
 const wide = (width: number) =>

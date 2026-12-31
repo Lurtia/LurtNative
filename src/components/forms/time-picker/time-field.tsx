@@ -1,4 +1,4 @@
-import { Clock } from 'lucide-react-native';
+import Clock from 'lucide-react-native/icons/clock';
 
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { PickerField, type PickerFieldProps } from '../field/picker-field';

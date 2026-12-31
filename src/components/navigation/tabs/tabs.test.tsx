@@ -26,8 +26,8 @@ function Example(props: Omit<TabsProps, 'children'>) {
 test('selects the first tab and shows its panel', async () => {
   await render(<Example />);
 
-  expect(screen.getByRole('tab', { name: 'Overview' })).toBeSelected();
-  expect(screen.getByRole('tab', { name: 'Activity' })).not.toBeSelected();
+  expect(screen.getByRole('button', { name: 'Overview' })).toBeSelected();
+  expect(screen.getByRole('button', { name: 'Activity' })).not.toBeSelected();
   expect(screen.getByText('The overview')).toBeOnTheScreen();
   expect(screen.queryByText('The activity')).not.toBeOnTheScreen();
 });
@@ -36,17 +36,17 @@ test('changes the panel on a press', async () => {
   const onValueChange = jest.fn();
   await render(<Example onValueChange={onValueChange} />);
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Activity' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Activity' }));
 
   expect(onValueChange).toHaveBeenCalledWith('activity');
-  expect(screen.getByRole('tab', { name: 'Activity' })).toBeSelected();
+  expect(screen.getByRole('button', { name: 'Activity' })).toBeSelected();
   expect(screen.getByText('The activity')).toBeOnTheScreen();
   expect(screen.queryByText('The overview')).not.toBeOnTheScreen();
 });
 
 test('follows its caller', async () => {
   const view = await render(<Example value="activity" />);
-  await fireEvent.press(screen.getByRole('tab', { name: 'Overview' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Overview' }));
   expect(screen.getByText('The activity')).toBeOnTheScreen();
 
   await view.rerender(<Example value="overview" />);
@@ -57,8 +57,8 @@ test('does not select a disabled tab', async () => {
   const onValueChange = jest.fn();
   await render(<Example onValueChange={onValueChange} />);
 
-  expect(screen.getByRole('tab', { name: 'Billing' })).toBeDisabled();
-  await fireEvent.press(screen.getByRole('tab', { name: 'Billing' }));
+  expect(screen.getByRole('button', { name: 'Billing' })).toBeDisabled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Billing' }));
 
   expect(onValueChange).not.toHaveBeenCalled();
 });
@@ -87,4 +87,34 @@ test('refuses a part outside its parent', async () => {
   const error = jest.spyOn(console, 'error').mockImplementation(() => {});
   await expect(render(<Tab value="a">A</Tab>)).rejects.toThrow('Tab must be inside Tabs');
   error.mockRestore();
+});
+
+test('selects the first of tabs that arrive after the first render', async () => {
+  function Loaded({ items }: { items: string[] }) {
+    return (
+      <Tabs>
+        <TabsList aria-label="Projects">
+          {items.map((item) => (
+            <Tab key={item} value={item}>
+              {item}
+            </Tab>
+          ))}
+        </TabsList>
+        {items.map((item) => (
+          <TabsPanel key={item} value={item}>
+            <Text>About {item}</Text>
+          </TabsPanel>
+        ))}
+      </Tabs>
+    );
+  }
+  const view = await render(<Loaded items={[]} />);
+
+  await view.rerender(<Loaded items={['Atlas', 'Borealis']} />);
+  expect(screen.getByRole('button', { name: 'Atlas' })).toBeSelected();
+  expect(screen.getByText('About Atlas')).toBeOnTheScreen();
+
+  // One added in front later does not take the selection over.
+  await view.rerender(<Loaded items={['Aurora', 'Atlas', 'Borealis']} />);
+  expect(screen.getByRole('button', { name: 'Atlas' })).toBeSelected();
 });

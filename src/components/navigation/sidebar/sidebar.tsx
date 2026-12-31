@@ -1,4 +1,7 @@
-import { ChevronDown, ChevronLeft, Menu, Search } from 'lucide-react-native';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import Menu from 'lucide-react-native/icons/menu';
+import Search from 'lucide-react-native/icons/search';
 import {
   Children,
   createContext,
@@ -9,6 +12,8 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type ComponentRef,
+  type Ref,
 } from 'react';
 import {
   I18nManager,
@@ -55,6 +60,8 @@ export type SidebarVariant = 'floating' | 'docked';
 
 // A finger gets 44pt rows in both densities.
 const row = 44;
+// Rows fold and shrink into the rail by their height, so the text stops growing where they end.
+const maxScale = 1.2;
 const widths = {
   floating: { expanded: 264, rail: 60, padding: 8 },
   docked: { expanded: 240, rail: 68, padding: 12 },
@@ -114,6 +121,7 @@ export interface SidebarProps extends Omit<ViewProps, 'children'> {
   /** @default 'default' */
   density?: SidebarDensity;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -337,6 +345,7 @@ function reshape(moved: string[], faded: string[], reduced: boolean) {
 function RailText({ className, children }: { className: string; children: ReactNode }) {
   return (
     <AnimatedText
+      maxFontSizeMultiplier={maxScale}
       numberOfLines={1}
       ellipsizeMode="clip"
       className={className}
@@ -357,6 +366,7 @@ export interface SidebarHeaderProps extends Omit<ViewProps, 'children'> {
   subtitle?: ReactNode;
   /** Usually a `SidebarTrigger`. In the rail it lies over the mark. */
   action?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 export function SidebarHeader({
@@ -373,13 +383,18 @@ export function SidebarHeader({
   const move = (names: string[]) => moveTransition(names, 'base', reduced);
 
   return (
-    <View {...props} className={cn('h-10 shrink-0 flex-row items-center', className)}>
+    <View {...props} className={cn('min-h-10 shrink-0 flex-row items-center', className)}>
       <AnimatedView
         className="size-10 items-center justify-center rounded-full bg-accent"
         style={[{ marginStart: collapsed ? 2 : 4 }, move(['marginStart'])]}
       >
         {typeof mark === 'string' ? (
-          <AnimatedText className="text-body-md-semibold text-on-accent">{mark}</AnimatedText>
+          <AnimatedText
+            maxFontSizeMultiplier={maxScale}
+            className="text-body-md-semibold text-on-accent"
+          >
+            {mark}
+          </AnimatedText>
         ) : (
           renderIcon(mark, { size: 20, color: onAccent })
         )}
@@ -419,6 +434,8 @@ export function SidebarHeader({
 
 export interface SidebarTriggerProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -487,6 +504,8 @@ export interface SidebarSearchProps extends Omit<PressableProps, 'children' | 's
   icon?: ReactNode;
   /** What it says, also to a screen reader in the rail. @default 'Search' */
   children?: string;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A pill that opens search. */
@@ -523,6 +542,7 @@ export function SidebarSearch({
         {
           ...reshape(['paddingStart'], ['backgroundColor'], reduced),
         },
+        props.style,
       ]}
     >
       <View aria-hidden style={{ width: 18, height: 18 }}>
@@ -546,6 +566,7 @@ export function SidebarSearch({
 export interface SidebarNavProps extends Omit<ViewProps, 'children'> {
   className?: string;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof ScrollView>>;
 }
 
 /**
@@ -603,6 +624,7 @@ export interface SidebarGroupProps extends Omit<ViewProps, 'children'> {
    */
   action?: ReactNode;
   children?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A list of SidebarItems. Items added or removed later grow in and fold away. */
@@ -656,6 +678,7 @@ export function SidebarGroup({
             ]}
           >
             <AnimatedText
+              maxFontSizeMultiplier={maxScale}
               numberOfLines={1}
               ellipsizeMode="clip"
               role="heading"
@@ -678,7 +701,9 @@ export function SidebarGroup({
               style={[{ opacity: collapsed ? 1 : 0 }, moveTransition(['opacity'], 'base', false)]}
             >
               {typeof railMark === 'string' ? (
-                <AnimatedText className={overline}>{railMark}</AnimatedText>
+                <AnimatedText maxFontSizeMultiplier={maxScale} className={overline}>
+                  {railMark}
+                </AnimatedText>
               ) : (
                 railMark
               )}
@@ -745,6 +770,8 @@ export interface SidebarItemProps extends Omit<PressableProps, 'children' | 'sty
    */
   toggleLabel?: string;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** A place to go. With `items` it is a branch, which opens and closes. */
@@ -868,6 +895,7 @@ export function SidebarItem({
           paddingEnd: rail ? 0 : size.end,
         },
         move(['paddingStart', 'paddingEnd']),
+        props.style,
       ]}
     >
       <Wash shown={touched} pressed={pressed} className="bg-surface-hover" />
@@ -913,6 +941,7 @@ export function SidebarItem({
             </AnimatedView>
           ) : (
             <AnimatedText
+              maxFontSizeMultiplier={maxScale}
               numberOfLines={1}
               accessibilityElementsHidden
               importantForAccessibility="no"
@@ -930,13 +959,14 @@ export function SidebarItem({
         </AnimatedView>
       ) : null}
       <AnimatedView
-        className="h-6 min-w-0 flex-1 flex-row items-center overflow-hidden"
+        className="min-h-6 min-w-0 flex-1 flex-row items-center overflow-hidden"
         style={[
           { marginStart: boxed ? size.gap : 0, opacity: rail ? 0 : 1 },
           reshape(['marginStart'], ['opacity'], reduced),
         ]}
       >
         <AnimatedText
+          maxFontSizeMultiplier={maxScale}
           numberOfLines={1}
           ellipsizeMode="clip"
           className={cn('flex-1', sidebar.compact ? 'text-label-sm' : 'text-label-md', textColor)}
@@ -1032,6 +1062,7 @@ export interface SidebarAccountProps extends Omit<ViewProps, 'children'> {
   email?: ReactNode;
   /** A 32px icon button, such as sign out. The rail hides it. */
   action?: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 export function SidebarAccount({
@@ -1040,6 +1071,7 @@ export function SidebarAccount({
   email,
   action,
   className,
+  style,
   ...props
 }: SidebarAccountProps) {
   const { collapsed, docked } = useSidebarContext('SidebarAccount');
@@ -1054,6 +1086,7 @@ export function SidebarAccount({
       style={[
         { height: card ? 64 : 44, paddingStart: card ? 12 : 2, paddingEnd: card ? 8 : 0 },
         move(['height', 'paddingStart', 'paddingEnd']),
+        style,
       ]}
     >
       <Wash shown={card} className="bg-surface-inset" />

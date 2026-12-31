@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 
 import type { PickedFile } from '../../../lib/files';
 import { PictureField } from './picture-field';
@@ -49,4 +51,17 @@ test('cannot be changed while disabled', async () => {
 
   expect(screen.getByRole('button', { name: 'Change photo' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled();
+});
+
+test('fades the picture in once it has loaded, not before', async () => {
+  const fade = jest.spyOn(Reanimated, 'withTiming');
+  const view = await render(<PictureField initials="AL" value="https://example.com/a.jpg" />);
+  const image = view.root!.queryAll((node) => node.type === 'Image')[0]!;
+  expect(StyleSheet.flatten(image.parent!.props.style).opacity).toBe(0);
+  fade.mockClear();
+
+  await fireEvent(image, 'load');
+
+  expect(fade).toHaveBeenCalledWith(1, expect.anything());
+  fade.mockRestore();
 });

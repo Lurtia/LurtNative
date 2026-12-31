@@ -1,11 +1,12 @@
-import { Image as ImageIcon, User } from 'lucide-react-native';
+import ImageIcon from 'lucide-react-native/icons/image';
+import User from 'lucide-react-native/icons/user';
 import { useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Image, StyleSheet, View, type ImageProps, type ViewProps } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
-import { renderIcon } from '../../../lib/icon';
+import { keepsOwnLook, renderIcon } from '../../../lib/icon';
 import { fade, stateTransition, timing } from '../../../lib/motion';
 import { useColor } from '../../../theme/use-theme';
 import { AvatarGroupContext } from './avatar-group-context';
@@ -53,10 +54,12 @@ const swap = fade('quick', 'fast');
 function Picture({
   uri,
   onLoad,
+  onError,
   imageProps,
 }: {
   uri: string;
   onLoad: (uri: string) => void;
+  onError: () => void;
   imageProps?: Omit<ImageProps, 'source'> | undefined;
 }) {
   const opacity = useSharedValue(0);
@@ -78,6 +81,10 @@ function Picture({
             opacity.set(withTiming(1, timing('base', 'enter')));
             onLoad(uri);
           }}
+          onError={(event) => {
+            imageProps?.onError?.(event);
+            onError();
+          }}
         />
       </AnimatedView>
     </AnimatedView>
@@ -87,7 +94,7 @@ function Picture({
 export function Avatar({
   className,
   size: sizeProp,
-  color,
+  color: colorProp,
   src,
   alt,
   initials,
@@ -99,7 +106,10 @@ export function Avatar({
   ...props
 }: AvatarProps) {
   const group = useContext(AvatarGroupContext);
-  const size = sizeProp ?? group?.size ?? 'xs';
+  // A component around an avatar may pass on the `size` and `color` an icon
+  // would get, such as `16` and a hex colour: neither is one of an avatar's.
+  const size = sizeProp && sizeProp in avatarSizes ? sizeProp : (group?.size ?? 'xs');
+  const color = colorProp && colorProp in avatarInks ? colorProp : undefined;
   const sizing = avatarSizes[size];
   const ink = useColor(color ? (`avatar-${color}-fg` as const) : initials ? 'text' : 'text-muted');
   const [loaded, setLoaded] = useState<string>();
@@ -145,7 +155,16 @@ export function Avatar({
         )}
       </AnimatedView>
       {pictures.map((uri) => (
-        <Picture key={uri} uri={uri} onLoad={setLoaded} imageProps={imageProps} />
+        <Picture
+          key={uri}
+          uri={uri}
+          onLoad={setLoaded}
+          // One that fails takes the picture before it away: it is of someone else.
+          onError={() => {
+            if (uri === src) setLoaded(undefined);
+          }}
+          imageProps={imageProps}
+        />
       ))}
       {/* In a group each circle is cut out of the one under it. */}
       {group ? (
@@ -166,3 +185,5 @@ export function Avatar({
     </AnimatedView>
   );
 }
+
+keepsOwnLook(Avatar);

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
+import { RevealContext } from '../../../lib/reveal';
 import { Avatar } from '../../data/avatar';
 import { defaultEditorLabels as labels } from './labels';
 import { SuggestionMenu } from './suggestion-menu';
@@ -146,4 +147,51 @@ test('names each row and its buttons', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Remove b.zip' }));
   expect(retry).toHaveBeenCalled();
   expect(remove).toHaveBeenCalledWith('2');
+});
+
+test('says uploading is over when the editor goes while it is at it', async () => {
+  const onUploadingChange = jest.fn();
+  const view = await renderHook(() =>
+    useUploads({
+      accept: undefined,
+      onUploaded: () => {},
+      onUploadingChange,
+      onUpload: () => new Promise(() => {}),
+    }),
+  );
+  await act(() => view.result.current.add([file]));
+
+  await view.unmount();
+
+  expect(onUploadingChange.mock.calls).toEqual([[true], [false]]);
+});
+
+test('brings the whole list into sight each time it opens', async () => {
+  const reveal = jest.fn();
+  const menu = (open: boolean) => (
+    <RevealContext value={reveal}>
+      <SuggestionMenu
+        open={open}
+        items={[{ key: 'ada', label: 'Ada' }]}
+        label="People"
+        loading={false}
+        loadingLabel="Searching…"
+        closeLabel="Close suggestions"
+        announcement=""
+        onPick={() => {}}
+        onClose={() => {}}
+      />
+    </RevealContext>
+  );
+  const lay = () =>
+    fireEvent(screen.getByRole('header', { name: 'People' }), 'layout', {
+      nativeEvent: { layout: { height: 100 } },
+    });
+  const view = await render(menu(true));
+  await lay();
+  await view.rerender(menu(false));
+  await view.rerender(menu(true));
+  await lay();
+
+  expect(reveal.mock.calls.map(([, grown]) => grown)).toEqual([100, 100]);
 });

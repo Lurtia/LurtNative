@@ -27,12 +27,12 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   {
-    files: ['**/*.cjs', 'example/metro.config.js'],
+    files: ['**/*.cjs', 'example/metro.config.js', 'scripts/consumer/metro.config.js'],
     languageOptions: { globals: globals.node, sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-    files: ['src/test/**', '**/*.test.ts', '**/*.test.tsx'],
+    files: ['jest/**', 'src/test/**', '**/*.test.ts', '**/*.test.tsx'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
     languageOptions: { globals: globals.jest },
   },

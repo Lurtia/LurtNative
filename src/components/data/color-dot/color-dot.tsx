@@ -3,6 +3,7 @@ import type { View, ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
+import { keepsOwnLook } from '../../../lib/icon';
 import { stateTransition } from '../../../lib/motion';
 
 export interface ColorDotProps extends Omit<ViewProps, 'children'> {
@@ -43,3 +44,5 @@ export function ColorDot({
     />
   );
 }
+
+keepsOwnLook(ColorDot);

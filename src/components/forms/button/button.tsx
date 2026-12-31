@@ -8,6 +8,7 @@ import { stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
 import { Spinner } from '../../../lib/spinner';
 import { useAnnouncement } from '../../../lib/use-announcement';
+import { drawRuns } from '../../../lib/plain-text';
 import { useColor } from '../../../theme/use-theme';
 import { Collapse, Swap } from './button-slot';
 import {
@@ -151,7 +152,15 @@ export function Button({
         </Swap>
       </Collapse>
       {!isText ? (
-        children
+        drawRuns(children, (run, key) => (
+          <AnimatedText
+            key={key}
+            className={cn('shrink text-center', sizing.text, inkClass[look.ink])}
+            style={[{ includeFontPadding: false }, stateTransition(['color'], pressed)]}
+          >
+            {run}
+          </AnimatedText>
+        ))
       ) : hasLabel ? (
         <AnimatedText
           className={cn('shrink text-center', sizing.text, inkClass[look.ink])}

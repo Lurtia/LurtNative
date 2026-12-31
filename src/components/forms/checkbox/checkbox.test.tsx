@@ -33,3 +33,26 @@ test('does not toggle while disabled', async () => {
   expect(screen.getByRole('checkbox')).toBeDisabled();
   expect(onCheckedChange).not.toHaveBeenCalled();
 });
+
+test('a press on the dash checks it, and its own onPress comes after', async () => {
+  const calls: unknown[] = [];
+  await render(
+    <Checkbox
+      aria-label="All"
+      indeterminate
+      defaultChecked
+      onCheckedChange={(checked) => calls.push(checked)}
+      onPress={() => calls.push('pressed')}
+    />,
+  );
+
+  await fireEvent.press(screen.getByRole('checkbox'));
+
+  expect(calls).toEqual([true, 'pressed']);
+});
+
+test('gives a box on its own room around it', async () => {
+  await render(<Checkbox aria-label="All" />);
+
+  expect(screen.getByRole('checkbox').props.hitSlop).toBe(14);
+});

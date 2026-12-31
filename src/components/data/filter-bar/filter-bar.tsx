@@ -1,5 +1,6 @@
-import { Check, SlidersHorizontal } from 'lucide-react-native';
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import Check from 'lucide-react-native/icons/check';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import { useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type ViewProps } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';
@@ -81,6 +82,7 @@ export interface FilterBarProps extends Omit<ViewProps, 'children'> {
    * @default true from 600 wide, as on a tablet
    */
   wrap?: boolean;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const summary = (labels: string[]) =>
@@ -303,7 +305,7 @@ export function FilterBar({
           entering={swap.entering}
           exiting={swap.exiting}
           // As high as a chip, or the row would jump as it joins.
-          className="h-9 justify-center"
+          className="min-h-9 justify-center"
         >
           <Button variant="ghost" size="md" onPress={() => commit({})}>
             {clearLabel}

@@ -1,4 +1,4 @@
-import { LoaderCircle } from 'lucide-react-native';
+import LoaderCircle from 'lucide-react-native/icons/loader-circle';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useCycle } from './use-cycle';

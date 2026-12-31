@@ -7,7 +7,7 @@ import { moveTransition, usePresenceMotion } from '../../../lib/motion';
 import { useColor } from '../../../theme/use-theme';
 import { AXIS_HEIGHT, BottomLabels, References, ValueAxis } from './axes';
 import { ChartFrame } from './frame';
-import { along, axis, formatNumber, gutterFor, isValue } from './scale';
+import { along, axis, formatNumber, gutterFor, isValue, uniqueKeys } from './scale';
 import { useSeriesColors } from './series-colors';
 import { TooltipRows, type TooltipPoint } from './tooltip';
 import type { ChartBaseProps, ChartReference, ChartSeries } from './types';
@@ -125,7 +125,7 @@ export function ScatterChart({
   const xRound = axis(xs, { zero: false });
   // Given ticks span the axis as they are.
   const xScale = xTicks?.length
-    ? { min: Math.min(...xs), max: Math.max(...xs) || 1, ticks: [...xTicks] }
+    ? { min: Math.min(...xs), max: Math.max(...xs), ticks: [...new Set(xTicks)] }
     : xRound;
   const scale = axis(
     empty ? [] : [...drawn, ...references].map((each) => ('y' in each ? each.y : each.value)),
@@ -137,13 +137,18 @@ export function ScatterChart({
   const plotHeight = height - AXIS_HEIGHT - top;
   const across = (value: number) => (xScale.max === xScale.min ? 0.5 : along(value, xScale));
   const down = (value: number) => (1 - along(value, scale)) * plotHeight;
+  const keys = uniqueKeys(drawn.map((point) => point.key));
 
   const seriesOf = (point: ScatterPoint) =>
     painted.find((each) => each.key === point.series) ?? painted[0]!;
 
-  // The cursor counts from left to right, the props in `points`.
-  const toPlace = (index: number | null | undefined) =>
-    index === null || index === undefined ? index : Math.max(0, order.indexOf(index));
+  // The cursor counts from left to right, the props in `points`. A point that
+  // cannot be drawn is none.
+  const toPlace = (index: number | null | undefined) => {
+    if (index === null || index === undefined) return index;
+    const place = order.indexOf(index);
+    return place === -1 ? null : place;
+  };
   const cursor = useChartCursor({
     count: drawn.length,
     start: 0,
@@ -244,7 +249,7 @@ export function ScatterChart({
         />
         {drawn.map((point, place) => (
           <Dot
-            key={point.key}
+            key={keys[place]}
             x={across(point.x) * span}
             y={down(point.y)}
             color={seriesOf(point).color}

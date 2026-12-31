@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { createRef, type ComponentRef } from 'react';
+import { createRef, useState, type ComponentRef } from 'react';
 import type { TextInput } from 'react-native';
 
 import { Text } from '../../typography/text';
@@ -185,13 +185,13 @@ test('previews the text and keeps it', async () => {
     />,
   );
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Preview' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Preview' }));
   expect(screen.getByText('Nothing to preview')).toBeOnTheScreen();
   expect(onModeChange).toHaveBeenCalledWith('preview');
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Write' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Write' }));
   await type('hi');
-  await fireEvent.press(screen.getByRole('tab', { name: 'Preview' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Preview' }));
   expect(screen.getByText('Preview of hi')).toBeOnTheScreen();
 });
 
@@ -203,4 +203,28 @@ test('takes a value from outside and nothing while read only', async () => {
 
   await view.rerender(<MarkdownEditor label="Description" value="two" readOnly />);
   expect(value()).toBe('two');
+});
+
+test('goes back to the text of a parent that refused an edit', async () => {
+  const onValueChange = jest.fn();
+  function Short() {
+    const [text, setText] = useState('12345');
+    return (
+      <MarkdownEditor
+        label="Description"
+        value={text}
+        onValueChange={(next) => {
+          onValueChange(next);
+          if (next.length <= 9) setText(next);
+        }}
+      />
+    );
+  }
+  await render(<Short />);
+
+  await type('12345 and too long');
+  expect(value()).toBe('12345');
+  await press('Bold');
+
+  expect(onValueChange.mock.lastCall![0]).not.toContain('too long');
 });

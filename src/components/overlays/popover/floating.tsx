@@ -25,10 +25,12 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AnimatedView } from '../../../lib/animated';
 import { AutoHeight } from '../../../lib/auto-height';
+import { useViewport, ViewportContext } from '../../../lib/windowed';
 import { cn } from '../../../lib/cn';
+import { popupEdge } from '../../../lib/popup-edge';
 import { useKeyboardHeight } from '../../../lib/use-keyboard-height';
 import { durations, easings } from '../../../theme/tokens';
-import { useColor } from '../../../theme/use-theme';
+import { useColor, useThemeName } from '../../../theme/use-theme';
 import { OverlayModal } from '../shared/overlay-modal';
 import { place, type Align, type Frame, type Placement, type Rect } from './place';
 
@@ -87,15 +89,19 @@ function transition(open: boolean, reduced: boolean) {
 }
 
 const arrowPaths = {
-  // The point of each faces what the panel opens from.
-  bottom: 'M0 7 L5.6 1.4 Q7 0 8.4 1.4 L14 7 Z',
-  top: 'M0 0 L5.6 5.6 Q7 7 8.4 5.6 L14 0 Z',
-  right: 'M7 0 L1.4 5.6 Q0 7 1.4 8.4 L7 14 Z',
-  left: 'M0 0 L5.6 5.6 Q7 7 5.6 8.4 L0 14 Z',
+  // The point of each faces what the panel opens from. Left open along the panel,
+  // so that a line around it runs on into the edge of the panel.
+  bottom: 'M0 7 L5.6 1.4 Q7 0 8.4 1.4 L14 7',
+  top: 'M0 0 L5.6 5.6 Q7 7 8.4 5.6 L14 0',
+  right: 'M7 0 L1.4 5.6 Q0 7 1.4 8.4 L7 14',
+  left: 'M0 0 L5.6 5.6 Q7 7 5.6 8.4 L0 14',
 };
 
 function Arrow({ side, at }: { side: Placement; at: number }) {
   const color = useColor('surface-raised');
+  // The edge of the panel in the dark theme; see `popupEdge`.
+  const line = useColor('divider');
+  const dark = useThemeName() === 'dark';
   const flat = side === 'top' || side === 'bottom';
   const edge = {
     bottom: { top: -6, left: at - 7 },
@@ -106,7 +112,7 @@ function Arrow({ side, at }: { side: Placement; at: number }) {
   return (
     <View testID="arrow" aria-hidden pointerEvents="none" style={[{ position: 'absolute' }, edge]}>
       <Svg width={flat ? 14 : 7} height={flat ? 7 : 14}>
-        <Path d={arrowPaths[side]} fill={color} />
+        <Path d={arrowPaths[side]} fill={color} stroke={dark ? line : 'none'} strokeWidth={1} />
       </Svg>
     </View>
   );
@@ -137,6 +143,7 @@ function Panel({
   const root = useRef<ComponentRef<typeof View>>(null);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [natural, setNatural] = useState<number | null>(null);
+  const viewport = useViewport();
   const [chosen, setChosen] = useState<Placement | null>(null);
   const [placed, setPlaced] = useState(false);
 
@@ -241,7 +248,7 @@ function Panel({
         <View
           role={role}
           aria-label={label}
-          className={cn('rounded-xl bg-surface-raised shadow-soft-5', className)}
+          className={cn('rounded-xl bg-surface-raised shadow-soft-5', popupEdge, className)}
           style={{ maxHeight: spot?.maxHeight ?? maxHeight }}
           onLayout={(event) => {
             const next = event.nativeEvent.layout.height;
@@ -255,8 +262,13 @@ function Panel({
             bounces={false}
             className="shrink grow-0"
             contentContainerClassName={contentClassName}
+            onLayout={viewport.onLayout}
+            onScroll={viewport.onScroll}
+            scrollEventThrottle={16}
           >
-            <AutoHeight>{children}</AutoHeight>
+            <ViewportContext value={viewport}>
+              <AutoHeight>{children}</AutoHeight>
+            </ViewportContext>
           </ScrollView>
           {footer}
         </View>

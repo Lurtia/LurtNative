@@ -1,4 +1,5 @@
-import { Check, Minus } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Minus from 'lucide-react-native/icons/minus';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { AccessibilityInfo, View, type ViewProps } from 'react-native';
 

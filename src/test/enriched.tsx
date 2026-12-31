@@ -8,6 +8,7 @@ export const enriched = {
   blur: jest.fn(),
   setValue: jest.fn(),
   setLink: jest.fn(),
+  setSelection: jest.fn(),
   setImage: jest.fn(),
   setMention: jest.fn(),
   startMention: jest.fn(),

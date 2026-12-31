@@ -2,12 +2,7 @@
 // the gesture is one of our own, beside the scroll of the list, and the Spinner
 // comes down over the list in a circle, as the indicator of the platform does.
 import { cloneElement, useEffect, useState } from 'react';
-import {
-  GestureDetector,
-  GestureStateManager,
-  useNativeGesture,
-  usePanGesture,
-} from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
   useAnimatedReaction,
   useAnimatedStyle,
@@ -57,23 +52,23 @@ export function GesturePull({ refreshing, onRefresh, disabled, children }: PullP
     },
   );
 
-  const native = useNativeGesture({});
-  const pan = usePanGesture({
-    testID: 'pull',
-    enabled: !disabled && !refreshing,
+  const native = Gesture.Native();
+  const pan = Gesture.Pan()
+    .withTestId('pull')
+    .enabled(!disabled && !refreshing)
     // It takes a touch only once it is seen to pull down a list at its top. The
     // scroll waits for that, so that a pull that goes back up does not move it.
-    manualActivation: true,
-    block: native,
-    onTouchesDown: (event) => {
+    .manualActivation(true)
+    .blocksExternalGesture(native)
+    .onTouchesDown((event, state) => {
       'worklet';
       const touch = event.allTouches[0];
       if (event.numberOfTouches > 1 || !touch) return;
       startX.set(touch.absoluteX);
       startY.set(touch.absoluteY);
-      if (offset.value > 0) GestureStateManager.fail(event.handlerTag);
-    },
-    onTouchesMove: (event) => {
+      if (offset.value > 0) state.fail();
+    })
+    .onTouchesMove((event, state) => {
       'worklet';
       const touch = event.allTouches[0];
       if (!touch) return;
@@ -82,21 +77,20 @@ export function GesturePull({ refreshing, onRefresh, disabled, children }: PullP
         touch.absoluteY - startY.get(),
         offset.value,
       );
-      if (verdict === 'pull') GestureStateManager.activate(event.handlerTag);
-      if (verdict === 'leave') GestureStateManager.fail(event.handlerTag);
-    },
-    onUpdate: (event) => {
+      if (verdict === 'pull') state.activate();
+      if (verdict === 'leave') state.fail();
+    })
+    .onUpdate((event) => {
       'worklet';
       if (busy.get()) return;
       pull.set(pullDistance(event.translationY));
-    },
-    onDeactivate: (event) => {
+    })
+    .onEnd((_event, success) => {
       'worklet';
-      const far = !event.canceled && !busy.get() && pull.get() >= threshold;
+      const far = success && !busy.get() && pull.get() >= threshold;
       pull.set(withTiming(far || busy.get() ? threshold : 0, settle));
       if (far) scheduleOnRN(release);
-    },
-  });
+    });
 
   const follow = useAnimatedStyle(() => {
     const far = Math.min(pull.get() / threshold, 1);

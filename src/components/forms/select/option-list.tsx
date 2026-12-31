@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -6,16 +6,19 @@ import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition } from '../../../lib/motion';
+import { useWindowed } from '../../../lib/windowed';
 import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import type { Section, SelectOption } from './options';
 
-const rowMotion = fade('quick', 'fast');
+// A row that is filtered out leaves at once, so that it is not read over the
+// ones that move into its place.
+const rowMotion = fade('quick', 'instant');
 const rowLayout = layout('quick');
 
 // Past this many rows the list just changes: nobody sees them move, and animating
-// hundreds of them stalls the screen.
+// hundreds of them stalls the screen. Only those near what is in view are drawn.
 const inSight = 60;
 
 /** The slot of an option's `leading`, as wide in every row so that the labels line up. */
@@ -130,6 +133,23 @@ export function OptionList({
   const shown = sections.filter((section) => section.options.length > 0);
   const count = shown.reduce((total, section) => total + section.options.length, 0);
   const animated = count <= inSight;
+  const windowed = useWindowed(
+    shown.map((section) => section.options),
+    (item) => item.value,
+  );
+  const row = (item: SelectOption) => (
+    <Option
+      key={item.value}
+      item={item}
+      selected={selected.includes(item.value)}
+      multiple={multiple}
+      rich={rich}
+      animated={animated}
+      appear={animated && opened}
+      checks={checks}
+      onPick={onPick}
+    />
+  );
 
   return (
     <View className="gap-1" onLayout={() => setOpened(true)}>
@@ -156,19 +176,7 @@ export function OptionList({
               {section.label}
             </Text>
           )}
-          {section.options.map((item) => (
-            <Option
-              key={item.value}
-              item={item}
-              selected={selected.includes(item.value)}
-              multiple={multiple}
-              rich={rich}
-              animated={animated}
-              appear={animated && opened}
-              checks={checks}
-              onPick={onPick}
-            />
-          ))}
+          {animated ? section.options.map(row) : windowed(index, row)}
         </AnimatedView>
       ))}
     </View>

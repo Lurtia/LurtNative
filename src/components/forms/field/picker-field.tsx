@@ -1,5 +1,5 @@
-import { useRef, type ComponentRef, type ReactNode } from 'react';
-import { Keyboard, View } from 'react-native';
+import { useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Keyboard, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnchoredPopup } from '../../../lib/anchored-popup';
@@ -13,7 +13,7 @@ import { present } from '../../../lib/present';
 import { useColor } from '../../../theme/use-theme';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Text } from '../../typography/text';
-import { FieldBox } from './field-box';
+import { FieldBox, pickerRole } from './field-box';
 import { useFieldControl } from './field-context';
 import { fieldHint, FieldFrame, type FieldProps } from './field-frame';
 import { fieldSizes, fieldTextSizes, type FieldSize } from './field-styles';
@@ -29,6 +29,10 @@ export interface PickerFieldProps extends FieldProps {
   readOnly?: boolean;
   /** Goes on the outermost element. */
   className?: string;
+  /** Goes on the outermost element. */
+  style?: StyleProp<ViewStyle>;
+  /** The field that is pressed. */
+  ref?: Ref<ComponentRef<typeof View>>;
   /** Goes on the popover, or the content of the sheet. */
   popupClassName?: string;
   /**
@@ -65,6 +69,8 @@ export function PickerField({
   loadingLabel = 'Loading',
   disabled: disabledProp = false,
   className,
+  style,
+  ref,
   popupClassName,
   sheetOnPhones,
   'aria-label': ariaLabel,
@@ -98,6 +104,7 @@ export function PickerField({
   return (
     <FieldFrame
       className={className}
+      style={style}
       label={label}
       helper={helper}
       error={error}
@@ -105,12 +112,13 @@ export function PickerField({
     >
       <View ref={field} collapsable={false}>
         <FieldBox
+          ref={ref}
           testID={testID}
           size={size}
           focused={open}
           invalid={control.invalid}
           disabled={disabled}
-          accessibilityRole="combobox"
+          accessibilityRole={pickerRole}
           accessibilityLabel={control.label}
           accessibilityValue={{ text: shown }}
           accessibilityHint={control.hint}

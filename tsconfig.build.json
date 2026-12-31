@@ -10,5 +10,7 @@
     "types": ["uniwind/types"]
   },
   "include": ["src"],
+  // Shipped for the Jest setup of apps, in `jest/`.
+  "files": ["src/test/bottom-sheet.tsx"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/test"]
 }

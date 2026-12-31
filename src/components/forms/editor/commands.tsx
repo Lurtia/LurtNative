@@ -1,24 +1,22 @@
 // The built-in commands of the `/` menu, and their icons for the toolbars.
 
-import {
-  AtSign,
-  Bold,
-  Code,
-  Heading1,
-  Heading2,
-  Heading3,
-  Italic,
-  Link,
-  List,
-  ListChecks,
-  ListOrdered,
-  Minus,
-  Paperclip,
-  SquareCode,
-  Strikethrough,
-  Table,
-  TextQuote,
-} from 'lucide-react-native';
+import AtSign from 'lucide-react-native/icons/at-sign';
+import Bold from 'lucide-react-native/icons/letter-b';
+import Code from 'lucide-react-native/icons/code';
+import Heading1 from 'lucide-react-native/icons/heading-1';
+import Heading2 from 'lucide-react-native/icons/heading-2';
+import Heading3 from 'lucide-react-native/icons/heading-3';
+import Italic from 'lucide-react-native/icons/italic';
+import Link from 'lucide-react-native/icons/link';
+import List from 'lucide-react-native/icons/list';
+import ListChecks from 'lucide-react-native/icons/list-checks';
+import ListOrdered from 'lucide-react-native/icons/list-ordered';
+import Minus from 'lucide-react-native/icons/minus';
+import Paperclip from 'lucide-react-native/icons/paperclip';
+import SquareCode from 'lucide-react-native/icons/square-code';
+import Strikethrough from 'lucide-react-native/icons/strikethrough';
+import Table from 'lucide-react-native/icons/table';
+import TextQuote from 'lucide-react-native/icons/text-quote';
 import type { ReactNode } from 'react';
 
 import type { EditorLabels } from './labels';

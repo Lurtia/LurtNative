@@ -153,3 +153,72 @@ test('walks the dots of a scatter chart from left to right', async () => {
   await act_('activate');
   expect(onSelect).toHaveBeenLastCalledWith(points[1], 1);
 });
+
+test('draws categories of one label and a series given twice', async () => {
+  const error = jest.spyOn(console, 'error');
+  const twice = [
+    { label: 'Mon', values: { a: 1 } },
+    { label: 'Mon', values: { a: 2 } },
+  ];
+  await render(
+    <>
+      <BarChart data={twice} series={[...one, ...one]} />
+      <LineChart
+        data={twice}
+        series={one}
+        references={[
+          { label: 'Goal', value: 1 },
+          { label: 'Goal', value: 2 },
+        ]}
+      />
+    </>,
+    { wrapper },
+  );
+  for (const plot of screen.getAllByTestId('chart-plot')) {
+    await fireEvent(plot, 'layout', { nativeEvent: { layout: { width: 320, height: 240 } } });
+  }
+
+  expect(screen.getAllByTestId('chart-bar', { includeHiddenElements: true })).toHaveLength(2);
+  expect(error).not.toHaveBeenCalled();
+  error.mockRestore();
+});
+
+test('spans given ticks that end at zero', async () => {
+  await render(
+    <ScatterChart
+      points={[{ key: 'a', x: -10, y: 1, label: 'Then' }]}
+      xTicks={[-30, -15, 0]}
+      formatX={(x) => `day ${x}`}
+    />,
+    { wrapper },
+  );
+  await measure(320);
+  const places = ['day -30', 'day -15', 'day 0'].map((label) => {
+    let node = screen.getByText(label, { includeHiddenElements: true }).parent;
+    while (node) {
+      const style = [node.props.style].flat(5).find((part) => part && 'left' in part);
+      if (style) return style.left as number;
+      node = node.parent;
+    }
+    return NaN;
+  });
+
+  // From one end of the plot to the other: 320 less the value axis and the insets.
+  expect(places[2]! - places[0]!).toBeCloseTo(256);
+});
+
+test('shows no point for an active index that cannot be drawn', async () => {
+  await render(
+    <ScatterChart
+      points={[
+        { key: 'a', x: 1, y: 1, label: 'First' },
+        { key: 'b', x: NaN, y: 2, label: 'Broken' },
+      ]}
+      activeIndex={1}
+    />,
+    { wrapper },
+  );
+  await measure();
+
+  expect(screen.queryByTestId('chart-tooltip', { includeHiddenElements: true })).toBeNull();
+});

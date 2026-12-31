@@ -1,4 +1,5 @@
-import { Check, ChevronRight } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import {
   createContext,
   useContext,
@@ -194,7 +195,15 @@ function MenuPopup({
 
 type RowProps = Pick<
   MenuRowProps,
-  'icon' | 'shortcut' | 'unavailable' | 'disabled' | 'aria-label' | 'testID' | 'children'
+  | 'icon'
+  | 'shortcut'
+  | 'unavailable'
+  | 'disabled'
+  | 'aria-label'
+  | 'testID'
+  | 'className'
+  | 'style'
+  | 'children'
 >;
 
 export interface MenuItemProps extends RowProps {

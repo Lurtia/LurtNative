@@ -1,5 +1,12 @@
-import { ChevronRight } from 'lucide-react-native';
-import { Children, isValidElement, useState, type ReactNode } from 'react';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import {
+  Children,
+  isValidElement,
+  useState,
+  type ReactNode,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import { I18nManager, View, type PressableProps, type ViewProps } from 'react-native';
 import {
   FadeIn,
@@ -12,6 +19,7 @@ import { AnimatedPressable, AnimatedText, AnimatedView } from '../../../lib/anim
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { bezier, fade, layout, stateTransition } from '../../../lib/motion';
+import { plainText, textRuns } from '../../../lib/plain-text';
 import { durations } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
 import { usePressState } from '../../forms/button/use-press-state';
@@ -21,6 +29,7 @@ export interface BreadcrumbsProps extends Omit<ViewProps, 'children'> {
   className?: string;
   /** `Breadcrumb`s, each with a `key` that stays with its page. */
   children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**
@@ -91,6 +100,8 @@ export interface BreadcrumbProps extends Omit<PressableProps, 'children' | 'styl
   /** The page being shown, normally the last crumb. @default false */
   current?: boolean;
   children?: ReactNode;
+  style?: ViewProps['style'];
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 const relabel = FadeIn.duration(durations.quick)
@@ -109,7 +120,15 @@ export function Breadcrumb({
   const color = useColor(current ? 'accent' : 'text-muted');
   const { pressed, hovered, handlers } = usePressState(props);
   const interactive = Boolean(onPress) && !current;
-  const text = typeof children === 'string' || typeof children === 'number';
+  const text = plainText(children);
+  const label = (content: string) => (
+    <AnimatedText
+      className={cn('text-label-md', current ? 'text-accent' : 'text-text-muted')}
+      style={[{ includeFontPadding: false }, stateTransition(['color'])]}
+    >
+      {content}
+    </AnimatedText>
+  );
 
   return (
     <AnimatedPressable
@@ -147,18 +166,21 @@ export function Breadcrumb({
           {renderIcon(icon, { size: 16, color })}
         </View>
       ) : null}
-      {text ? (
+      {text !== undefined ? (
         // A new label fades in.
-        <AnimatedView key={String(children)} entering={relabel} className="shrink">
-          <AnimatedText
-            className={cn('text-label-md', current ? 'text-accent' : 'text-text-muted')}
-            style={[{ includeFontPadding: false }, stateTransition(['color'])]}
-          >
-            {children}
-          </AnimatedText>
+        <AnimatedView key={text} entering={relabel} className="shrink">
+          {label(text)}
         </AnimatedView>
       ) : (
-        children
+        textRuns(children).map((run, index) =>
+          typeof run === 'string' ? (
+            <View key={`text-${index}`} className="shrink">
+              {label(run)}
+            </View>
+          ) : (
+            run
+          ),
+        )
       )}
     </AnimatedPressable>
   );

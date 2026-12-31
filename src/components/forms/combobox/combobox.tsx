@@ -1,5 +1,5 @@
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { Plus } from 'lucide-react-native';
+import Plus from 'lucide-react-native/icons/plus';
 import {
   useEffect,
   useImperativeHandle,
@@ -34,7 +34,7 @@ import { useColor } from '../../../theme/use-theme';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Text } from '../../typography/text';
 import { usePressState } from '../button/use-press-state';
-import { FieldBox } from '../field/field-box';
+import { FieldBox, pickerRole } from '../field/field-box';
 import { useFieldControl } from '../field/field-context';
 import { fieldHint, FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldTextSizes, type FieldSize } from '../field/field-styles';
@@ -372,6 +372,8 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     return (
       <FieldFrame
         className={className}
+        // There is no input to take it until the sheet is open.
+        style={props.style}
         label={label}
         helper={helper}
         error={error}
@@ -382,9 +384,25 @@ export function Combobox<Multiple extends boolean | undefined = true>({
           focused={open}
           invalid={control.invalid}
           disabled={disabled}
-          accessibilityRole="combobox"
+          accessibilityRole={pickerRole}
           aria-label={control.label}
-          accessibilityValue={{ text: several ? tags.map((tag) => tag.label).join(', ') : shown }}
+          accessibilityValue={{
+            text: (several ? tags.map((tag) => tag.label).join(', ') : shown) || placeholder,
+          }}
+          // The chips are inside the pressed field, where a screen reader cannot
+          // reach their X: the field removes them itself.
+          accessibilityActions={
+            locked
+              ? []
+              : tags.map((tag) => ({
+                  name: `remove:${tag.value}`,
+                  label: `${removeLabel} ${tag.label}`,
+                }))
+          }
+          onAccessibilityAction={(event) => {
+            const { actionName } = event.nativeEvent;
+            if (actionName.startsWith('remove:')) remove(actionName.slice('remove:'.length));
+          }}
           accessibilityHint={control.hint}
           aria-expanded={open}
           onPress={() => {
@@ -428,6 +446,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
           header={
             <View className="mb-1 h-11 flex-row items-center rounded-control bg-surface-inset px-4">
               <Input
+                disableFullscreenUI
                 ref={search}
                 {...inputProps}
                 // Uncontrolled: the sheet draws it a frame behind, which would

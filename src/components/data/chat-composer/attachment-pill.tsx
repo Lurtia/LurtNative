@@ -1,4 +1,5 @@
-import { FileText, X } from 'lucide-react-native';
+import FileText from 'lucide-react-native/icons/file-text';
+import X from 'lucide-react-native/icons/x';
 import { View } from 'react-native';
 
 import { AnimatedView } from '../../../lib/animated';

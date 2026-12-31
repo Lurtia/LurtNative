@@ -1,5 +1,5 @@
-import { ArrowLeft } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import type { ReactNode, ComponentRef, Ref } from 'react';
 import { I18nManager, View, type ViewProps } from 'react-native';
 import { LayoutAnimationConfig, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,6 +35,7 @@ export interface AppBarProps extends ViewProps {
   actions?: ReactNode;
   /** Keep clear of the status bar and the notch. @default true */
   safeArea?: boolean;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** The bar at the top of a screen: where you are, the way back and what you can do. */
@@ -142,6 +143,7 @@ export interface AppBarLargeTitleProps extends ViewProps {
   scroll?: AppBarScroll;
   /** The name of the screen. */
   children: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**

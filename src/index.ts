@@ -1,6 +1,12 @@
 export * from './components/data/accordion';
 export * from './components/data/avatar';
-export { Badge, badgeVariants, type BadgeProps } from './components/data/badge';
+export {
+  Badge,
+  badgeVariants,
+  type BadgeProps,
+  type BadgeTone,
+  type BadgeVariant,
+} from './components/data/badge';
 export {
   Card,
   CardActions,
@@ -8,6 +14,7 @@ export {
   CardTitle,
   cardVariants,
   type CardProps,
+  type CardVariant,
 } from './components/data/card';
 export * from './components/data/chart';
 export * from './components/data/chat-composer';
@@ -35,6 +42,8 @@ export * from './components/feedback/toast';
 export {
   Button,
   IconButton,
+  buttonVariants,
+  iconButtonVariants,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,

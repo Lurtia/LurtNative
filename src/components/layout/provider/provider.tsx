@@ -1,10 +1,10 @@
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaListener, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
+import { PanelHost } from '../../../lib/panel-stack';
 import { PortalHost } from '../../../lib/portal';
 import { ToastProvider, type ToastProviderProps } from '../../feedback/toast';
 import { SheetOnPhonesProvider } from '../../overlays/sheet/sheet-on-phones';
@@ -36,7 +36,7 @@ export function LurtProvider({ children, toast, sheetOnPhones = false }: LurtPro
             <ToastProvider {...toast}>
               {/* Over the sheets, for a list that is typed to. */}
               <PortalHost>
-                <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+                <PanelHost>{children}</PanelHost>
               </PortalHost>
             </ToastProvider>
           </SheetOnPhonesProvider>

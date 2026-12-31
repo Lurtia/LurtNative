@@ -164,6 +164,7 @@ export function TextFieldBase({
         <Adornment icon={leadingIcon} size={sizing.icon} disabled={disabled} />
         <AnimatedView className="min-w-0 flex-1 self-stretch" style={inputStyle}>
           <Input
+            disableFullscreenUI
             ref={input}
             {...props}
             multiline={multiline}
