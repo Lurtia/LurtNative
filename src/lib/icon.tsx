@@ -2,7 +2,11 @@ import { cloneElement, isValidElement, type ReactNode } from 'react';
 
 const ownLook = new WeakSet<object>();
 
-/** Marks a component that sits where an icon may, but keeps its own size and colour. */
+/**
+ * Marks a component that sits where an icon may, but keeps its own size and
+ * colour, such as one that draws a `ColorDot` from its own `color`. Without it,
+ * a row or a button gives it the muted colour of its icons.
+ */
 export function keepsOwnLook(component: object) {
   ownLook.add(component);
 }

@@ -73,6 +73,7 @@ export * from './components/overlays/sheet';
 export { WindowHost, type WindowHostProps } from './components/overlays/shared/window-host';
 export * from './components/typography/text';
 export { cn } from './lib/cn';
+export { keepsOwnLook } from './lib/icon';
 export { bezier, fade, layout, movement, timing, type Duration, type Ease } from './lib/motion';
 export * from './theme/tokens';
 export { useColor, useThemeName } from './theme/use-theme';
