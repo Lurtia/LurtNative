@@ -90,7 +90,7 @@ export function ActionSheetContent({
       <CloseContext value={close}>
         <View {...props} role="menu" aria-label={label} className={cn('gap-1', className)}>
           <Collapse open={present(title) || present(description)} gap={4}>
-            <View className="border-b border-divider px-3.5 pt-1 pb-3">
+            <View className="gap-0.5 border-b border-divider px-3.5 pt-1 pb-3">
               <Collapse open={present(title)}>
                 <Crossfade swapKey={textKey(title)}>
                   <Text

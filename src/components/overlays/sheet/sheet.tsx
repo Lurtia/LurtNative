@@ -173,7 +173,7 @@ export function SheetContent({
               ) : null}
             </View>
             {/* Each takes its gap with it as it goes. */}
-            <View>
+            <View className="gap-3">
               <Collapse open={present(description)} gap={12}>
                 <Crossfade swapKey={textKey(description)}>
                   <Text size="md" tone="muted">
