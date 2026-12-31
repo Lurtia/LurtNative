@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
@@ -37,6 +38,7 @@ export interface SpinnerProps extends Omit<ViewProps, 'children'> {
    */
   label?: string | null;
   className?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**

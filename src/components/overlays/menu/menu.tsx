@@ -195,7 +195,15 @@ function MenuPopup({
 
 type RowProps = Pick<
   MenuRowProps,
-  'icon' | 'shortcut' | 'unavailable' | 'disabled' | 'aria-label' | 'testID' | 'children'
+  | 'icon'
+  | 'shortcut'
+  | 'unavailable'
+  | 'disabled'
+  | 'aria-label'
+  | 'testID'
+  | 'className'
+  | 'style'
+  | 'children'
 >;
 
 export interface MenuItemProps extends RowProps {

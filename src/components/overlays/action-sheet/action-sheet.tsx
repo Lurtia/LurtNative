@@ -148,7 +148,15 @@ export function ActionSheetContent({
 
 export type ActionSheetItemProps = Pick<
   MenuRowProps,
-  'variant' | 'icon' | 'unavailable' | 'disabled' | 'aria-label' | 'testID' | 'children'
+  | 'variant'
+  | 'icon'
+  | 'unavailable'
+  | 'disabled'
+  | 'aria-label'
+  | 'testID'
+  | 'className'
+  | 'style'
+  | 'children'
 > & {
   /**
    * Runs as the action is chosen. On a wide screen, once the sheet has closed, so

@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -35,6 +36,7 @@ export interface ProgressCircleProps extends Omit<ViewProps, 'children'> {
   /** A line under the figure. */
   caption?: ReactNode;
   className?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /** How far something with a known length is, with the figure in a ring. Name it with `aria-label`. */

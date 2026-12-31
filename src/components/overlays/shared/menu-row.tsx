@@ -1,7 +1,13 @@
 // One action in a list that comes up over the screen: Menu and ActionSheet draw
 // theirs with it. Not exported.
 import { useState, type ReactNode } from 'react';
-import { View, type AccessibilityRole, type AccessibilityState } from 'react-native';
+import {
+  View,
+  type AccessibilityRole,
+  type AccessibilityState,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { AnimatedPressable } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
@@ -34,6 +40,9 @@ export interface MenuRowProps {
   state?: AccessibilityState;
   'aria-label'?: string | undefined;
   testID?: string | undefined;
+  /** Merged with the row's classes. */
+  className?: string | undefined;
+  style?: StyleProp<ViewStyle>;
   onPress: () => void;
   children: ReactNode;
 }
@@ -50,6 +59,8 @@ export function MenuRow({
   state,
   'aria-label': ariaLabel,
   testID,
+  className,
+  style,
   onPress,
   children,
 }: MenuRowProps) {
@@ -89,8 +100,9 @@ export function MenuRow({
           : danger
             ? 'bg-alert-danger/0'
             : 'bg-surface-hover/0',
+        className,
       )}
-      style={stateTransition(['backgroundColor'], pressed)}
+      style={[stateTransition(['backgroundColor'], pressed), style]}
     >
       {present(icon) ? (
         <View

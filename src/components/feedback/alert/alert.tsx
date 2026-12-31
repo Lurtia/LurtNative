@@ -3,7 +3,7 @@ import CircleX from 'lucide-react-native/icons/circle-x';
 import Info from 'lucide-react-native/icons/info';
 import TriangleAlert from 'lucide-react-native/icons/triangle-exclamation-point';
 import X from 'lucide-react-native/icons/x';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
@@ -66,6 +66,7 @@ export interface AlertProps extends Omit<ViewProps, 'children'> {
   /** The gap of the column it is in, which closes with it. @default 0 */
   collapseGap?: number;
   className?: string;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 function Dismiss({ label, onPress }: { label: string; onPress: () => void }) {
