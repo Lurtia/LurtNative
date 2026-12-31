@@ -2,13 +2,14 @@ import X from 'lucide-react-native/icons/x';
 import { createContext, useContext, type ReactElement, type ReactNode } from 'react';
 import { Pressable, View, type PressableProps, type ViewProps } from 'react-native';
 
-import { AutoHeight } from '../../../lib/auto-height';
 import { BottomPanel } from '../../../lib/bottom-panel';
 import { cn } from '../../../lib/cn';
+import { Collapse } from '../../../lib/collapse';
 import { readText } from '../../../lib/plain-text';
 import { present } from '../../../lib/present';
 import { renderWith } from '../../../lib/render';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { Crossfade, textKey } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button/icon-button';
 import { Heading, Text } from '../../typography/text';
 import { SheetOnPhonesContext } from './sheet-on-phones';
@@ -158,9 +159,9 @@ export function SheetContent({
             className={cn('gap-3 px-5', className)}
           >
             <View className="flex-row items-center gap-2">
-              <Heading level="h4" className="min-w-0 flex-1">
-                {title}
-              </Heading>
+              <Crossfade swapKey={textKey(title)} className="min-w-0 flex-1">
+                <Heading level="h4">{title}</Heading>
+              </Crossfade>
               {closeButton ? (
                 <IconButton
                   variant="ghost"
@@ -171,17 +172,22 @@ export function SheetContent({
                 </IconButton>
               ) : null}
             </View>
-            <AutoHeight>
-              {present(description) ? (
-                <Text size="md" tone="muted">
-                  {description}
-                </Text>
-              ) : null}
-            </AutoHeight>
-            {present(children) ? <View className="gap-1">{children}</View> : null}
-            {present(footer) ? (
-              <View className="flex-row flex-wrap justify-end gap-2 pt-3">{footer}</View>
-            ) : null}
+            {/* Each takes its gap with it as it goes. */}
+            <View>
+              <Collapse open={present(description)} gap={12}>
+                <Crossfade swapKey={textKey(description)}>
+                  <Text size="md" tone="muted">
+                    {description}
+                  </Text>
+                </Crossfade>
+              </Collapse>
+              <Collapse open={present(children)} gap={12}>
+                <View className="gap-1">{children}</View>
+              </Collapse>
+              <Collapse open={present(footer)} gap={12}>
+                <View className="flex-row flex-wrap justify-end gap-2 pt-3">{footer}</View>
+              </Collapse>
+            </View>
           </View>
         </SheetContext>
       </SheetOnPhonesContext>

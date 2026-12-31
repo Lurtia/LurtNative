@@ -105,3 +105,16 @@ test('comes back when its caller keeps it open', async () => {
   expect(onOpenChange).toHaveBeenCalledTimes(1);
   expect(screen.getByText('Filters')).toBeOnTheScreen();
 });
+
+test('takes a footer that comes and goes while open', async () => {
+  const sheet = (footer?: string) => (
+    <Sheet defaultOpen>
+      <SheetContent title="Share" footer={footer ? <Text>{footer}</Text> : null} />
+    </Sheet>
+  );
+  const view = await render(sheet());
+  await view.rerender(sheet('Sent'));
+  expect(screen.getByText('Sent', { includeHiddenElements: true })).toBeTruthy();
+  await view.rerender(sheet());
+  expect(screen.queryByText('Sent')).toBeNull();
+});
