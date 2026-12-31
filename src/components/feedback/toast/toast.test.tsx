@@ -172,3 +172,15 @@ test('has to be inside a provider', async () => {
   await expect(render(<Orphan />)).rejects.toThrow('ToastProvider');
   jest.restoreAllMocks();
 });
+
+test('waits for a screen reader when there is something to act on, and names it', async () => {
+  const reader = jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+  const { add } = await setUp({ timeout: 3000 });
+  await add({ title: 'Deleted', actionProps: { children: 'Undo' } });
+  await wait(10000);
+
+  expect(screen.getByText('Deleted')).toBeOnTheScreen();
+  expect(announce).toHaveBeenLastCalledWith('Deleted. Undo', { queue: true });
+  reader.mockRestore();
+});

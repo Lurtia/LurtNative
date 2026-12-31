@@ -30,6 +30,7 @@ import { fade, springs, timing } from '../../../lib/motion';
 import { popupEdge } from '../../../lib/popup-edge';
 import { present } from '../../../lib/present';
 import { Spinner } from '../../../lib/spinner';
+import { useScreenReader } from '../../../lib/use-screen-reader';
 import { durations } from '../../../theme/tokens';
 import type { ColorToken } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
@@ -197,8 +198,11 @@ export function ToastCard({
   }, [offset, from]);
 
   const duration = toast.timeout ?? timeout;
-  const stays = type === 'loading' || duration === 0;
-  const said = [title, description].filter((part) => typeof part === 'string').join('. ');
+  const reader = useScreenReader();
+  // What can be acted on, such as an Undo, waits for a screen reader to get there.
+  const stays = type === 'loading' || duration === 0 || (reader && actionProps !== undefined);
+  const action = actionProps?.children;
+  const said = [title, description, action].filter((part) => typeof part === 'string').join('. ');
   // The clock stops while a finger rests on it.
   useEffect(() => {
     if (!live) return;
