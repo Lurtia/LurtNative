@@ -15,7 +15,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       lucide-react-native:
-        specifier: ^1.97.0
+        specifier: ^1.70.0
         version: 1.97.0(@types/react@19.3.4)(react-native-svg@15.16.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       tailwind-merge:
         specifier: ^3.7.3
