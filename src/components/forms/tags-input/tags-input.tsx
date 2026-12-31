@@ -276,6 +276,8 @@ export function TagsInput({
             selected={[]}
             multiple
             checks
+            // Each row adds a tag: it is not a choice that stays checked.
+            plain
             rich={false}
             emptyMessage={null}
             onPick={(tag) => add([tag])}
