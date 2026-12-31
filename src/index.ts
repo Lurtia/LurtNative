@@ -23,6 +23,7 @@ export * from './components/data/emoji-picker';
 export * from './components/data/carousel';
 export * from './components/data/collapsible';
 export * from './components/data/color-dot';
+export * from './components/data/data-table';
 export * from './components/data/divider';
 export * from './components/data/filter-bar';
 export * from './components/data/list';
