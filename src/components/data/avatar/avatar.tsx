@@ -6,7 +6,7 @@ import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reani
 
 import { AnimatedText, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
-import { renderIcon } from '../../../lib/icon';
+import { keepsOwnLook, renderIcon } from '../../../lib/icon';
 import { fade, stateTransition, timing } from '../../../lib/motion';
 import { useColor } from '../../../theme/use-theme';
 import { AvatarGroupContext } from './avatar-group-context';
@@ -94,7 +94,7 @@ function Picture({
 export function Avatar({
   className,
   size: sizeProp,
-  color,
+  color: colorProp,
   src,
   alt,
   initials,
@@ -106,7 +106,10 @@ export function Avatar({
   ...props
 }: AvatarProps) {
   const group = useContext(AvatarGroupContext);
-  const size = sizeProp ?? group?.size ?? 'xs';
+  // A component around an avatar may pass on the `size` and `color` an icon
+  // would get, such as `16` and a hex colour: neither is one of an avatar's.
+  const size = sizeProp && sizeProp in avatarSizes ? sizeProp : (group?.size ?? 'xs');
+  const color = colorProp && colorProp in avatarInks ? colorProp : undefined;
   const sizing = avatarSizes[size];
   const ink = useColor(color ? (`avatar-${color}-fg` as const) : initials ? 'text' : 'text-muted');
   const [loaded, setLoaded] = useState<string>();
@@ -182,3 +185,5 @@ export function Avatar({
     </AnimatedView>
   );
 }
+
+keepsOwnLook(Avatar);
