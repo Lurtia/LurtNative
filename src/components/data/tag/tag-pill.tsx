@@ -11,7 +11,7 @@ import { fade, layout, stateTransition } from '../../../lib/motion';
 import { drawRuns, plainText, readText } from '../../../lib/plain-text';
 import { useColor } from '../../../theme/use-theme';
 import { TagGroupContext } from './tag-group-context';
-import { tagInks, tagSizes, tagVariants, type TagSize, type TagTone } from './tag-variants';
+import { tagInks, tagReach, tagSizes, tagVariants, type TagSize, type TagTone } from './tag-variants';
 
 export interface TagBaseProps extends Omit<ViewProps, 'children'> {
   className?: string;
@@ -80,6 +80,7 @@ export function TagPill({
 
   const pill = (
     <AnimatedView
+      hitSlop={removable && !disabled ? tagReach : undefined}
       {...props}
       aria-disabled={disabled}
       className={cn(

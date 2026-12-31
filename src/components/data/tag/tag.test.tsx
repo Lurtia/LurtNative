@@ -81,3 +81,23 @@ test('toggles a choice chip', async () => {
   expect(onPressedChange).toHaveBeenCalledWith(true);
   expect(chip).toBeSelected();
 });
+
+test('counts the room around a removable tag as its X, in every box that cuts it', async () => {
+  await render(
+    <TagGroup aria-label="Labels">
+      <Tag key="design">Design</Tag>
+    </TagGroup>,
+  );
+  const reach = { top: 10, bottom: 10, right: 11 };
+  const slopped: unknown[] = [];
+  for (
+    let node = screen.getByRole('button', { name: 'Remove Design' }).parent;
+    node;
+    node = node.parent
+  ) {
+    if (node.props.hitSlop) slopped.push(node.props.hitSlop);
+  }
+  // The pill, its place in the row, the row and the box that follows its height.
+  expect(slopped.length).toBeGreaterThanOrEqual(4);
+  for (const slop of slopped) expect(slop).toEqual(reach);
+});

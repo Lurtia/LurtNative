@@ -17,6 +17,7 @@ import { cn } from '../../../lib/cn';
 import { layout, usePresenceMotion } from '../../../lib/motion';
 import { durations } from '../../../theme/tokens';
 import { TagGroupContext } from './tag-group-context';
+import { tagReach } from './tag-variants';
 
 export interface TagGroupProps extends ViewProps {
   className?: string;
@@ -52,8 +53,9 @@ export function TagGroup({ className, children, role = 'list', ...props }: TagGr
   };
 
   return (
-    <AutoHeight>
+    <AutoHeight hitSlop={tagReach}>
       <View
+        hitSlop={tagReach}
         role={role}
         {...props}
         className={cn('flex-row flex-wrap items-center gap-1.5', className)}
@@ -62,6 +64,7 @@ export function TagGroup({ className, children, role = 'list', ...props }: TagGr
           {shown.map((child) => (
             <AnimatedView
               key={child.key}
+              hitSlop={tagReach}
               role={role === 'list' ? 'listitem' : undefined}
               entering={motion.entering}
               exiting={motion.exiting}
