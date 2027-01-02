@@ -7,7 +7,6 @@ All notable changes to Lurt Native are listed here. The version numbers follow [
 
 ### Features
 
-* add DataTable and EventCalendar ([b8f0a53](https://github.com/Lurtia/LurtNative/commit/b8f0a535fc24d05c925301f74b184f9ccfad1b01))
 * **data-table:** add DataTable with search, filters, sorting, pages and selection ([76045c1](https://github.com/Lurtia/LurtNative/commit/76045c15f234b03b8156d45d9e668ce375615d74))
 * **event-calendar:** add EventCalendar with month and week views ([6d03ac3](https://github.com/Lurtia/LurtNative/commit/6d03ac3d190f53ab58060c1b65a7fa8d60f50474))
 
@@ -38,7 +37,6 @@ All notable changes to Lurt Native are listed here. The version numbers follow [
 * **sortable-list:** say the text of an item, not its key ([8f1f59f](https://github.com/Lurtia/LurtNative/commit/8f1f59f7786d3e3796d4e746aa4d84ac2dddb05a))
 * **tag:** give the X of a tag a 44pt target ([cb9d5ed](https://github.com/Lurtia/LurtNative/commit/cb9d5ed27ff3ba2d4b4f10747596cbcc0336f8b9))
 * **tags-input:** offer suggestions as buttons, not unchecked checkboxes ([79632f1](https://github.com/Lurtia/LurtNative/commit/79632f19b0c7e8f2fd9d341950a54a2060ae884b))
-* the findings of the third review round ([3e27692](https://github.com/Lurtia/LurtNative/commit/3e276921558c1cd6143332cb0c78021eb968714f))
 * **time-field:** take sheetOnPhones as the other fields do ([a550d55](https://github.com/Lurtia/LurtNative/commit/a550d55b0c3667e56d017d915fa0dba3ea2e2ee2))
 * **toast:** wait for a screen reader where a toast can be acted on ([09114a3](https://github.com/Lurtia/LurtNative/commit/09114a371385c794691ce2a420f7fe5ced3ec3f8))
 
