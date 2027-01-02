@@ -30,7 +30,7 @@ function Large() {
         scrollEventThrottle={16}
         contentContainerStyle={{ padding: 16, gap: 8 }}
       >
-        <AppBarLargeTitle subtitle="3 unread" scroll={scroll}>
+        <AppBarLargeTitle description="3 unread" scroll={scroll}>
           Inbox
         </AppBarLargeTitle>
         {Array.from({ length: 12 }, (_, index) => (
@@ -55,7 +55,7 @@ type Story = StoryObj<typeof meta>;
 export const Plain: Story = {};
 
 export const WithBack: Story = {
-  args: { title: 'Ada Lovelace', subtitle: 'online', onBack: () => {}, actions },
+  args: { title: 'Ada Lovelace', description: 'online', onBack: () => {}, actions },
 };
 
 export const LargeTitle: Story = { render: () => <Large /> };

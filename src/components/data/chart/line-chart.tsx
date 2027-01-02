@@ -157,7 +157,7 @@ export function LineChart({
   height = 240,
   formatValue = formatNumber,
   formatTick = formatValue,
-  emptyLabel = 'No data',
+  emptyMessage = 'No data',
   legendLabel = 'Legend',
   activeIndex,
   defaultActiveIndex,
@@ -211,7 +211,7 @@ export function LineChart({
   const datum = data[cursor.current];
   const valueText = datum
     ? `${titleOf(datum)}: ${read(cursor.current)
-        .map((each) => (single ? each.text : `${each.name} ${each.text}`))
+        .map((each) => (single ? each.text : `${each.label} ${each.text}`))
         .join(', ')}`
     : '';
 
@@ -220,7 +220,7 @@ export function LineChart({
   if (picked && !empty) {
     const rows = read(cursor.active!);
     tooltip = {
-      id: `${keys[cursor.active!]}|${titleOf(picked)}|${rows.map((row) => `${row.name}${row.text}`)}`,
+      id: `${keys[cursor.active!]}|${titleOf(picked)}|${rows.map((row) => `${row.label}${row.text}`)}`,
       placement: 'side',
       inverse: single,
       x: start + across(cursor.active!) * span,
@@ -232,7 +232,7 @@ export function LineChart({
           title={titleOf(picked)}
           rows={rows.map((row) => ({
             key: row.key,
-            name: row.name,
+            name: row.label,
             value: row.text,
             color: row.color,
           }))}
@@ -272,7 +272,7 @@ export function LineChart({
       width={width}
       onWidth={setWidth}
       empty={empty}
-      emptyLabel={emptyLabel}
+      emptyLabel={emptyMessage}
       legendLabel={legendLabel}
       legend={painted.map((each) => ({ ...each, shape: each.dashed ? 'dashed' : 'line' }))}
       cursor={cursor}

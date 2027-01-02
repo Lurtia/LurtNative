@@ -70,7 +70,7 @@ export const Custom: Story = {
       placeholder: 'Szukaj',
       clear: 'Wyczyść',
       grid: 'Emoji',
-      empty: 'Nie ma takiego emoji',
+      emptyMessage: 'Nie ma takiego emoji',
       found: (count) => `Znaleziono: ${count}`,
     },
   },

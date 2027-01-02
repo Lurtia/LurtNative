@@ -18,7 +18,7 @@ const meta = {
       <SheetContent
         title="Share the report"
         description="Everyone with the link can read it."
-        footer={
+        actions={
           <>
             <SheetClose render={<Button size="md" variant="secondary" />}>Cancel</SheetClose>
             <SheetClose render={<Button size="md" />}>Share</SheetClose>
@@ -40,7 +40,7 @@ export const Form: Story = {
       <SheetTrigger render={<Button size="md" />}>New task</SheetTrigger>
       <SheetContent
         title="New task"
-        footer={<SheetClose render={<Button size="md" />}>Create</SheetClose>}
+        actions={<SheetClose render={<Button size="md" />}>Create</SheetClose>}
       >
         <View className="gap-3">
           <TextField size="md" label="Name" placeholder="What has to be done" />

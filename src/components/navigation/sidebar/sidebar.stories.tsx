@@ -22,7 +22,12 @@ import { SidebarContent, SidebarLayout } from './sidebar-layout';
 function App(props: SidebarProps) {
   return (
     <Sidebar {...props}>
-      <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+      <SidebarHeader
+        mark="L"
+        title="Lurt"
+        description="Design system"
+        action={<SidebarTrigger />}
+      />
       <SidebarSearch />
       <SidebarNav>
         <SidebarGroup label="Workspace">
@@ -53,7 +58,7 @@ function App(props: SidebarProps) {
           </View>
         }
         name="Anna Kowalska"
-        email="anna@lurt.dev"
+        description="anna@lurt.dev"
       />
     </Sidebar>
   );

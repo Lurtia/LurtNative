@@ -17,7 +17,7 @@ type Handle = Ref<never>;
 type Draw = (props: { ref: Handle; style: typeof mark }) => ReactElement;
 
 const data = [{ label: 'Jan', values: { sales: 3 } }];
-const series = [{ key: 'sales', name: 'Sales' }];
+const series = [{ key: 'sales', label: 'Sales' }];
 const points = [{ key: 'a', x: 1, y: 2, label: 'A' }];
 
 const table = (body: ReactElement) => <Lurt.Table aria-label="Members">{body}</Lurt.Table>;

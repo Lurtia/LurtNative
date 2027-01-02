@@ -365,7 +365,7 @@ export function FilterBar({
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent
             title={field?.label ?? panelLabel}
-            footer={
+            actions={
               <>
                 {shown === undefined ? (
                   <Button

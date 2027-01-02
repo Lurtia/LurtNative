@@ -127,7 +127,7 @@ function SidePanel({ requested, side }: { requested?: string; side: DrawerSide }
       <DrawerContent
         title="Filters"
         description="Swipe it away to close it."
-        footer={<DrawerClose render={<Button size="md" />}>Apply</DrawerClose>}
+        actions={<DrawerClose render={<Button size="md" />}>Apply</DrawerClose>}
       >
         <View className="gap-3">
           <Checkbox size="md" label="Only mine" defaultChecked />

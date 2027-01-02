@@ -45,8 +45,8 @@ const later = revenue.map(({ label, values }, index) => ({
   values: { web: values.web + ((index * 17) % 29) - 14, mobile: values.mobile + index * 3 },
 }));
 const channels = [
-  { key: 'web', name: 'Web' },
-  { key: 'mobile', name: 'Mobile' },
+  { key: 'web', label: 'Web' },
+  { key: 'mobile', label: 'Mobile' },
 ];
 const points = Array.from({ length: 24 }, (_, index) => ({
   key: `ISS-${index}`,
@@ -56,8 +56,8 @@ const points = Array.from({ length: 24 }, (_, index) => ({
   series: index % 3 ? 'feature' : 'bug',
 }));
 const kinds = [
-  { key: 'feature', name: 'Feature' },
-  { key: 'bug', name: 'Bug' },
+  { key: 'feature', label: 'Feature' },
+  { key: 'bug', label: 'Bug' },
 ];
 const people = [
   { id: 'ada', label: 'Ada Lovelace', description: 'ada@acme.dev' },

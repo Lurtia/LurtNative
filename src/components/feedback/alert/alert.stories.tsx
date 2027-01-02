@@ -9,10 +9,10 @@ const meta = {
   component: Alert,
   args: {
     title: 'Your trial ends in three days',
-    message: 'Pick a plan to keep your projects.',
+    description: 'Pick a plan to keep your projects.',
     tone: 'info' as AlertTone,
     variant: 'tinted' as AlertVariant,
-    dismiss: true,
+    closeButton: true,
     appear: false,
   },
   argTypes: {

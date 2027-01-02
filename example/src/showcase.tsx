@@ -289,7 +289,7 @@ export function Showcase({
           <SheetContent
             title="Share the report"
             description="Everyone with the link can read it."
-            footer={
+            actions={
               <>
                 <SheetClose render={<Button size="md" variant="secondary" />}>Cancel</SheetClose>
                 <SheetClose render={<Button size="md" />}>Share</SheetClose>

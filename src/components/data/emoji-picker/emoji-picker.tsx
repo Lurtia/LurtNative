@@ -22,7 +22,7 @@ export interface EmojiPickerLabels {
   /** Names the grid of emoji. */
   grid: string;
   /** Shown when the search finds none. */
-  empty: string;
+  emptyMessage: string;
   /** Said to a screen reader as the search changes what is found. */
   found: (count: number) => string;
 }
@@ -32,7 +32,7 @@ const english: EmojiPickerLabels = {
   placeholder: 'Search or paste',
   clear: 'Clear search',
   grid: 'Emoji',
-  empty: 'No emoji found',
+  emptyMessage: 'No emoji found',
   found: (count) => (count === 1 ? '1 emoji found' : `${count} emoji found`),
 };
 
@@ -142,7 +142,7 @@ export function EmojiPicker({
           >
             {found.length === 0 ? (
               <Text size="sm" tone="muted" className="py-6 text-center">
-                {text.empty}
+                {text.emptyMessage}
               </Text>
             ) : (
               rows.map((row) => (

@@ -47,7 +47,7 @@ function Demo() {
         <SheetTrigger render={<Button />}>Share</SheetTrigger>
         <SheetContent
           title="Share project"
-          footer={<SheetClose render={<Button variant="ghost" />}>Cancel</SheetClose>}
+          actions={<SheetClose render={<Button variant="ghost" />}>Cancel</SheetClose>}
         >
           <Select
             label="Role"

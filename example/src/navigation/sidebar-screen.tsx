@@ -145,7 +145,12 @@ export function SidebarScreen({ onBack }: { onBack: () => void }) {
         variant={variant}
         density={density}
       >
-        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarHeader
+          mark="L"
+          title="Lurt"
+          description="Design system"
+          action={<SidebarTrigger />}
+        />
         <SidebarSearch />
         <SidebarNav>
           <SidebarGroup
@@ -215,7 +220,7 @@ export function SidebarScreen({ onBack }: { onBack: () => void }) {
             </View>
           }
           name="Anna Kowalska"
-          email="anna@lurt.dev"
+          description="anna@lurt.dev"
           action={
             <IconButton variant="ghost" aria-label="Sign out">
               <LogOut />

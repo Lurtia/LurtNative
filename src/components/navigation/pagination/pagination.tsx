@@ -120,7 +120,7 @@ export interface PaginationProps extends Omit<ViewProps, 'children'> {
   /** The name of the next arrow. @default 'Next page' */
   nextLabel?: string;
   /** The name of a page's button. @default (page) => `Page ${page}` */
-  getPageLabel?: (page: number) => string;
+  pageLabel?: (page: number) => string;
   ref?: Ref<ComponentRef<typeof View>>;
 }
 
@@ -158,7 +158,7 @@ export function Pagination({
   disabled = false,
   previousLabel = 'Previous page',
   nextLabel = 'Next page',
-  getPageLabel = (number) => `Page ${number}`,
+  pageLabel = (number) => `Page ${number}`,
   className,
   onLayout,
   ...props
@@ -284,7 +284,7 @@ export function Pagination({
                 <AnimatedView key={slot} entering={appear} exiting={vanish} layout={layout()}>
                   <PaginationItem
                     size={size}
-                    aria-label={gap ? undefined : getPageLabel(value)}
+                    aria-label={gap ? undefined : pageLabel(value)}
                     aria-hidden={gap}
                     accessibilityElementsHidden={gap}
                     importantForAccessibility={gap ? 'no-hide-descendants' : 'yes'}

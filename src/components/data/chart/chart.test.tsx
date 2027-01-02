@@ -12,8 +12,8 @@ const data = [
   { label: 'Oct', title: 'October', values: { a: 10, b: 4 } },
   { label: 'Nov', title: 'November', values: { a: 20, b: 8 } },
 ];
-const one = [{ key: 'a', name: 'Visits' }];
-const two = [...one, { key: 'b', name: 'Signups' }];
+const one = [{ key: 'a', label: 'Visits' }];
+const two = [...one, { key: 'b', label: 'Signups' }];
 
 const wrapper = GestureHandlerRootView;
 
@@ -123,8 +123,8 @@ test('starts a line chart where progress ended, and names its references', async
         { label: '3', values: { done: null, plan: 3 } },
       ]}
       series={[
-        { key: 'done', name: 'Done', area: true },
-        { key: 'plan', name: 'Plan', dashed: true },
+        { key: 'done', label: 'Done', area: true },
+        { key: 'plan', label: 'Plan', dashed: true },
       ]}
       references={[{ value: 3, label: 'Goal' }]}
     />,

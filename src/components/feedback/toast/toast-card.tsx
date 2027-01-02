@@ -338,7 +338,7 @@ export function ToastCard({
                   </Button>
                 </AnimatedView>
               ) : null}
-              {data?.close === false ? null : (
+              {data?.closeButton === false ? null : (
                 <AnimatedView entering={swap.entering} exiting={swap.exiting}>
                   <IconButton variant="ghost-neutral" aria-label={closeLabel} onPress={dismiss}>
                     <X />

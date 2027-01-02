@@ -4,7 +4,7 @@ import { IconButton } from '../../forms/button';
 import { AppBar, AppBarLargeTitle } from './app-bar';
 
 test('names the screen with a header', async () => {
-  await render(<AppBar title="Inbox" subtitle="3 new" />);
+  await render(<AppBar title="Inbox" description="3 new" />);
   expect(screen.getByRole('header', { name: 'Inbox' })).toBeOnTheScreen();
   expect(screen.getByText('3 new')).toBeOnTheScreen();
 });

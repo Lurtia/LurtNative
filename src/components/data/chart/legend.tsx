@@ -51,12 +51,12 @@ export function ChartLegend({ items, label }: { items: LegendItem[]; label: stri
               exiting={motion.exiting}
               layout={layout()}
               accessible
-              accessibilityLabel={item.name}
+              accessibilityLabel={item.label}
               className="flex-row items-center gap-2"
             >
               <Swatch shape={item.shape} color={item.color} />
               <Text size="xs" weight="medium" tone="muted">
-                {item.name}
+                {item.label}
               </Text>
             </AnimatedView>
           ))}

@@ -41,7 +41,7 @@ const dismissMotion = fade('quick', 'fast');
 
 export interface AlertProps extends Omit<ViewProps, 'children'> {
   title: ReactNode;
-  message?: ReactNode;
+  description?: ReactNode;
   /** A tinted bar, or a card with a shadow. @default 'tinted' */
   variant?: AlertVariant;
   /** @default 'info' */
@@ -49,9 +49,9 @@ export interface AlertProps extends Omit<ViewProps, 'children'> {
   /** Buttons under the message. */
   action?: ReactNode;
   /** Whether it has a button that closes it. @default true */
-  dismiss?: boolean;
-  /** The name of that button. @default 'Dismiss' */
-  dismissLabel?: string;
+  closeButton?: boolean;
+  /** The name of that button. @default 'Close' */
+  closeLabel?: string;
   /** Instead of the icon of the tone. */
   icon?: ReactNode;
   open?: boolean;
@@ -96,12 +96,12 @@ function Dismiss({ label, onPress }: { label: string; onPress: () => void }) {
 /** A message that stays in the screen. */
 export function Alert({
   title,
-  message,
+  description,
   variant = 'tinted',
   tone = 'info',
   action,
-  dismiss = true,
-  dismissLabel = 'Dismiss',
+  closeButton = true,
+  closeLabel = 'Close',
   icon,
   open: openProp,
   defaultOpen = true,
@@ -119,7 +119,7 @@ export function Alert({
 
   useAnnouncement(
     open && appear,
-    [title, message].filter((part) => typeof part === 'string').join('. ') || undefined,
+    [title, description].filter((part) => typeof part === 'string').join('. ') || undefined,
   );
 
   return (
@@ -165,10 +165,10 @@ export function Alert({
               {title}
             </Text>
           </Crossfade>
-          <Collapse open={present(message)} gap={4}>
-            <Crossfade swapKey={textKey(message)}>
+          <Collapse open={present(description)} gap={4}>
+            <Crossfade swapKey={textKey(description)}>
               <Text size="sm" tone="muted">
-                {message}
+                {description}
               </Text>
             </Crossfade>
           </Collapse>
@@ -176,7 +176,7 @@ export function Alert({
             <View className="flex-row flex-wrap items-center gap-1 pt-2">{action}</View>
           </Collapse>
         </View>
-        {dismiss ? <Dismiss label={dismissLabel} onPress={() => setOpen(false)} /> : null}
+        {closeButton ? <Dismiss label={closeLabel} onPress={() => setOpen(false)} /> : null}
       </View>
     </Collapse>
   );

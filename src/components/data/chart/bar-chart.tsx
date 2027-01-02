@@ -128,7 +128,7 @@ export function BarChart({
   height: heightProp,
   formatValue = formatNumber,
   formatTick = formatValue,
-  emptyLabel = 'No data',
+  emptyMessage = 'No data',
   legendLabel = 'Legend',
   activeIndex,
   defaultActiveIndex,
@@ -271,7 +271,7 @@ export function BarChart({
   const datum = data[cursor.current];
   const valueText = datum
     ? `${titleOf(datum)}: ${read(cursor.current)
-        .map((each) => (single ? each.text : `${each.name} ${each.text}`))
+        .map((each) => (single ? each.text : `${each.label} ${each.text}`))
         .join(', ')}`
     : '';
 
@@ -283,7 +283,7 @@ export function BarChart({
     const reach = Math.max(0, ...spans[index]!.map((each) => each?.to ?? 0));
     const at = along(reach, scale);
     tooltip = {
-      id: `${keys[index]}|${titleOf(picked)}|${marked}|${rows.map((row) => `${row.name}${row.text}`)}`,
+      id: `${keys[index]}|${titleOf(picked)}|${marked}|${rows.map((row) => `${row.label}${row.text}`)}`,
       // Over a tall stack it would hide the segments there are to pick from.
       placement: selectable && stacked && !horizontal ? 'side' : 'above',
       inverse: single,
@@ -296,7 +296,7 @@ export function BarChart({
           title={titleOf(picked)}
           rows={rows.map((row) => ({
             key: row.key,
-            name: row.name,
+            name: row.label,
             value: row.text,
             color: row.color,
             picked: row.key === marked,
@@ -314,7 +314,7 @@ export function BarChart({
       width={width}
       onWidth={setWidth}
       empty={empty}
-      emptyLabel={emptyLabel}
+      emptyLabel={emptyMessage}
       legendLabel={legendLabel}
       legend={painted.map((each) => ({ ...each, shape: 'dot' }))}
       cursor={cursor}
@@ -340,7 +340,7 @@ export function BarChart({
               .filter((bar) => bar.index === cursor.current)
               .map((bar) => ({
                 name: `select:${bar.series.key}`,
-                label: `Select ${bar.series.name}`,
+                label: `Select ${bar.series.label}`,
                 run: () => choose(cursor.current, bar.series.key),
               }))
           : []

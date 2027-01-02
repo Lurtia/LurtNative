@@ -113,7 +113,7 @@ export interface SheetContentProps extends Omit<ViewProps, 'children'> {
   /** The text under the title. */
   description?: ReactNode;
   /** The buttons, aligned to the end. */
-  footer?: ReactNode;
+  actions?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
   closeLabel?: string;
   /**
@@ -131,7 +131,7 @@ export function SheetContent({
   className,
   title,
   description,
-  footer,
+  actions,
   closeLabel = 'Close',
   closeButton = true,
   handle = true,
@@ -184,8 +184,8 @@ export function SheetContent({
               <Collapse open={present(children)} gap={12}>
                 <View className="gap-1">{children}</View>
               </Collapse>
-              <Collapse open={present(footer)} gap={12}>
-                <View className="flex-row flex-wrap justify-end gap-2 pt-3">{footer}</View>
+              <Collapse open={present(actions)} gap={12}>
+                <View className="flex-row flex-wrap justify-end gap-2 pt-3">{actions}</View>
               </Collapse>
             </View>
           </View>

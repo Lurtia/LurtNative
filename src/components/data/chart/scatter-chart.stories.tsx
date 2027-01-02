@@ -18,8 +18,8 @@ const meta = {
   args: {
     points,
     series: [
-      { key: 'feature', name: 'Feature' },
-      { key: 'bug', name: 'Bug' },
+      { key: 'feature', label: 'Feature' },
+      { key: 'bug', label: 'Bug' },
     ],
     references: [{ value: 9, label: 'Median' }],
     xLabel: 'Day',

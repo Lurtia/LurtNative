@@ -14,8 +14,8 @@ const progress = days.map((label, index) => ({
   values: { done: done[index], plan: (index + 1) * 4.5 },
 }));
 const series = [
-  { key: 'done', name: 'Done', area: true },
-  { key: 'plan', name: 'Plan', dashed: true },
+  { key: 'done', label: 'Done', area: true },
+  { key: 'plan', label: 'Plan', dashed: true },
 ];
 
 const meta = {

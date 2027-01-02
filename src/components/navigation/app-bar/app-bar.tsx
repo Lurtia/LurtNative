@@ -16,7 +16,7 @@ export interface AppBarProps extends ViewProps {
   /** The name of the screen. */
   title: string;
   /** A short line under the title, such as who is online. */
-  subtitle?: string;
+  description?: string;
   /**
    * The screen starts with an `AppBarLargeTitle`: the bar's own title waits
    * until that one has scrolled away. Needs `scroll`.
@@ -42,7 +42,7 @@ export interface AppBarProps extends ViewProps {
 export function AppBar({
   className,
   title,
-  subtitle,
+  description,
   large = false,
   scroll,
   onBack,
@@ -111,10 +111,10 @@ export function AppBar({
                 {title}
               </Heading>
             </AnimatedView>
-            {subtitle !== undefined && (
-              <AnimatedView key={`subtitle ${subtitle}`} {...fade()}>
+            {description !== undefined && (
+              <AnimatedView key={`subtitle ${description}`} {...fade()}>
                 <Text size="sm" tone="muted" numberOfLines={1}>
-                  {subtitle}
+                  {description}
                 </Text>
               </AnimatedView>
             )}
@@ -138,7 +138,7 @@ export function AppBar({
 export interface AppBarLargeTitleProps extends ViewProps {
   className?: string;
   /** A short line under the title. */
-  subtitle?: string;
+  description?: string;
   /** From `useAppBarScroll`, the one the `AppBar` has. */
   scroll?: AppBarScroll;
   /** The name of the screen. */
@@ -152,7 +152,7 @@ export interface AppBarLargeTitleProps extends ViewProps {
  */
 export function AppBarLargeTitle({
   className,
-  subtitle,
+  description,
   scroll,
   children,
   style,
@@ -179,9 +179,9 @@ export function AppBarLargeTitle({
       style={[gone, style]}
     >
       <Heading level="h2">{children}</Heading>
-      {subtitle !== undefined && (
+      {description !== undefined && (
         <Text size="md" tone="muted">
-          {subtitle}
+          {description}
         </Text>
       )}
     </AnimatedView>
