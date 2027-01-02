@@ -379,7 +379,7 @@ export function Showcase({
           <View>
             <Heading level="h2">Lurt Native</Heading>
             <Text size="md" tone="muted">
-              The first ten components
+              Components for iOS and Android
             </Text>
           </View>
           <Row>

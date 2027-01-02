@@ -5,7 +5,9 @@ import { BackHandler, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Carousels } from './carousels';
+import { DataTables } from './data-tables';
 import { Accordions, Collapsibles } from './disclosure';
+import { EventCalendars } from './event-calendars';
 import { FilterBars } from './filtering';
 import { Lists, SwipeableRows } from './lists';
 import { VirtualLists } from './long-list';
@@ -36,6 +38,8 @@ const demos: Record<string, Entry> = {
   'filter-bar': { title: 'FilterBar', demo: FilterBars },
   'virtual-list': { title: 'VirtualList', demo: VirtualLists, full: true },
   table: { title: 'Table', demo: Tables },
+  'data-table': { title: 'DataTable', demo: DataTables },
+  'event-calendar': { title: 'EventCalendar', demo: EventCalendars },
   'sortable-list': { title: 'SortableList', demo: SortableLists },
   'sortable-scroll': { title: 'SortableList that scrolls', demo: LongSortableList, full: true },
 };
