@@ -30,6 +30,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { plainText } from '../../../lib/plain-text';
 import { AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
 import { movement, timing } from '../../../lib/motion';
@@ -330,8 +331,7 @@ export function SortableList({
   const announce = (text: string) => AccessibilityInfo.announceForAccessibility(text);
   const nameOf = (key: string) => {
     const item = items.find((other) => other.props.value === key);
-    const content = item?.props.children;
-    return item?.props.label ?? (typeof content === 'string' ? content : key);
+    return item?.props.label ?? plainText(item?.props.children) ?? key;
   };
   const commit = (key: string, next: string[], say: SortableListLabels['moved']) => {
     const from = shown.indexOf(key);

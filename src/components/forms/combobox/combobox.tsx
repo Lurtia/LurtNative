@@ -2,6 +2,7 @@ import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import Plus from 'lucide-react-native/icons/plus';
 import {
   useEffect,
+  useEffectEvent,
   useImperativeHandle,
   useRef,
   useState,
@@ -209,23 +210,42 @@ export function Combobox<Multiple extends boolean | undefined = true>({
   const labelOf = (entry: string) => optionOf(entry)?.label ?? entry;
 
   const pickedText = several || selected[0] === undefined ? '' : labelOf(selected[0]);
-  const [text, setText] = useControllableState(
-    inputValue,
-    defaultInputValue ?? pickedText,
-    onInputValueChange,
-  );
+  const [own, setOwn] = useState(defaultInputValue ?? pickedText);
+  const text = inputValue ?? own;
+  // The text the app last heard of.
+  const told = useRef(text);
+  // What the sheet's field, which holds its own text, has in it.
+  const written = useRef(text);
+  const setText = (next: string) => {
+    setOwn(next);
+    told.current = next;
+    onInputValueChange?.(next);
+  };
   // With one value the input holds its name, which is not a search until typed in.
   const [typed, setTyped] = useState(false);
   const [synced, setSynced] = useState(pickedText);
   if (!several && synced !== pickedText) {
     setSynced(pickedText);
-    if (inputValue === undefined) setText(pickedText);
+    setOwn(pickedText);
     setTyped(false);
   }
+  // Told after the render: the handler may set state of the app's own.
+  const tell = useEffectEvent((next: string) => {
+    if (several || next === told.current) return;
+    told.current = next;
+    onInputValueChange?.(next);
+  });
+  useEffect(() => tell(synced), [synced]);
+  // A text the app puts in place of what is typed goes into the sheet's field too.
+  useEffect(() => {
+    if (inputValue === undefined || inputValue === written.current) return;
+    written.current = inputValue;
+    search.current?.setNativeProps({ text: inputValue });
+  }, [inputValue]);
 
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const [focused, setFocused] = useState(false);
-  const asSheet = useSheetOnPhones(sheetOnPhones);
+  const asSheet = useSheetOnPhones(sheetOnPhones, open);
   const control = useFieldControl({
     name: ariaLabel ?? accessibilityLabel ?? readText(label),
     hint: accessibilityHint ?? fieldHint({ helper, error }),
@@ -338,9 +358,12 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     autoCorrect: false,
     submitBehavior: 'submit',
     returnKeyType: 'search',
+    // With one value the field holds its name: typing starts a new search.
+    selectTextOnFocus: !several,
     ...props,
     value: text,
     onChangeText: (next) => {
+      written.current = next;
       onChangeText?.(next);
       setText(next);
       setTyped(true);
@@ -452,7 +475,8 @@ export function Combobox<Multiple extends boolean | undefined = true>({
                 // Uncontrolled: the sheet draws it a frame behind, which would
                 // move the caret about.
                 value={undefined}
-                defaultValue={text}
+                // The name of the one pick is not a search.
+                defaultValue={several || typed ? text : ''}
                 placeholder={String(placeholder)}
                 placeholderTextColor={muted}
                 selectionColor={accent}

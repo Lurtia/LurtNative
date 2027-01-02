@@ -88,7 +88,7 @@ export function PickerField({
   children: ReactNode;
 }) {
   const field = useRef<ComponentRef<typeof View>>(null);
-  const asSheet = useSheetOnPhones(sheetOnPhones);
+  const asSheet = useSheetOnPhones(sheetOnPhones, open);
   const control = useFieldControl({
     name: ariaLabel ?? readText(label),
     hint: fieldHint({ helper, error }),

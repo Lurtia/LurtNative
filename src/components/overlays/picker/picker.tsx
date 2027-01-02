@@ -190,7 +190,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
   );
   // Told apart from `setValue`, for it may have to wait for the popup to be gone.
   const report = onValueChange as ((next: string | readonly string[]) => void) | undefined;
-  const sheet = useSheetOnPhones(sheetOnPhones);
+  const sheet = useSheetOnPhones(sheetOnPhones, open);
   const muted = useColor('text-muted');
   const accent = useColor('accent');
   const values = useMemo(

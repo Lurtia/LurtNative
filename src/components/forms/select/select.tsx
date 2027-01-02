@@ -137,7 +137,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   );
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const [query, setQuery] = useState('');
-  const asSheet = useSheetOnPhones(sheetOnPhones);
+  const asSheet = useSheetOnPhones(sheetOnPhones, open);
   const field = useRef<ComponentRef<typeof View>>(null);
   const reduced = useReducedMotion();
   const control = useFieldControl({

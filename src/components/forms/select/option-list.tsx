@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
+import { choiceRole } from '../../../lib/choice-role';
 import { cn } from '../../../lib/cn';
 import { renderIcon } from '../../../lib/icon';
 import { fade, layout, stateTransition } from '../../../lib/motion';
@@ -44,6 +45,7 @@ function Option({
   animated,
   appear,
   checks,
+  plain,
   onPick,
 }: {
   item: SelectOption;
@@ -55,6 +57,7 @@ function Option({
   appear: boolean;
   /** With `multiple`, marks with a tick at the end instead of a box. */
   checks: boolean;
+  plain: boolean;
   onPick: (value: string) => void;
 }) {
   const [pressed, setPressed] = useState(false);
@@ -65,11 +68,10 @@ function Option({
 
   return (
     <AnimatedPressable
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityLabel={item.label}
-      accessibilityState={{ checked: selected, disabled }}
-      aria-checked={selected}
-      aria-disabled={disabled}
+      {...(plain
+        ? { accessibilityRole: 'button' as const, accessibilityState: { disabled } }
+        : choiceRole(multiple ? 'checkbox' : 'radio', selected, disabled))}
       disabled={disabled}
       onPress={() => onPick(item.value)}
       onPressIn={() => setPressed(true)}
@@ -118,9 +120,12 @@ export function OptionList({
   rich,
   emptyMessage,
   checks = false,
+  plain = false,
   onPick,
 }: {
   checks?: boolean;
+  /** A press does something with the row, which then does not stay checked. */
+  plain?: boolean;
   sections: Section[];
   selected: string[];
   multiple: boolean;
@@ -147,6 +152,7 @@ export function OptionList({
       animated={animated}
       appear={animated && opened}
       checks={checks}
+      plain={plain}
       onPick={onPick}
     />
   );

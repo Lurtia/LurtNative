@@ -3,6 +3,7 @@ export {
   PopoverClose,
   PopoverContent,
   PopoverTrigger,
+  type OverlayAlign,
   type OverlayPlacement,
   type PopoverContentProps,
   type PopoverProps,

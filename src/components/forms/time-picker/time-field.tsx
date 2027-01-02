@@ -5,7 +5,7 @@ import { PickerField, type PickerFieldProps } from '../field/picker-field';
 import { cycleOf, formatTime, toMinutes } from './time';
 import { TimePicker, type TimeOptions } from './time-picker';
 
-export interface TimeFieldProps extends TimeOptions, Omit<PickerFieldProps, 'sheetOnPhones'> {
+export interface TimeFieldProps extends TimeOptions, PickerFieldProps {
   /** `'HH:mm'`, or `null`. */
   value?: string | null;
   defaultValue?: string | null;
@@ -15,7 +15,7 @@ export interface TimeFieldProps extends TimeOptions, Omit<PickerFieldProps, 'she
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /**
-   * `sheet` comes up from the bottom edge on a phone.
+   * `sheet` comes up from the bottom edge on a phone. Wins over `sheetOnPhones`.
    * @default 'popover', or what a `SheetOnPhonesProvider` around it says
    */
   popup?: 'popover' | 'sheet';

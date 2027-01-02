@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef, type ComponentRef } from 'react';
 import { AccessibilityInfo, Platform, ScrollView, Text } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -156,4 +156,20 @@ test('goes half as far as the finger, and resists past the threshold', () => {
   expect(pullDistance(threshold * 2)).toBe(threshold);
   expect(pullDistance(threshold * 4)).toBeLessThan(threshold * 2);
   expect(pullDistance(10_000)).toBe(96);
+});
+
+test('gives TalkBack, which cannot pull, a button that refreshes', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+  const onRefresh = jest.fn();
+  await render(
+    <PullToRefresh onRefresh={onRefresh}>
+      <ScrollView testID="list">
+        <Text>Row</Text>
+      </ScrollView>
+    </PullToRefresh>,
+    { wrapper: GestureHandlerRootView },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Refresh' }));
+  expect(onRefresh).toHaveBeenCalled();
 });

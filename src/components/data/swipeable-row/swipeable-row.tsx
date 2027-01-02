@@ -306,6 +306,9 @@ export function SwipeableRow({
   if (isValidElement<ViewProps>(children) && !disabled && actions.length > 0) {
     const { accessibilityActions = [], onAccessibilityAction } = children.props;
     row = cloneElement(children, {
+      // A row that is not pressed is not an element of its own, and its actions
+      // would be on nothing that a screen reader stops at.
+      accessible: true,
       accessibilityActions: [
         ...accessibilityActions.filter(
           (own) => !actions.some((action) => action.label === own.name),

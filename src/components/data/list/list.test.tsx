@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { keepsOwnLook } from '../../../lib/icon';
 import { List, ListItem, ListSection } from './list';
 
 test('names a section and presses a row', async () => {
@@ -55,4 +56,17 @@ test('takes away a removed row', async () => {
 
   expect(screen.queryByText('one')).not.toBeOnTheScreen();
   expect(screen.getByText('two')).toBeOnTheScreen();
+});
+
+test('leaves alone the colour of a leading component that keeps its own look', async () => {
+  const seen: unknown[] = [];
+  function Label({ color }: { color?: string }) {
+    seen.push(color);
+    return null;
+  }
+  await render(<ListItem title="Bug" leading={<Label />} />);
+  expect(seen.at(-1)).toBeDefined();
+  keepsOwnLook(Label);
+  await render(<ListItem title="Bug" leading={<Label />} />);
+  expect(seen.at(-1)).toBeUndefined();
 });

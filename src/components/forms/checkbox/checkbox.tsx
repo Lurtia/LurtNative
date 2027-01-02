@@ -1,5 +1,6 @@
 import { useContext, type Ref, type ComponentRef } from 'react';
 import { Pressable, type PressableProps, type View } from 'react-native';
+import { choiceRole } from '../../../lib/choice-role';
 
 import { cn } from '../../../lib/cn';
 import { present } from '../../../lib/present';
@@ -89,8 +90,6 @@ export function Checkbox({
 
   return (
     <Pressable
-      role="checkbox"
-      aria-disabled={disabled}
       // A box on its own has its room around it.
       hitSlop={hasText ? undefined : 14}
       {...props}
@@ -102,8 +101,7 @@ export function Checkbox({
         onPress?.(event);
       }}
       disabled={disabled}
-      aria-checked={indeterminate ? 'mixed' : checked}
-      accessibilityState={{ checked: indeterminate ? 'mixed' : checked, disabled }}
+      {...choiceRole('checkbox', indeterminate ? 'mixed' : checked, disabled)}
       className={cn(
         'flex-row items-center gap-2.5 self-start rounded-xs web:outline-none',
         'web:focus-visible:shadow-focus-accent',

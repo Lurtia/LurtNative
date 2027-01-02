@@ -6,6 +6,7 @@ import { AutoHeight } from '../../../lib/auto-height';
 import { cn } from '../../../lib/cn';
 import { fade } from '../../../lib/motion';
 import { present } from '../../../lib/present';
+import { useLiveRegion } from '../../../lib/use-announcement';
 import { Text } from '../../typography/text';
 import { fieldLabel } from './field-styles';
 
@@ -63,6 +64,7 @@ export function FieldFrame({
   const hasError = invalid && error !== true;
   const message = hasError ? error : helper;
   const tone = disabled ? 'disabled' : invalid ? 'danger' : 'muted';
+  useLiveRegion(hasError && typeof error === 'string' ? error : undefined);
 
   return (
     <View className={cn('w-full', className)} style={style}>

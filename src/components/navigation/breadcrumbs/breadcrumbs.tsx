@@ -138,8 +138,8 @@ export function Breadcrumb({
       hitSlop={interactive ? 6 : undefined}
       {...props}
       {...handlers}
-      disabled={!interactive}
-      onPress={onPress}
+      // Not `disabled`, which would have the current page read as dimmed.
+      onPress={interactive ? onPress : undefined}
       layout={layout()}
       className={cn(
         'min-h-8 shrink flex-row items-center justify-center gap-2 overflow-hidden rounded-control-sm px-3 py-1.5',

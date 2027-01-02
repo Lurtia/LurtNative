@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { AutoHeight } from '../../../lib/auto-height';
+import { choiceRole } from '../../../lib/choice-role';
 import { cn } from '../../../lib/cn';
 import { fade, stateTransition } from '../../../lib/motion';
 import { present } from '../../../lib/present';
@@ -72,15 +73,13 @@ export function CheckboxTile({
       {...props}
       {...handlers}
       {...aria}
-      accessibilityRole="checkbox"
       disabled={disabled}
       onPress={(event) => {
         setChecked(indeterminateProp ? true : !checked);
         onPress?.(event);
       }}
       accessibilityHint={[aria.accessibilityHint, note].filter(Boolean).join('. ') || undefined}
-      aria-checked={indeterminateProp ? 'mixed' : checked}
-      accessibilityState={{ checked: indeterminateProp ? 'mixed' : checked, disabled }}
+      {...choiceRole('checkbox', indeterminateProp ? 'mixed' : checked, disabled)}
       className={cn(
         'w-full rounded-xs web:outline-none web:focus-visible:shadow-focus-accent',
         disabled

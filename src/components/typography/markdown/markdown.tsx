@@ -279,7 +279,7 @@ function Task({ item, options }: { item: Tokens.ListItem; options: Options }) {
       <Checkbox
         aria-label={name}
         checked={checked}
-        hitSlop={12}
+        hitSlop={14}
         onCheckedChange={(next) => toggle(index, next)}
       />
     );

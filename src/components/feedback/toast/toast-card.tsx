@@ -30,6 +30,7 @@ import { fade, springs, timing } from '../../../lib/motion';
 import { popupEdge } from '../../../lib/popup-edge';
 import { present } from '../../../lib/present';
 import { Spinner } from '../../../lib/spinner';
+import { useScreenReader } from '../../../lib/use-screen-reader';
 import { durations } from '../../../theme/tokens';
 import type { ColorToken } from '../../../theme/tokens';
 import { useColor } from '../../../theme/use-theme';
@@ -47,18 +48,19 @@ const tones = {
   loading: [LoaderCircle, 'accent'],
 } as const satisfies Record<string, readonly [typeof Bell, ColorToken]>;
 
-type Tone = keyof typeof tones;
+/** How a toast looks, which its `type` picks; `error` looks as `danger` does. */
+export type ToastTone = keyof typeof tones;
 
-function toneOf(type: string | undefined): Tone {
+function toneOf(type: string | undefined): ToastTone {
   if (type === 'error') return 'danger';
-  return type !== undefined && type in tones ? (type as Tone) : 'neutral';
+  return type !== undefined && type in tones ? (type as ToastTone) : 'neutral';
 }
 
 const swap = fade('quick', 'fast');
 // The old words are gone before the new ones show, or they lie on each other.
 const arrive = fade('quick', 'fast').entering.delay(durations.fast);
 
-function ToneIcon({ tone }: { tone: Tone }) {
+function ToneIcon({ tone }: { tone: ToastTone }) {
   const [Icon, token] = tones[tone];
   const color = useColor(token);
   return (
@@ -196,8 +198,11 @@ export function ToastCard({
   }, [offset, from]);
 
   const duration = toast.timeout ?? timeout;
-  const stays = type === 'loading' || duration === 0;
-  const said = [title, description].filter((part) => typeof part === 'string').join('. ');
+  const reader = useScreenReader();
+  // What can be acted on, such as an Undo, waits for a screen reader to get there.
+  const stays = type === 'loading' || duration === 0 || (reader && actionProps !== undefined);
+  const action = actionProps?.children;
+  const said = [title, description, action].filter((part) => typeof part === 'string').join('. ');
   // The clock stops while a finger rests on it.
   useEffect(() => {
     if (!live) return;
