@@ -141,7 +141,7 @@ export function Dividers() {
       <View className="flex-row items-center gap-3">
         <ColorDot color="#dc2626" />
         <Text size="md">Bug</Text>
-        <Divider variant="vertical" />
+        <Divider orientation="vertical" />
         <ColorDot color="#7c3aed" />
         <Text size="md">Feature</Text>
       </View>

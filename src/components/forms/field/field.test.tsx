@@ -9,7 +9,7 @@ test('names and describes the control inside it', async () => {
       label="Email"
       description="We only write about orders"
       message="Looks good"
-      state="valid"
+      status="valid"
     >
       <TextField />
     </Field>,
@@ -22,7 +22,7 @@ test('names and describes the control inside it', async () => {
 
 test('announces an invalid message', async () => {
   await render(
-    <Field label="Email" state="invalid" message="Add an @">
+    <Field label="Email" status="invalid" message="Add an @">
       <TextField />
     </Field>,
   );

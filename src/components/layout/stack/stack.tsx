@@ -8,7 +8,7 @@ import { fade, layout, moveTransition } from '../../../lib/motion';
 import { renderWith } from '../../../lib/render';
 
 /** The Figma "Direction" of a stack. */
-export type StackDirection = 'vertical' | 'horizontal';
+export type StackOrientation = 'vertical' | 'horizontal';
 /** The Figma "Gap" of a stack, in points. */
 export type StackGap = 4 | 8 | 12 | 16 | 24 | 32;
 /** Where the items sit across the direction of the stack. */
@@ -19,7 +19,7 @@ export type StackJustify = 'start' | 'center' | 'between';
 export interface StackProps extends ViewProps {
   className?: string;
   /** `horizontal` follows the reading direction. @default 'vertical' */
-  direction?: StackDirection;
+  orientation?: StackOrientation;
   /** The space between two items. A new value eases into place. @default 4 */
   gap?: StackGap;
   /** @default 'stretch' when vertical, 'start' when horizontal */
@@ -51,9 +51,9 @@ const justifications: Record<StackJustify, string> = {
 
 /** Places items in one direction with an even gap. */
 export function Stack({
-  direction = 'vertical',
+  orientation = 'vertical',
   gap = 4,
-  align = direction === 'vertical' ? 'stretch' : 'start',
+  align = orientation === 'vertical' ? 'stretch' : 'start',
   justify = 'start',
   wrap = true,
   className,
@@ -63,7 +63,7 @@ export function Stack({
   ...props
 }: StackProps) {
   const reduced = useReducedMotion();
-  const horizontal = direction === 'horizontal';
+  const horizontal = orientation === 'horizontal';
   const own = {
     ...props,
     className: cn(

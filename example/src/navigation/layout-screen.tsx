@@ -29,7 +29,7 @@ export function LayoutScreen({ onBack }: { onBack: () => void }) {
   return (
     <Screen title="Stack, Grid, Container" onBack={onBack}>
       <Demo title="Stack">
-        <Stack direction="horizontal" gap={8}>
+        <Stack orientation="horizontal" gap={8}>
           <Button variant="secondary" onPress={add}>
             Add
           </Button>
@@ -40,7 +40,7 @@ export function LayoutScreen({ onBack }: { onBack: () => void }) {
             Gap
           </Button>
         </Stack>
-        <Stack direction="horizontal" gap={gap}>
+        <Stack orientation="horizontal" gap={gap}>
           {items.map((item) => (
             <StackItem key={item}>
               <Card>
@@ -51,7 +51,7 @@ export function LayoutScreen({ onBack }: { onBack: () => void }) {
         </Stack>
       </Demo>
       <Demo title="Grid">
-        <Stack direction="horizontal" gap={8}>
+        <Stack orientation="horizontal" gap={8}>
           <Button variant="secondary" onPress={() => setColumns(columns === 2 ? 3 : 2)}>
             {`${columns} columns`}
           </Button>
@@ -65,7 +65,7 @@ export function LayoutScreen({ onBack }: { onBack: () => void }) {
         </Grid>
       </Demo>
       <Demo title="Container">
-        <Stack direction="horizontal" gap={8}>
+        <Stack orientation="horizontal" gap={8}>
           <Button variant="secondary" onPress={() => setSize(size === 'md' ? 'xs' : 'md')}>
             {`Size ${size}`}
           </Button>

@@ -6,11 +6,11 @@ import { Card } from '../../data/card';
 import { Text } from '../../typography/text';
 import { Stack, StackItem } from './stack';
 
-function Items({ direction, gap }: Pick<Parameters<typeof Stack>[0], 'direction' | 'gap'>) {
+function Items({ orientation, gap }: Pick<Parameters<typeof Stack>[0], 'orientation' | 'gap'>) {
   const [items, setItems] = useState([1, 2, 3]);
   return (
     <Stack gap={16}>
-      <Stack direction={direction} gap={gap}>
+      <Stack orientation={orientation} gap={gap}>
         {items.map((item) => (
           <StackItem key={item}>
             <Card>
@@ -19,7 +19,7 @@ function Items({ direction, gap }: Pick<Parameters<typeof Stack>[0], 'direction'
           </StackItem>
         ))}
       </Stack>
-      <Stack direction="horizontal" gap={8}>
+      <Stack orientation="horizontal" gap={8}>
         <Button variant="secondary" onPress={() => setItems((now) => [...now, Date.now() % 1000])}>
           Add
         </Button>
@@ -34,12 +34,12 @@ function Items({ direction, gap }: Pick<Parameters<typeof Stack>[0], 'direction'
 const meta = {
   title: 'Layout/Stack',
   component: Stack,
-  args: { direction: 'vertical', gap: 8 },
+  args: { orientation: 'vertical', gap: 8 },
   argTypes: {
-    direction: { control: 'inline-radio', options: ['vertical', 'horizontal'] },
+    orientation: { control: 'inline-radio', options: ['vertical', 'horizontal'] },
     gap: { control: 'select', options: [4, 8, 12, 16, 24, 32] },
   },
-  render: ({ direction, gap }) => <Items direction={direction} gap={gap} />,
+  render: ({ orientation, gap }) => <Items orientation={orientation} gap={gap} />,
 } satisfies Meta<typeof Stack>;
 
 export default meta;

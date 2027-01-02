@@ -10,11 +10,11 @@ import { ButtonGroup } from './button-group';
 const meta = {
   title: 'Forms/ButtonGroup',
   component: ButtonGroup,
-  args: { variant: 'primary', size: 'sm', layout: 'horizontal', disabled: false },
+  args: { variant: 'primary', size: 'sm', orientation: 'horizontal', disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: ['primary', 'secondary', 'soft'] },
     size: { control: 'inline-radio', options: ['2xs', 'xs', 'sm', 'md', 'lg'] },
-    layout: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
   },
   render: (args) => (
     <ButtonGroup {...args}>
@@ -60,7 +60,7 @@ export const Examples: Story = {
         </IconButton>
       </ButtonGroup>
       <Growing />
-      <ButtonGroup variant="secondary" layout="vertical">
+      <ButtonGroup variant="secondary" orientation="vertical">
         <Button>Rename</Button>
         <Button>Move</Button>
         <Button>Delete</Button>
