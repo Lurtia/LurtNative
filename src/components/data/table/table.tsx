@@ -69,7 +69,7 @@ export interface TableSelectionProps {
 
 export interface TableProps extends ViewProps, TableSelectionProps {
   className?: string;
-  /** Rows are tiles, or plain with lines between them. @default 'tiled' */
+  /** Rows are tiles, or plain with lines between them. @default 'tiles' */
   variant?: TableVariant;
   /** How high the rows are at least. `'compact'` is for long lists. @default 'default' */
   density?: TableDensity;
@@ -140,7 +140,7 @@ function statusOf({ loading, error, children }: TableBodyProps): TableStatus {
  * Name it with `aria-label`.
  */
 export function Table({
-  variant = 'tiled',
+  variant = 'tiles',
   density = 'default',
   layout = 'auto',
   columns,
@@ -390,7 +390,7 @@ function Rows({ children }: { children: ReactNode }) {
               onOpened={() => entered(entry.key)}
               onClosed={() => exited(entry.key)}
             >
-              <View className={variant === 'tiled' ? 'pb-0.5' : undefined}>
+              <View className={variant === 'tiles' ? 'pb-0.5' : undefined}>
                 <TableRowPlaceContext value={{ first, last: entry.key === shown.at(-1)?.key }}>
                   {entry.item}
                 </TableRowPlaceContext>

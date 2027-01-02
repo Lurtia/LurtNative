@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Button } from '../../forms/button';
 import { Card, CardActions, CardDescription, CardTitle, type CardVariant } from './card';
 
-const variants: CardVariant[] = ['elevated', 'soft', 'outlined', 'flat'];
+const variants: CardVariant[] = ['elevated', 'soft', 'outline', 'flat'];
 
 const meta = {
   title: 'Data/Card',

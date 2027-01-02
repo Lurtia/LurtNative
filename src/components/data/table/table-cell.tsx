@@ -38,7 +38,7 @@ export function TableCell({ align, className, style, children, ...props }: Table
       key={key}
       size="sm"
       weight={place === 'title' ? 'medium' : 'regular'}
-      tone={place === 'title' || variant === 'simple' ? 'default' : 'muted'}
+      tone={place === 'title' || variant === 'plain' ? 'default' : 'muted'}
       className="shrink"
     >
       {words}

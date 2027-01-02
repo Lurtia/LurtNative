@@ -45,8 +45,8 @@ export interface TableRowProps extends Omit<ViewProps, 'children'> {
 }
 
 const rowHeight = {
-  tiled: { default: 'min-h-17', compact: 'min-h-12' },
-  simple: { default: 'min-h-12', compact: 'min-h-10' },
+  tiles: { default: 'min-h-17', compact: 'min-h-12' },
+  plain: { default: 'min-h-12', compact: 'min-h-10' },
 };
 
 /** The box of a row of the body: its fill, its press and its selection. */
@@ -106,9 +106,9 @@ function RowFrame({
       accessible={false}
       aria-selected={selected}
       className={cn(
-        variant === 'tiled' ? 'rounded-xs bg-row' : !first && 'border-t border-table-line',
-        variant === 'tiled' && first && 'rounded-t-lg',
-        variant === 'tiled' && last && 'rounded-b-lg',
+        variant === 'tiles' ? 'rounded-xs bg-row' : !first && 'border-t border-table-line',
+        variant === 'tiles' && first && 'rounded-t-lg',
+        variant === 'tiles' && last && 'rounded-b-lg',
         !cards && ['flex-row items-center', rowHeight[variant][density]],
         selected && 'bg-row-selected',
         pressed && (selected ? 'bg-row-selected-hover' : 'bg-row-hover'),
@@ -150,7 +150,7 @@ export function TableRow({ children, ...props }: TableRowProps) {
         {...rest}
         className={cn(
           'flex-row items-center',
-          variant === 'tiled' ? 'min-h-11' : 'min-h-10 rounded-lg bg-table-header',
+          variant === 'tiles' ? 'min-h-11' : 'min-h-10 rounded-lg bg-table-header',
           className,
         )}
       >

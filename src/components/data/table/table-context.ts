@@ -2,7 +2,7 @@ import { createContext, type ReactNode } from 'react';
 import type { ViewStyle } from 'react-native';
 
 /** Tiles, or plain rows with lines between them. */
-export type TableVariant = 'tiled' | 'simple';
+export type TableVariant = 'tiles' | 'plain';
 
 /** How high the rows of the body are. */
 export type TableDensity = 'default' | 'compact';

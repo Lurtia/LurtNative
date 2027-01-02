@@ -270,7 +270,7 @@ export function Showcase({
   const cards = (
     <View className="gap-3">
       <Heading level="h5">Card</Heading>
-      {(['elevated', 'soft', 'outlined', 'flat'] as const).map((variant) => (
+      {(['elevated', 'soft', 'outline', 'flat'] as const).map((variant) => (
         <Card key={variant} variant={variant} interactive={variant === 'elevated'}>
           <CardTitle>{variant}</CardTitle>
           <CardDescription>

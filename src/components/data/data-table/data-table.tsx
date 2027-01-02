@@ -126,7 +126,7 @@ export interface DataTableProps<Row> extends Omit<ViewProps, 'children'> {
   rowActions?: (row: Row) => ReactNode;
   /** Makes rows pressable. A screen reader presses the first cell. */
   onRowPress?: (row: Row) => void;
-  /** @default 'tiled' */
+  /** @default 'tiles' */
   variant?: TableVariant;
   /** @default 'default' */
   density?: TableDensity;
@@ -200,7 +200,7 @@ export function DataTable<Row>({
   actions,
   rowActions,
   onRowPress,
-  variant = 'tiled',
+  variant = 'tiles',
   density = 'default',
   searchable: searchableProp,
   query: queryProp,
