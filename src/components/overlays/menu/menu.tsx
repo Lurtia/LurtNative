@@ -25,10 +25,10 @@ import { Text } from '../../typography/text';
 import { Floating } from '../popover/floating';
 import type { Align, Placement } from '../popover/place';
 import { afterClose } from '../shared/after-close';
-import { MenuRow, type MenuItemVariant, type MenuRowProps } from '../shared/menu-row';
+import { MenuRow, type MenuItemTone, type MenuRowProps } from '../shared/menu-row';
 import { createDisclosure, Toggle, useDisclosure, type TriggerProps } from '../shared/toggle';
 
-export type { MenuItemVariant };
+export type { MenuItemTone };
 
 const { Context: MenuContext, useParts: useMenu } = createDisclosure('Menu');
 
@@ -89,7 +89,7 @@ export interface MenuContentProps extends Omit<ViewProps, 'children'> {
   /** Classes of the popup, or of the content of the sheet. */
   className?: string;
   /** Where it opens on a wide screen. @default 'bottom' */
-  placement?: Placement;
+  side?: Placement;
   /** @default 'start' */
   align?: Align;
   /** Gap to the trigger on a wide screen. @default 8 */
@@ -136,7 +136,7 @@ function SubmenuItems({
 
 function MenuPopup({
   className,
-  placement = 'bottom',
+  side = 'bottom',
   align = 'start',
   sideOffset = 8,
   alignOffset,
@@ -181,7 +181,7 @@ function MenuPopup({
       open={menu.open}
       onClose={() => setOpen(false)}
       anchor={anchor ?? menu.anchorRef}
-      placement={placement}
+      placement={side}
       align={align}
       sideOffset={sideOffset}
       alignOffset={alignOffset}
@@ -207,8 +207,8 @@ type RowProps = Pick<
 >;
 
 export interface MenuItemProps extends RowProps {
-  /** @default 'default' */
-  variant?: MenuItemVariant;
+  /** @default 'neutral' */
+  tone?: MenuItemTone;
   /**
    * Runs as the item is chosen. On a wide screen, once the menu has closed, so
    * that it can open a dialog.

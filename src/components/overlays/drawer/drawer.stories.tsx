@@ -25,7 +25,7 @@ const meta = {
       <DrawerContent
         title="Filters"
         description="Swipe it away to close it."
-        footer={<DrawerClose render={<Button size="md" />}>Apply</DrawerClose>}
+        actions={<DrawerClose render={<Button size="md" />}>Apply</DrawerClose>}
       >
         <Checkbox label="Only mine" />
         <Checkbox label="Show archived" />

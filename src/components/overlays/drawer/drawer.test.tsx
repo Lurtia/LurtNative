@@ -11,7 +11,7 @@ function Example(props: Omit<DrawerProps, 'children'>) {
       <DrawerContent
         title="Settings"
         description="How it looks"
-        footer={<DrawerClose render={<Button />}>Done</DrawerClose>}
+        actions={<DrawerClose render={<Button />}>Done</DrawerClose>}
       >
         <Text>Theme</Text>
       </DrawerContent>

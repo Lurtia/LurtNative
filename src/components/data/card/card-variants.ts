@@ -7,7 +7,7 @@ export const cardVariants = cva('gap-2 rounded-xl p-5', {
     variant: {
       elevated: 'bg-surface-raised shadow-elevation-1',
       soft: 'bg-surface-raised shadow-soft-3',
-      outlined: 'border border-line bg-surface-raised',
+      outline: 'border border-line bg-surface-raised',
       flat: 'bg-surface-hover',
     },
   },

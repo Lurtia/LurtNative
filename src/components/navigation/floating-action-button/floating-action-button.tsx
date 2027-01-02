@@ -16,7 +16,7 @@ import { Text } from '../../typography/text';
 export type FloatingActionButtonSize = 'md' | 'lg';
 
 /** Which bottom corner it floats in, or the middle. */
-export type FloatingActionButtonPlacement = 'start' | 'center' | 'end';
+export type FloatingActionButtonPosition = 'start' | 'center' | 'end';
 
 export interface FloatingActionButtonProps extends Omit<PressableProps, 'children'> {
   className?: string;
@@ -35,7 +35,7 @@ export interface FloatingActionButtonProps extends Omit<PressableProps, 'childre
   /** @default 'primary' */
   variant?: 'primary' | 'secondary';
   /** @default 'end' */
-  placement?: FloatingActionButtonPlacement;
+  position?: FloatingActionButtonPosition;
   /** More room under it, such as the height of a `BottomNavigation`. @default 0 */
   bottomOffset?: number;
   /** Keep clear of the home indicator. @default true */
@@ -48,7 +48,7 @@ const sizes = {
   lg: { height: 56, icon: 24 },
 } as const;
 
-const placements: Record<FloatingActionButtonPlacement, string> = {
+const placements: Record<FloatingActionButtonPosition, string> = {
   start: 'items-start',
   center: 'items-center',
   end: 'items-end',
@@ -68,7 +68,7 @@ export function FloatingActionButton({
   shown = true,
   size = 'lg',
   variant = 'primary',
-  placement = 'end',
+  position = 'end',
   bottomOffset = 0,
   safeArea = true,
   disabled,
@@ -108,7 +108,7 @@ export function FloatingActionButton({
   return (
     <View
       pointerEvents="box-none"
-      className={cn('absolute inset-x-0 bottom-0', placements[placement])}
+      className={cn('absolute inset-x-0 bottom-0', placements[position])}
       style={{
         paddingBottom: (safeArea ? insets.bottom : 0) + 16 + bottomOffset,
         paddingLeft: (safeArea ? insets.left : 0) + 16,

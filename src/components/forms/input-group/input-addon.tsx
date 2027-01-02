@@ -20,7 +20,7 @@ import {
 export interface InputAddonProps extends ViewProps {
   className?: string;
   /** `text` sits on a grey pill; `icon` is bare and decorative. @default 'text' */
-  type?: 'text' | 'icon';
+  variant?: 'text' | 'icon';
   children?: ReactNode;
 }
 
@@ -28,11 +28,11 @@ const iconPadding = { sm: 'px-1', md: 'px-2', lg: 'px-3' };
 const motion = fade('quick', 'fast');
 
 /** A fixed piece of text or an icon inside an `InputGroup`. */
-export function InputAddon({ type = 'text', className, children, ...props }: InputAddonProps) {
+export function InputAddon({ variant = 'text', className, children, ...props }: InputAddonProps) {
   const { size, disabled } = useContext(InputGroupContext);
   const color = useColor(disabled ? 'disabled-text' : 'text-muted');
 
-  if (type === 'icon') {
+  if (variant === 'icon') {
     const icon = (children as { type?: { displayName?: string } } | null)?.type?.displayName;
     return (
       <View

@@ -8,7 +8,7 @@ const flat = (style: unknown): Record<string, unknown> =>
 
 test('spaces its items by the gap', async () => {
   await render(
-    <Stack testID="stack" gap={16} direction="horizontal">
+    <Stack testID="stack" gap={16} orientation="horizontal">
       <StackItem key="a">
         <Text>One</Text>
       </StackItem>

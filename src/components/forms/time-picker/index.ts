@@ -5,6 +5,6 @@ export {
   TimePicker,
   type TimeOptions,
   type TimePickerProps,
-  type TimePickerType,
+  type TimePickerMode,
   type TimeSlotOption,
 } from './time-picker';

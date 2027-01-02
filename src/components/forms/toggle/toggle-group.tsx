@@ -6,14 +6,14 @@ import { Members } from '../../../lib/members';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { ToggleGroupContext, type ToggleSize } from './toggle-group-context';
 
-export type ToggleGroupType = 'joined' | 'separate';
+export type ToggleGroupVariant = 'joined' | 'separate';
 export type ToggleGroupSize = 'sm' | 'md' | 'lg';
 
 export interface ToggleGroupProps extends ViewProps {
   ref?: Ref<ComponentRef<typeof View>>;
   className?: string;
   /** `joined` puts them on one track; `separate` outlines each. @default 'joined' */
-  type?: ToggleGroupType;
+  variant?: ToggleGroupVariant;
   /** @default 'sm' */
   size?: ToggleGroupSize;
   /** @default 'horizontal' */
@@ -40,7 +40,7 @@ const none: string[] = [];
 /** `Toggle`s that make up one value. Name it with `aria-label`. */
 export function ToggleGroup({
   className,
-  type = 'joined',
+  variant = 'joined',
   size = 'sm',
   orientation = 'horizontal',
   value: valueProp,
@@ -52,7 +52,7 @@ export function ToggleGroup({
   ...props
 }: ToggleGroupProps) {
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
-  const joined = type === 'joined';
+  const joined = variant === 'joined';
   const vertical = orientation === 'vertical';
 
   const toggle = (entry: string) => {

@@ -48,7 +48,7 @@ export const Variants: Story = {
     <ScrollView contentContainerClassName="gap-5 pb-10">
       <CodeBlock title="save.tsx" language="tsx" code={snippet} />
       <CodeBlock tabs={install} language="bash" />
-      <CodeBlock type="command" code="pnpm dlx expo install expo-clipboard --fix" />
+      <CodeBlock variant="command" code="pnpm dlx expo install expo-clipboard --fix" />
       <CodeBlock language="diff" code={diff} />
       <CodeBlock code="Plain text, in no language." copyable={false} />
     </ScrollView>

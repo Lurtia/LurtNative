@@ -100,7 +100,7 @@ export function ScatterChart({
   height = 240,
   formatValue = formatNumber,
   formatTick = formatValue,
-  emptyLabel = 'No data',
+  emptyMessage = 'No data',
   legendLabel = 'Legend',
   activeIndex,
   defaultActiveIndex,
@@ -108,7 +108,7 @@ export function ScatterChart({
   onSelect,
   ...props
 }: ScatterChartProps) {
-  const painted = useSeriesColors(series ?? [{ key: '', name: yLabel }]);
+  const painted = useSeriesColors(series ?? [{ key: '', label: yLabel }]);
   const [width, setWidth] = useState(0);
   const many = painted.length > 1;
 
@@ -174,7 +174,7 @@ export function ScatterChart({
     [
       `${xLabel} ${formatX(point.x)}`,
       `${yLabel} ${formatValue(point.y)}`,
-      ...(many ? [seriesOf(point).name] : []),
+      ...(many ? [seriesOf(point).label] : []),
     ].join(', ');
   const current = drawn[cursor.current];
   const valueText = current ? `${current.label}: ${describe(current)}` : '';
@@ -197,7 +197,7 @@ export function ScatterChart({
                 ? [
                     {
                       key: 'series',
-                      name: seriesOf(picked).name,
+                      name: seriesOf(picked).label,
                       value: '',
                       color: seriesOf(picked).color,
                     },
@@ -216,7 +216,7 @@ export function ScatterChart({
       width={width}
       onWidth={setWidth}
       empty={empty}
-      emptyLabel={emptyLabel}
+      emptyLabel={emptyMessage}
       legendLabel={legendLabel}
       legend={series ? painted.map((each) => ({ ...each, shape: 'dot' })) : []}
       cursor={cursor}

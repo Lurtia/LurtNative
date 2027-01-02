@@ -16,7 +16,7 @@ import { Heading, Text } from '../../typography/text';
 import { cardVariants } from './card-variants';
 
 /** The Figma "Type" of a card. */
-export type CardVariant = 'elevated' | 'soft' | 'outlined' | 'flat';
+export type CardVariant = 'elevated' | 'soft' | 'outline' | 'flat';
 
 // Inside a pressable card the title is part of the button's name, not a header.
 const InButtonContext = createContext(false);
@@ -29,13 +29,13 @@ const nestedCorners = ['', 'rounded-lg', 'rounded-md'];
 const pressedLooks: Record<CardVariant, string> = {
   elevated: 'shadow-elevation-1',
   soft: 'shadow-soft-3',
-  outlined: 'border-line-input bg-surface-hover',
+  outline: 'border-line-input bg-surface-hover',
   flat: 'bg-neutral-soft',
 };
 const hoveredLooks: Record<CardVariant, string> = {
   elevated: 'shadow-elevation-4',
   soft: 'shadow-soft-5',
-  outlined: 'border-line-input',
+  outline: 'border-line-input',
   flat: 'bg-surface-pressed',
 };
 

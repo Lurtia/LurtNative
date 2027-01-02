@@ -49,12 +49,12 @@ export function Carousels() {
         </Row>
       </Demo>
       <Demo title="Peek">
-        <Carousel aria-label="Offers" type="peek" defaultValue={1}>
+        <Carousel aria-label="Offers" variant="peek" defaultValue={1}>
           {slides(5)}
         </Carousel>
       </Demo>
       <Demo title="Gallery">
-        <Carousel aria-label="Photos" type="gallery">
+        <Carousel aria-label="Photos" variant="gallery">
           {slides(8)}
         </Carousel>
       </Demo>

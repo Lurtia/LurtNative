@@ -14,7 +14,7 @@ import { Floating } from './floating';
 import type { Align, Placement } from './place';
 
 /** The side of its trigger a floating element opens on. */
-export type OverlayPlacement = Placement;
+export type OverlaySide = Placement;
 /** Where along its side of the trigger a popup stands. */
 export type OverlayAlign = Align;
 
@@ -60,7 +60,7 @@ export interface PopoverContentProps extends Omit<ViewProps, 'children'> {
    * side.
    * @default 'top'
    */
-  placement?: OverlayPlacement;
+  side?: OverlaySide;
   /** `start` and `end` follow the writing direction. @default 'center' */
   align?: Align;
   /**
@@ -95,7 +95,7 @@ export function PopoverContent({
   className,
   title,
   description,
-  placement = 'top',
+  side = 'top',
   align = 'center',
   arrow = true,
   sideOffset = arrow ? 14 : 8,
@@ -161,7 +161,7 @@ export function PopoverContent({
       open={popover.open}
       onClose={close}
       anchor={anchor ?? popover.anchorRef}
-      placement={placement}
+      placement={side}
       align={align}
       sideOffset={sideOffset}
       alignOffset={alignOffset}

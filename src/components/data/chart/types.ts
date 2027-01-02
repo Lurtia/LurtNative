@@ -6,7 +6,7 @@ export interface ChartSeries {
   /** Finds the series' values in the data. */
   key: string;
   /** Shown in the legend and the tooltip, and read out. */
-  name: string;
+  label: string;
   /**
    * A colour React Native understands, such as `#7c3aed`. Without one the first
    * three series take `chart-1` to `chart-3` and any further one is grey:
@@ -44,7 +44,7 @@ export interface ChartBaseProps extends Omit<ViewProps, 'children'> {
   /** Writes a value on the value axis. @default formatValue */
   formatTick?: (value: number) => string;
   /** Shown in place of the plot when there is nothing to draw. @default 'No data' */
-  emptyLabel?: string;
+  emptyMessage?: string;
   /** Names the list of series. @default 'Legend' */
   legendLabel?: string;
   /**

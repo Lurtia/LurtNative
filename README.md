@@ -265,7 +265,7 @@ State works controlled or uncontrolled, as on the web: `value` / `defaultValue` 
   <SheetTrigger render={<Button />}>Share</SheetTrigger>
   <SheetContent
     title="Share project"
-    footer={<SheetClose render={<Button variant="ghost" />}>Cancel</SheetClose>}
+    actions={<SheetClose render={<Button variant="ghost" />}>Cancel</SheetClose>}
   >
     <TextField label="Email" keyboardType="email-address" />
     <Select
@@ -308,7 +308,7 @@ React Native has no clipboard of its own, and Lurt brings none. Give it the one 
 import * as Clipboard from 'expo-clipboard';
 
 <ClipboardProvider writeText={Clipboard.setStringAsync}>
-  <CodeBlock code="pnpm add @lurtia/lurt-native" type="command" />
+  <CodeBlock code="pnpm add @lurtia/lurt-native" variant="command" />
 </ClipboardProvider>;
 ```
 

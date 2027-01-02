@@ -40,9 +40,9 @@ const slides = (count: number) =>
 const meta = {
   title: 'Data/Carousel',
   component: Carousel,
-  args: { type: 'single' },
+  args: { variant: 'single' },
   argTypes: {
-    type: { control: 'inline-radio', options: ['single', 'peek', 'gallery'] },
+    variant: { control: 'inline-radio', options: ['single', 'peek', 'gallery'] },
     indicator: { control: 'inline-radio', options: ['dots', 'bars', 'counter', 'none'] },
     arrows: { control: 'boolean' },
   },
@@ -57,8 +57,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
-export const Peek: Story = { args: { type: 'peek', defaultValue: 1 } };
-export const Gallery: Story = { args: { type: 'gallery', defaultValue: 1 } };
+export const Peek: Story = { args: { variant: 'peek', defaultValue: 1 } };
+export const Gallery: Story = { args: { variant: 'gallery', defaultValue: 1 } };
 
 function Changing(props: CarouselProps) {
   const [count, setCount] = useState(3);

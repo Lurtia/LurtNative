@@ -56,7 +56,7 @@ function Example(props: SidebarProps) {
           <SidebarItem disabled>Billing</SidebarItem>
         </SidebarGroup>
       </SidebarNav>
-      <SidebarAccount avatar={<Text>AK</Text>} name="Anna" email="anna@lurt.dev" />
+      <SidebarAccount avatar={<Text>AK</Text>} name="Anna" description="anna@lurt.dev" />
     </Sidebar>
   );
 }

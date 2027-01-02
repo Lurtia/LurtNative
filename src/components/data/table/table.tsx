@@ -69,7 +69,7 @@ export interface TableSelectionProps {
 
 export interface TableProps extends ViewProps, TableSelectionProps {
   className?: string;
-  /** Rows are tiles, or plain with lines between them. @default 'tiled' */
+  /** Rows are tiles, or plain with lines between them. @default 'tiles' */
   variant?: TableVariant;
   /** How high the rows are at least. `'compact'` is for long lists. @default 'default' */
   density?: TableDensity;
@@ -140,7 +140,7 @@ function statusOf({ loading, error, children }: TableBodyProps): TableStatus {
  * Name it with `aria-label`.
  */
 export function Table({
-  variant = 'tiled',
+  variant = 'tiles',
   density = 'default',
   layout = 'auto',
   columns,
@@ -338,7 +338,7 @@ function SortBar() {
               variant={direction === 'none' ? 'ghost' : 'secondary'}
               accessibilityLabel={sortLabels.sortBy(column.text ?? column.column!)}
               accessibilityValue={{ text: sortLabels.state[direction] }}
-              rightIcon={<SortArrow direction={direction} />}
+              trailingIcon={<SortArrow direction={direction} />}
               onPress={() => setSort(nextSort(sort, column.column!))}
             >
               {column.text ?? column.column!}
@@ -390,7 +390,7 @@ function Rows({ children }: { children: ReactNode }) {
               onOpened={() => entered(entry.key)}
               onClosed={() => exited(entry.key)}
             >
-              <View className={variant === 'tiled' ? 'pb-0.5' : undefined}>
+              <View className={variant === 'tiles' ? 'pb-0.5' : undefined}>
                 <TableRowPlaceContext value={{ first, last: entry.key === shown.at(-1)?.key }}>
                   {entry.item}
                 </TableRowPlaceContext>

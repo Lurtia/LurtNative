@@ -2,5 +2,5 @@ export {
   CodeBlock,
   type CodeBlockProps,
   type CodeBlockTab,
-  type CodeBlockType,
+  type CodeBlockVariant,
 } from './code-block';

@@ -17,7 +17,7 @@ import { TableContainerContext, type TableStatus } from './table-context';
 
 type BoxProps = ViewProps & { className?: string; ref?: Ref<ComponentRef<typeof View>> };
 
-/** The card around a tiled table and its toolbar, selection bar and footer. */
+/** The card around a table of tiles and its toolbar, selection bar and footer. */
 export function TableContainer({ className, ...props }: BoxProps) {
   const [status, report] = useState<TableStatus>('rows');
   return (

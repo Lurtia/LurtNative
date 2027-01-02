@@ -22,7 +22,7 @@ function Example({
     <ActionSheet onOpenChange={onOpenChange}>
       <ActionSheetTrigger render={<Button />}>Photo</ActionSheetTrigger>
       <ActionSheetContent title="This photo">
-        <ActionSheetItem variant="danger" onPress={onDelete}>
+        <ActionSheetItem tone="danger" onPress={onDelete}>
           Delete
         </ActionSheetItem>
       </ActionSheetContent>

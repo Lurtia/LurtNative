@@ -39,12 +39,16 @@ import { durations } from '../../../theme/tokens';
 import { IconButton } from '../../forms/button';
 import { Text } from '../../typography/text';
 import { CarouselMarks, CarouselThumbnails } from './carousel-picker';
-import { CarouselSlideContext, type CarouselSlideProps, type CarouselType } from './carousel-slide';
+import {
+  CarouselSlideContext,
+  type CarouselSlideProps,
+  type CarouselVariant,
+} from './carousel-slide';
 
 /** How the carousel says which slide is shown. */
 export type CarouselIndicator = 'dots' | 'bars' | 'counter' | 'none';
 
-const indicators: Record<CarouselType, CarouselIndicator> = {
+const indicators: Record<CarouselVariant, CarouselIndicator> = {
   single: 'dots',
   peek: 'bars',
   gallery: 'counter',
@@ -59,7 +63,7 @@ export interface CarouselProps extends Omit<ViewProps, 'children'> {
   /** Added to the carousel's own classes. */
   className?: string;
   /** @default 'single' */
-  type?: CarouselType;
+  variant?: CarouselVariant;
   /** The index of the slide shown, when controlled. */
   value?: number;
   /** The index of the slide shown first, when uncontrolled. @default 0 */
@@ -129,12 +133,12 @@ function Counter({ index, count }: { index: number; count: number }) {
  */
 export function Carousel({
   className,
-  type = 'single',
+  variant = 'single',
   value,
   defaultValue = 0,
   onValueChange,
-  indicator = indicators[type],
-  arrows = type === 'single',
+  indicator = indicators[variant],
+  arrows = variant === 'single',
   previousLabel = 'Previous slide',
   nextLabel = 'Next slide',
   pickerLabel = 'Choose slide',
@@ -170,7 +174,7 @@ export function Carousel({
   };
 
   const [width, setWidth] = useState(0);
-  const slideWidth = type === 'peek' ? Math.round(width * peek) : width;
+  const slideWidth = variant === 'peek' ? Math.round(width * peek) : width;
   const interval = slideWidth + gap;
 
   // Where the scroll view starts. Only that: a changed `contentOffset` moves it at
@@ -229,17 +233,17 @@ export function Carousel({
   };
 
   const picker = indicator === 'dots' || indicator === 'bars';
-  const thumbnails = type === 'gallery';
+  const thumbnails = variant === 'gallery';
   const overlaid = thumbnails && indicator === 'counter';
   const row = picker || (indicator === 'counter' && !overlaid) || arrows;
-  const side = type === 'peek' ? (width - slideWidth) / 2 : 0;
+  const side = variant === 'peek' ? (width - slideWidth) / 2 : 0;
   const pictures = new Map(slides.map((slide, i) => [keys[i]!, slide.props.thumbnail]));
 
   return (
     <View {...props} className={cn('w-full min-w-0 items-center gap-3', className)}>
       <View
         testID="carousel-viewport"
-        className={cn('w-full', type !== 'peek' && 'overflow-hidden rounded-xl')}
+        className={cn('w-full', variant !== 'peek' && 'overflow-hidden rounded-xl')}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
         {width > 0 && start ? (
@@ -284,13 +288,13 @@ export function Carousel({
                   <View style={{ paddingStart: i === 0 ? 0 : gap }}>
                     <CarouselSlideContext
                       value={{
-                        type,
+                        type: variant,
                         width: slideWidth,
                         current: i === -1 ? false : current,
                         label: slideLabel(Math.max(i, 0) + 1, count),
                       }}
                     >
-                      {type === 'peek' ? (
+                      {variant === 'peek' ? (
                         // A press on a neighbour brings it over. The one shown
                         // has the same boxes around it, so that it keeps its
                         // state when it moves aside.
@@ -315,7 +319,7 @@ export function Carousel({
             })}
           </Animated.ScrollView>
         ) : (
-          <View className={type === 'peek' ? 'h-50' : 'h-55'} />
+          <View className={variant === 'peek' ? 'h-50' : 'h-55'} />
         )}
         {overlaid && count > 0 ? (
           <View pointerEvents="none" className="absolute end-3 top-3">
@@ -331,7 +335,7 @@ export function Carousel({
             <View
               className={cn(
                 'min-h-8 flex-row items-center gap-3',
-                type === 'single' && arrows ? 'justify-between' : 'justify-center',
+                variant === 'single' && arrows ? 'justify-between' : 'justify-center',
               )}
             >
               {picker ? (
@@ -348,7 +352,7 @@ export function Carousel({
                 <Counter index={index} count={count} />
               ) : null}
               {arrows ? (
-                <View className={cn('flex-row gap-2', type === 'single' && 'ms-auto')}>
+                <View className={cn('flex-row gap-2', variant === 'single' && 'ms-auto')}>
                   <IconButton
                     variant="secondary"
                     aria-label={previousLabel}

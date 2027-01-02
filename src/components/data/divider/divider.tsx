@@ -8,7 +8,7 @@ import { fade, layout } from '../../../lib/motion';
 import { drawRuns } from '../../../lib/plain-text';
 
 /** The Figma "Type" property. */
-export type DividerVariant = 'full' | 'inset' | 'label' | 'vertical';
+export type DividerVariant = 'full' | 'inset' | 'label';
 
 export interface DividerProps extends ViewProps {
   /** Merged last: a class here wins over the divider's own. */
@@ -18,6 +18,12 @@ export interface DividerProps extends ViewProps {
    * @default 'label' with children, else 'full'
    */
   variant?: DividerVariant;
+  /**
+   * `vertical` is a line between things in a row. It has no words, and no
+   * `variant`.
+   * @default 'horizontal'
+   */
+  orientation?: 'horizontal' | 'vertical';
   /**
    * The words between the two lines. Only the label variant shows them. A label
    * that changes, comes or goes eases while the divider stays mounted.
@@ -29,12 +35,18 @@ export interface DividerProps extends ViewProps {
 const words = fade('quick', 'fast');
 
 /** Separates content without boxes. */
-export function Divider({ variant, children, className, ...props }: DividerProps) {
+export function Divider({
+  variant,
+  orientation = 'horizontal',
+  children,
+  className,
+  ...props
+}: DividerProps) {
   const parts = Children.toArray(children).filter((child) => child !== '');
   const wanted = variant ?? (parts.length > 0 ? 'label' : 'full');
   const type = wanted === 'label' && parts.length === 0 ? 'full' : wanted;
 
-  if (type === 'vertical') {
+  if (orientation === 'vertical') {
     return (
       <View
         role="separator"

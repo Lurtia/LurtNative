@@ -17,26 +17,26 @@ import { Text } from '../../typography/text';
 import { FieldContext } from './field-context';
 
 /** What the message under the control says about its value. */
-export type FieldState = 'default' | 'invalid' | 'valid' | 'warning' | 'validating';
+export type FieldStatus = 'default' | 'invalid' | 'valid' | 'warning' | 'validating';
 
 /** The label above the control, or beside it. */
-export type FieldLayout = 'vertical' | 'horizontal';
+export type FieldOrientation = 'vertical' | 'horizontal';
 
 export interface FieldWrapperProps extends Omit<ViewProps, 'children'> {
   /** The name of the control. */
   label?: ReactNode;
   /** A line under the label that says what to put in. */
   description?: ReactNode;
-  /** A line under the control. `state` gives it its colour and icon. */
+  /** A line under the control. `status` gives it its colour and icon. */
   message?: ReactNode;
   /**
    * `invalid` also marks the control. `validating` shows the loading line in a
    * Lurt text field, select or input group, and the loading wave of an OTP
    * input, and marks it busy, unless its own `loading` says otherwise. A
-   * disabled field is `disabled`, not a state.
+   * disabled field is `disabled`, not a status.
    * @default 'default'
    */
-  state?: FieldState;
+  status?: FieldStatus;
   /** Marks the label with an asterisk, and tells a screen reader. @default false */
   required?: boolean;
   /** Says beside the label that the field may stay empty. @default false */
@@ -48,7 +48,7 @@ export interface FieldWrapperProps extends Omit<ViewProps, 'children'> {
    * turns vertical where there is no room for both.
    * @default 'vertical'
    */
-  layout?: FieldLayout;
+  orientation?: FieldOrientation;
   /** @default false */
   disabled?: boolean;
   /** Marks the control without a message of its own. */
@@ -64,7 +64,7 @@ export interface FieldWrapperProps extends Omit<ViewProps, 'children'> {
   children: ReactNode;
 }
 
-const icons: Partial<Record<FieldState, LucideIcon>> = {
+const icons: Partial<Record<FieldStatus, LucideIcon>> = {
   invalid: CircleX,
   valid: CircleCheck,
   warning: TriangleAlert,
@@ -88,7 +88,7 @@ function Message({
   disabled,
   children,
 }: {
-  state: FieldState;
+  state: FieldStatus;
   disabled: boolean;
   children: ReactNode;
 }) {
@@ -132,20 +132,20 @@ export function Field({
   label,
   description,
   message,
-  state = 'default',
+  status = 'default',
   required = false,
   optional = false,
   optionalLabel = 'Optional',
-  layout = 'vertical',
+  orientation = 'vertical',
   disabled = false,
   invalid = false,
   className,
   children,
   ...props
 }: FieldWrapperProps) {
-  const horizontal = layout === 'horizontal';
+  const horizontal = orientation === 'horizontal';
   const danger = useColor(disabled ? 'disabled-text' : 'danger');
-  const marked = state === 'invalid' || invalid;
+  const marked = status === 'invalid' || invalid;
   const said = [
     description,
     message,
@@ -219,14 +219,14 @@ export function Field({
             hint: said === '' ? undefined : said,
             invalid: marked,
             disabled,
-            loading: state === 'validating',
+            loading: status === 'validating',
           }}
         >
           {children}
         </FieldContext>
         <AutoHeight>
           {present(message) ? (
-            <Message state={state} disabled={disabled}>
+            <Message state={status} disabled={disabled}>
               {message}
             </Message>
           ) : null}

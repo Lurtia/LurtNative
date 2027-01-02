@@ -20,3 +20,14 @@ test('draws a full line for a label variant without a label', async () => {
 
   expect(screen.getByTestId('line').props.role).toBe('separator');
 });
+
+test('draws a vertical line without words', async () => {
+  await render(
+    <Divider testID="line" orientation="vertical">
+      or
+    </Divider>,
+  );
+
+  expect(screen.getByTestId('line').props.role).toBe('separator');
+  expect(screen.queryByText('or')).toBeNull();
+});

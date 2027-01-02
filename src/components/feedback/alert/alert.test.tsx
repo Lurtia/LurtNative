@@ -14,7 +14,7 @@ test('says what happened and can be dismissed', async () => {
     <Alert
       tone="danger"
       title="Upload failed"
-      message="Try again."
+      description="Try again."
       action={<Button>Retry</Button>}
       onOpenChange={onOpenChange}
     />,
@@ -23,7 +23,7 @@ test('says what happened and can be dismissed', async () => {
   expect(screen.getByRole('button', { name: 'Retry' })).toBeOnTheScreen();
   expect(say).toHaveBeenCalledWith('Upload failed. Try again.');
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Dismiss' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
   await act(async () => jest.runAllTimers());
 
   expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -31,6 +31,6 @@ test('says what happened and can be dismissed', async () => {
 });
 
 test('can be without a dismiss button', async () => {
-  await render(<Alert title="Saved" dismiss={false} />);
+  await render(<Alert title="Saved" closeButton={false} />);
   expect(screen.queryByRole('button')).not.toBeOnTheScreen();
 });

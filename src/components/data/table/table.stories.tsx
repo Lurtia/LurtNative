@@ -137,7 +137,7 @@ function Members(props: Partial<TableProps>) {
       </View>
       <TableContainer>
         <TableToolbar title="Members" description="People with access to this workspace.">
-          <Button size="md" leftIcon={<Plus />} onPress={() => setList(members)}>
+          <Button size="md" leadingIcon={<Plus />} onPress={() => setList(members)}>
             Restore
           </Button>
         </TableToolbar>
@@ -249,7 +249,7 @@ export const Cards: Story = { render: () => <Members layout="cards" /> };
 
 export const Columns: Story = { render: () => <Members layout="table" /> };
 
-function Team({ variant }: { variant: 'tiled' | 'simple' }) {
+function Team({ variant }: { variant: 'tiles' | 'plain' }) {
   const [opened, setOpened] = useState('');
   return (
     <View className="gap-3">
@@ -276,7 +276,7 @@ function Team({ variant }: { variant: 'tiled' | 'simple' }) {
   );
 }
 
-export const Simple: Story = { render: () => <Team variant="simple" /> };
+export const Plain: Story = { render: () => <Team variant="plain" /> };
 
 export const Stacked: Story = {
   render: () => (

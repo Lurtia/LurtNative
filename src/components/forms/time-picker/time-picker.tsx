@@ -45,13 +45,13 @@ const SheetInput = withUniwind(BottomSheetTextInput) as unknown as typeof TextIn
 const everyMinute = minuteList(1);
 const halfDay = 12 * 60;
 
-export type TimePickerType = 'wheel' | 'typed' | 'slots';
+export type TimePickerMode = 'wheel' | 'typed' | 'slots';
 
 export type TimeSlotOption = string | { value: string; disabled?: boolean };
 
 export interface TimeOptions extends TimeLimits {
   /** @default 'wheel' */
-  type?: TimePickerType;
+  mode?: TimePickerMode;
   /** The first time that can be picked. Later than `max`, the two run over midnight. */
   min?: string;
   max?: string;
@@ -548,7 +548,7 @@ function Slots({
 
 /** A panel that picks a time of day, with a wheel, by typing or from a list. */
 export function TimePicker({
-  type = 'wheel',
+  mode = 'wheel',
   value: valueProp,
   defaultValue = null,
   onValueChange,
@@ -582,16 +582,16 @@ export function TimePicker({
     value: toMinutes(value),
     onChange: (next) => setValue(fromMinutes(next)),
     limits: { min, max, isTimeDisabled },
-    step: minuteStep ?? (type === 'slots' ? 30 : 5),
+    step: minuteStep ?? (mode === 'slots' ? 30 : 5),
     cycle,
     labels,
     disabled,
     readOnly,
   };
   const body =
-    type === 'wheel' ? (
+    mode === 'wheel' ? (
       <Wheel {...panel} />
-    ) : type === 'typed' ? (
+    ) : mode === 'typed' ? (
       <Typed {...panel} presets={presets} />
     ) : (
       <Slots {...panel} slots={slots} />

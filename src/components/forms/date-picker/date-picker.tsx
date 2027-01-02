@@ -20,7 +20,7 @@ export interface DatePickerOptions extends CalendarOptions, PickerFieldProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** How the date is written. @default { day: 'numeric', month: 'long', year: 'numeric' } */
-  formatOptions?: Intl.DateTimeFormatOptions;
+  format?: Intl.DateTimeFormatOptions;
   /** A button under the calendar that takes the date away. @default false */
   clearable?: boolean;
   /** The text of that button. @default 'Clear' */
@@ -62,7 +62,7 @@ function useDatePicker({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  formatOptions = long,
+  format = long,
   clearable = false,
   clearLabel = 'Clear',
   ...field
@@ -80,8 +80,8 @@ function useDatePicker({
     ...(labels && { labels }),
     ...(today && { today }),
   };
-  const format = new Intl.DateTimeFormat(locale, formatOptions);
-  return { open, setOpen, options, field, format, clearable, clearLabel };
+  const dates = new Intl.DateTimeFormat(locale, format);
+  return { open, setOpen, options, field, dates, clearable, clearLabel };
 }
 
 /** Takes the value away. It grows in once there is one to take. */
@@ -108,7 +108,7 @@ export function DatePicker({
     defaultValue,
     onValueChange,
   );
-  const { open, setOpen, options, field, format, clearable, clearLabel } = useDatePicker(props);
+  const { open, setOpen, options, field, dates, clearable, clearLabel } = useDatePicker(props);
 
   return (
     <PickerField
@@ -117,7 +117,7 @@ export function DatePicker({
       onOpenChange={setOpen}
       icon={<CalendarIcon />}
       // A date made of a text that was none is shown as no date.
-      text={toDay(value) === null ? '' : format.format(value!)}
+      text={toDay(value) === null ? '' : dates.format(value!)}
       placeholder={placeholder}
       popupWidth={popupWidth}
       popupHeight={popupHeight + (clearable ? clearRoom : 0)}
@@ -158,11 +158,11 @@ export function DateRangePicker({
     defaultValue,
     onValueChange,
   );
-  const { open, setOpen, options, field, format, clearable, clearLabel } = useDatePicker(props);
+  const { open, setOpen, options, field, dates, clearable, clearLabel } = useDatePicker(props);
   // Without `formatRange`, which Hermes does not have everywhere.
   const text =
     value && toDay(value.start) !== null && toDay(value.end) !== null
-      ? `${format.format(value.start)} – ${format.format(value.end)}`
+      ? `${dates.format(value.start)} – ${dates.format(value.end)}`
       : '';
 
   return (

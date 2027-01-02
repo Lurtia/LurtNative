@@ -81,7 +81,7 @@ test('keeps a loading toast and one with no timeout', async () => {
 test('closes from the X, unless it has none', async () => {
   const { add } = await setUp({ closeLabel: 'Dismiss' });
   await add({ title: 'Saved' });
-  await add({ title: 'Stays', data: { close: false } });
+  await add({ title: 'Stays', data: { closeButton: false } });
   expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(1);
 
   await fireEvent.press(screen.getByRole('button', { name: 'Dismiss' }));

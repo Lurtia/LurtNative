@@ -6,7 +6,7 @@ import { Button } from '../../forms/button';
 import { Text } from '../../typography/text';
 import { Divider, type DividerVariant } from './divider';
 
-const variants: DividerVariant[] = ['full', 'inset', 'label', 'vertical'];
+const variants: DividerVariant[] = ['full', 'inset', 'label'];
 
 const meta = {
   title: 'Data/Divider',
@@ -14,6 +14,7 @@ const meta = {
   args: { variant: 'full', children: 'or' },
   argTypes: {
     variant: { control: 'inline-radio', options: variants },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
     children: { control: 'text' },
   },
 } satisfies Meta<typeof Divider>;
@@ -31,7 +32,7 @@ export const Variants: Story = {
       <Divider>or continue with</Divider>
       <View className="flex-row items-center gap-3">
         <Text size="md">Left</Text>
-        <Divider variant="vertical" />
+        <Divider orientation="vertical" />
         <Text size="md">Right</Text>
       </View>
     </View>

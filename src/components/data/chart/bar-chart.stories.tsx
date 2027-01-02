@@ -6,11 +6,11 @@ import { Button } from '../../forms/button';
 import { Card, CardDescription, CardTitle } from '../card';
 import { BarChart } from './bar-chart';
 
-const one = [{ key: 'revenue', name: 'Revenue' }];
+const one = [{ key: 'revenue', label: 'Revenue' }];
 const devices = [
-  { key: 'desktop', name: 'Desktop' },
-  { key: 'mobile', name: 'Mobile' },
-  { key: 'tablet', name: 'Tablet' },
+  { key: 'desktop', label: 'Desktop' },
+  { key: 'mobile', label: 'Mobile' },
+  { key: 'tablet', label: 'Tablet' },
 ];
 const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const revenue = months.slice(1).map((label, index) => ({
@@ -96,7 +96,7 @@ export const Variants: Story = {
             { label: 'Maria Wiśniewska', values: { issues: 9 } },
             { label: 'Unassigned', values: { issues: 4 } },
           ]}
-          series={[{ key: 'issues', name: 'Issues' }]}
+          series={[{ key: 'issues', label: 'Issues' }]}
         />
       </Frame>
       <Frame title="Gains and losses" description="Stacked around zero">
@@ -109,8 +109,8 @@ export const Variants: Story = {
             { label: 'Dec', values: { new: 9, lost: -12 } },
           ]}
           series={[
-            { key: 'new', name: 'New' },
-            { key: 'lost', name: 'Lost' },
+            { key: 'new', label: 'New' },
+            { key: 'lost', label: 'Lost' },
           ]}
         />
       </Frame>
@@ -134,7 +134,10 @@ function Changing() {
       before: ((index * 11) % 19) + 6,
     },
   }));
-  const series = [{ key: 'now', name: '2026' }, ...(both ? [{ key: 'before', name: '2025' }] : [])];
+  const series = [
+    { key: 'now', label: '2026' },
+    ...(both ? [{ key: 'before', label: '2025' }] : []),
+  ];
   return (
     <View className="gap-3">
       <View className="flex-row flex-wrap gap-2">

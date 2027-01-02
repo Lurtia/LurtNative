@@ -12,3 +12,17 @@ Lurt Native (`@lurtia/lurt-native`) is the React Native version of [Lurt](https:
 - Every component works on both iOS and Android and adapts to tablets.
 - Every element animates: nothing appears or disappears abruptly. Respect reduced motion.
 - Every component has stories, tests and an accessible label, role and state.
+
+## Names
+
+One concept has one name, in every component and in both libraries. The rule is the [table of names](https://github.com/Lurtia/Lurt/blob/dev/docs/contributing.md#names) of the web library: look there before naming a prop, a type or a value, and add a row there when you bring in a new concept. The ones that come up most:
+
+- `side` is the side of an anchor or a screen; `position` is a fixed place on the screen. Never `placement`.
+- `variant` is one of a component's forms, `tone` the colour of a meaning, `mode` the way it works. Never `type`.
+- `orientation` is the axis it runs along, never `direction` or a `layout` of its own.
+- `title` and `description`, never `subtitle`; `emptyMessage` for the one line shown when there is nothing.
+- `closeButton` and `closeLabel`, `removable` and `removeLabel`, `clearable` and `clearLabel`.
+- `leadingIcon` and `trailingIcon`, never left and right; `action` and `actions`, not `footer`.
+- `sheetOnPhones` for a popup that comes up from the bottom edge on a phone.
+
+A prop that only a phone has gets the name the same concept has in the table.

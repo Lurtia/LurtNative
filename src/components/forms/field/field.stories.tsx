@@ -12,19 +12,19 @@ const meta = {
     label: 'Email',
     description: 'We only write about orders',
     message: '',
-    state: 'default',
+    status: 'default',
     required: false,
     optional: false,
-    layout: 'vertical',
+    orientation: 'vertical',
     disabled: false,
     children: null,
   },
   argTypes: {
-    state: {
+    status: {
       control: 'select',
       options: ['default', 'invalid', 'valid', 'warning', 'validating'],
     },
-    layout: { control: 'inline-radio', options: ['vertical', 'horizontal'] },
+    orientation: { control: 'inline-radio', options: ['vertical', 'horizontal'] },
   },
   render: (args) => (
     <Field {...args}>
@@ -45,7 +45,7 @@ function Validated() {
     <Field
       label="Email"
       required
-      state={email === '' ? 'default' : valid ? 'valid' : 'invalid'}
+      status={email === '' ? 'default' : valid ? 'valid' : 'invalid'}
       message={email === '' ? undefined : valid ? 'Looks good' : 'This is not an address yet'}
     >
       <TextField
@@ -63,13 +63,13 @@ export const Examples: Story = {
   render: () => (
     <View className="gap-5">
       <Validated />
-      <Field label="Name" optional message="As on your card" layout="horizontal">
+      <Field label="Name" optional message="As on your card" orientation="horizontal">
         <TextField />
       </Field>
-      <Field label="City" state="warning" message="We do not deliver there yet">
+      <Field label="City" status="warning" message="We do not deliver there yet">
         <TextField defaultValue="Vilnius" />
       </Field>
-      <Field label="Handle" state="validating" message="Checking whether it is free">
+      <Field label="Handle" status="validating" message="Checking whether it is free">
         <TextField defaultValue="lurt" />
       </Field>
       <Field label="Plan" disabled description="Only the owner can change it">

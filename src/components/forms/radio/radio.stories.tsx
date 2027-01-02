@@ -33,7 +33,7 @@ export const Examples: Story = {
           <Radio size="md" value="drone" label="Drone" disabled />
         </RadioGroup>
       </Field>
-      <Field label="Size" state="invalid" message="Pick a size">
+      <Field label="Size" status="invalid" message="Pick a size">
         <RadioGroup className="flex-row gap-6">
           <Radio value="s" label="S" />
           <Radio value="m" label="M" />

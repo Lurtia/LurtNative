@@ -40,7 +40,7 @@ test('moves with the arrows, which stop at the ends, and says where it is', asyn
 test('picks a slide with bars', async () => {
   const onValueChange = jest.fn();
   await show(
-    <Carousel type="peek" onValueChange={onValueChange}>
+    <Carousel variant="peek" onValueChange={onValueChange}>
       {slides}
     </Carousel>,
   );
@@ -64,7 +64,7 @@ test('reports the slide a swipe ends on, and only after a swipe', async () => {
 });
 
 test('counts in a gallery and picks by thumbnail', async () => {
-  await show(<Carousel type="gallery">{slides}</Carousel>);
+  await show(<Carousel variant="gallery">{slides}</Carousel>);
 
   expect(screen.getByText('1 / 3', { includeHiddenElements: true })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Go to slide 2' }));
@@ -78,7 +78,7 @@ test('keeps the contents of the slides as the one shown changes in peek', async 
     return <Text>Probe</Text>;
   }
   const carousel = (value: number) => (
-    <Carousel type="peek" value={value}>
+    <Carousel variant="peek" value={value}>
       {['One', 'Two', 'Three'].map((name) => (
         <CarouselSlide key={name}>
           <Probe />

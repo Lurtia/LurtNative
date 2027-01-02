@@ -11,7 +11,7 @@ function Example(props: Omit<SheetProps, 'children'>) {
       <SheetContent
         title="Filters"
         description="Pick what to show"
-        footer={<SheetClose render={<Button />}>Apply</SheetClose>}
+        actions={<SheetClose render={<Button />}>Apply</SheetClose>}
       />
     </Sheet>
   );
@@ -109,7 +109,7 @@ test('comes back when its caller keeps it open', async () => {
 test('takes a footer that comes and goes while open', async () => {
   const sheet = (footer?: string) => (
     <Sheet defaultOpen>
-      <SheetContent title="Share" footer={footer ? <Text>{footer}</Text> : null} />
+      <SheetContent title="Share" actions={footer ? <Text>{footer}</Text> : null} />
     </Sheet>
   );
   const view = await render(sheet());

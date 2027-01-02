@@ -14,7 +14,7 @@ export interface ButtonGroupProps extends ViewProps {
   /** Of every button inside. @default 'sm' */
   size?: ButtonSize;
   /** @default 'horizontal' */
-  layout?: 'horizontal' | 'vertical';
+  orientation?: 'horizontal' | 'vertical';
   /** @default false */
   disabled?: boolean;
 }
@@ -26,13 +26,13 @@ export interface ButtonGroupProps extends ViewProps {
 export function ButtonGroup({
   variant = 'primary',
   size = 'sm',
-  layout = 'horizontal',
+  orientation = 'horizontal',
   disabled = false,
   className,
   children,
   ...props
 }: ButtonGroupProps) {
-  const vertical = layout === 'vertical';
+  const vertical = orientation === 'vertical';
 
   return (
     <View

@@ -2,6 +2,63 @@
 
 All notable changes to Lurt Native are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## Unreleased
+
+One concept now has one name, the same as in the web library. The old names are gone, with no aliases: TypeScript reports every place to change, except the words inside `data` of a toast.
+
+### ⚠ Changes to check when updating
+
+**Props**
+
+| Component | Before | After |
+|---|---|---|
+| MenuContent, PopoverContent, Picker | `placement` | `side` |
+| FloatingActionButton | `placement` | `position` |
+| Alert | `dismiss` | `closeButton` |
+| Alert | `dismissLabel` (default `'Dismiss'`) | `closeLabel` (default `'Close'`) |
+| Alert | `message` | `description` |
+| Toast `data` | `close` | `closeButton` |
+| Modal, Carousel, CodeBlock, EmptyState, ToggleGroup, InputAddon, PaginationItem | `type` | `variant` |
+| TimePicker, TimeField | `type` | `mode` |
+| MenuItem, ActionSheetItem | `variant` (`default`, `danger`) | `tone` (`neutral`, `danger`) |
+| EmptyState | `size` | `density` |
+| Stack | `direction` | `orientation` |
+| ButtonGroup, Field | `layout` | `orientation` |
+| Divider | `variant="vertical"` | `orientation="vertical"` |
+| Field | `state` | `status` |
+| AlertDialogContent | `pending` | `loading` |
+| TimeField | `popup="sheet"`, `popup="popover"` | `sheetOnPhones`, `sheetOnPhones={false}` |
+| Button, IconButton, InputAddonButton, InputAddonIconButton | `leftIcon`, `rightIcon` | `leadingIcon`, `trailingIcon` |
+| BarChart, LineChart, ScatterChart | `emptyLabel` | `emptyMessage` |
+| `series` of BarChart, LineChart, ScatterChart | `name` | `label` |
+| `labels` of EmojiPicker, and `labels.picker` of Reactions | `empty` | `emptyMessage` |
+| Pagination | `getPageLabel` | `pageLabel` |
+| DatePicker, DateRangePicker | `formatOptions` | `format` |
+| DrawerContent, SheetContent | `footer` | `actions` |
+| AppBar, AppBarLargeTitle, SidebarHeader | `subtitle` | `description` |
+| SidebarAccount | `email` | `description` |
+
+**Values**
+
+| Component | Before | After |
+|---|---|---|
+| Card `variant` | `outlined` | `outline` |
+| Table, DataTable `variant` | `tiled`, `simple` | `tiles`, `plain` |
+
+**Types**
+
+| Before | After |
+|---|---|
+| `OverlayPlacement` | `OverlaySide` |
+| `ModalType` | `ModalVariant` |
+| `CarouselType` | `CarouselVariant` |
+| `CodeBlockType` | `CodeBlockVariant` |
+| `EmptyStateType`, `EmptyStateSize` | `EmptyStateVariant`, `EmptyStateDensity` |
+| `ToggleGroupType` | `ToggleGroupVariant` |
+| `TimePickerType` | `TimePickerMode` |
+| `MenuItemVariant` | `MenuItemTone` |
+| `FieldLayout`, `FieldState` | `FieldOrientation`, `FieldStatus` |
+
 ## [0.2.0](https://github.com/Lurtia/LurtNative/compare/v0.1.1...v0.2.0) (2027-01-02)
 
 

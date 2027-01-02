@@ -21,7 +21,7 @@ export interface ToastActionProps extends Omit<ButtonProps, 'children'> {
 /** What `add({ data })` understands. */
 export interface ToastData {
   /** Shows the X. An update keeps the last value it was given. @default true */
-  close?: boolean;
+  closeButton?: boolean;
 }
 
 export interface ToastOptions {

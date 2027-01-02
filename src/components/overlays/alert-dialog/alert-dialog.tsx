@@ -174,7 +174,7 @@ export interface AlertDialogContentProps extends Omit<ViewProps, 'children'> {
    * by itself.
    * @default false
    */
-  pending?: boolean;
+  loading?: boolean;
   /** Disables the confirm button, such as until a name is typed. @default false */
   confirmDisabled?: boolean;
   /** Passed to the cancel button. */
@@ -201,7 +201,7 @@ export function AlertDialogContent({
   cancelLabel = 'Cancel',
   confirmLabel = 'Continue',
   onConfirm,
-  pending = false,
+  loading = false,
   confirmDisabled = false,
   cancelProps,
   confirmProps,
@@ -212,7 +212,7 @@ export function AlertDialogContent({
   const sheet = useSheetOnPhones(sheetOnPhones, dialog.open);
   const { open, setOpen } = dialog;
   const centered = layout === 'centered';
-  const busy = pending || dialog.working;
+  const busy = loading || dialog.working;
 
   // What it showed last while open: a dialog that closes does not change under
   // the fade, when the parent resets its state in the same breath.

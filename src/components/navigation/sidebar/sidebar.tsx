@@ -363,7 +363,7 @@ export interface SidebarHeaderProps extends Omit<ViewProps, 'children'> {
   /** The name of the app or workspace. */
   title?: ReactNode;
   /** A second line under the title. */
-  subtitle?: ReactNode;
+  description?: ReactNode;
   /** Usually a `SidebarTrigger`. In the rail it lies over the mark. */
   action?: ReactNode;
   ref?: Ref<ComponentRef<typeof View>>;
@@ -372,7 +372,7 @@ export interface SidebarHeaderProps extends Omit<ViewProps, 'children'> {
 export function SidebarHeader({
   mark,
   title,
-  subtitle,
+  description,
   action,
   className,
   ...props
@@ -410,8 +410,8 @@ export function SidebarHeader({
       >
         <View className={cn('gap-0.5', Boolean(action) && 'me-11')}>
           {title ? <RailText className="text-body-sm-semibold text-text">{title}</RailText> : null}
-          {subtitle ? (
-            <RailText className="text-body-xs text-text-muted">{subtitle}</RailText>
+          {description ? (
+            <RailText className="text-body-xs text-text-muted">{description}</RailText>
           ) : null}
         </View>
       </AnimatedView>
@@ -1059,7 +1059,7 @@ export interface SidebarAccountProps extends Omit<ViewProps, 'children'> {
   /** Who is signed in. */
   name: ReactNode;
   /** A second line under the name. */
-  email?: ReactNode;
+  description?: ReactNode;
   /** A 32px icon button, such as sign out. The rail hides it. */
   action?: ReactNode;
   ref?: Ref<ComponentRef<typeof View>>;
@@ -1068,7 +1068,7 @@ export interface SidebarAccountProps extends Omit<ViewProps, 'children'> {
 export function SidebarAccount({
   avatar,
   name,
-  email,
+  description,
   action,
   className,
   style,
@@ -1101,7 +1101,9 @@ export function SidebarAccount({
         ]}
       >
         <RailText className="text-body-sm-semibold text-text">{name}</RailText>
-        {email ? <RailText className="text-body-xs text-text-muted">{email}</RailText> : null}
+        {description ? (
+          <RailText className="text-body-xs text-text-muted">{description}</RailText>
+        ) : null}
       </AnimatedView>
       {action ? (
         <AnimatedView

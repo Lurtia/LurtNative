@@ -91,7 +91,7 @@ export interface DrawerContentProps extends Omit<ViewProps, 'children'> {
   /** The text under the title. */
   description?: ReactNode;
   /** The buttons, aligned to the end. */
-  footer?: ReactNode;
+  actions?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
   closeLabel?: string;
   /**
@@ -109,7 +109,7 @@ export function DrawerContent({
   className,
   title,
   description,
-  footer,
+  actions,
   closeLabel = 'Close',
   closeButton = true,
   handle = true,
@@ -135,7 +135,7 @@ export function DrawerContent({
           className={className}
           title={title}
           description={within(description) ?? undefined}
-          footer={within(footer) ?? undefined}
+          actions={within(actions) ?? undefined}
           closeLabel={closeLabel}
           closeButton={closeButton}
           handle={handle}
@@ -173,11 +173,11 @@ export function DrawerContent({
         footer={
           // The gap above it is inside, so it comes and goes with it.
           <Collapse
-            open={present(footer)}
+            open={present(actions)}
             boxClassName="-mt-3"
             className="flex-row flex-wrap justify-end gap-2 pt-3"
           >
-            {footer}
+            {actions}
           </Collapse>
         }
       >

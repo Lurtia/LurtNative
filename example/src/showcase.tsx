@@ -155,8 +155,8 @@ export function Showcase({
         </Button>
       </Row>
       <Row>
-        <Button leftIcon={<Plus />}>New</Button>
-        <Button variant="outline" rightIcon={<ArrowRight />}>
+        <Button leadingIcon={<Plus />}>New</Button>
+        <Button variant="outline" trailingIcon={<ArrowRight />}>
           Continue
         </Button>
         <Button
@@ -270,7 +270,7 @@ export function Showcase({
   const cards = (
     <View className="gap-3">
       <Heading level="h5">Card</Heading>
-      {(['elevated', 'soft', 'outlined', 'flat'] as const).map((variant) => (
+      {(['elevated', 'soft', 'outline', 'flat'] as const).map((variant) => (
         <Card key={variant} variant={variant} interactive={variant === 'elevated'}>
           <CardTitle>{variant}</CardTitle>
           <CardDescription>
@@ -289,7 +289,7 @@ export function Showcase({
           <SheetContent
             title="Share the report"
             description="Everyone with the link can read it."
-            footer={
+            actions={
               <>
                 <SheetClose render={<Button size="md" variant="secondary" />}>Cancel</SheetClose>
                 <SheetClose render={<Button size="md" />}>Share</SheetClose>
@@ -400,7 +400,7 @@ export function Showcase({
             <Button variant="secondary" onPress={onForms}>
               Forms
             </Button>
-            <Button variant="secondary" leftIcon={<BookOpen />} onPress={onStorybook}>
+            <Button variant="secondary" leadingIcon={<BookOpen />} onPress={onStorybook}>
               Storybook
             </Button>
           </Row>

@@ -54,7 +54,7 @@ test('closes on a press outside', async () => {
 
 test('a dangerous one stays on a press outside', async () => {
   const onOpenChange = jest.fn();
-  await render(<Example type="danger" defaultOpen onOpenChange={onOpenChange} />);
+  await render(<Example variant="danger" defaultOpen onOpenChange={onOpenChange} />);
 
   await backdrop();
 

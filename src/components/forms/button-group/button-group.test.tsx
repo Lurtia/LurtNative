@@ -23,7 +23,7 @@ test('rounds its ends and keeps the corners between members small', async () => 
 
 test('turns its corners with a vertical layout', async () => {
   await render(
-    <ButtonGroup layout="vertical" size="lg">
+    <ButtonGroup orientation="vertical" size="lg">
       <Button>Up</Button>
       <Button>Down</Button>
     </ButtonGroup>,

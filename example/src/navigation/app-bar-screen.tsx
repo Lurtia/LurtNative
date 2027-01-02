@@ -49,7 +49,7 @@ export function AppBarScreen({ onBack }: { onBack: () => void }) {
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120, gap: 8 }}
       >
-        <AppBarLargeTitle subtitle={muted ? 'Muted' : '3 unread'} scroll={scroll}>
+        <AppBarLargeTitle description={muted ? 'Muted' : '3 unread'} scroll={scroll}>
           Inbox
         </AppBarLargeTitle>
         {Array.from({ length: 16 }, (_, index) => (

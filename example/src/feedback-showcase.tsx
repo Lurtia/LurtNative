@@ -40,16 +40,16 @@ export function FeedbackShowcase({ open: requested }: { open?: string }) {
             appear={false}
             collapseGap={12}
             title="Your trial ends soon"
-            message="Pick a plan to keep your projects."
+            description="Pick a plan to keep your projects."
             action={<Button variant="secondary">See plans</Button>}
           />
           <Alert
             variant="card"
             tone={changed ? 'success' : 'warning'}
             appear={false}
-            dismiss={false}
+            closeButton={false}
             title={changed ? 'Back online' : 'You are offline'}
-            message={changed ? undefined : 'Changes are kept on this device for now.'}
+            description={changed ? undefined : 'Changes are kept on this device for now.'}
           />
         </View>
         <Label>Progress</Label>
@@ -95,8 +95,8 @@ export function FeedbackShowcase({ open: requested }: { open?: string }) {
         </SkeletonContent>
         <Label>Empty state</Label>
         <EmptyState
-          size={changed ? 'default' : 'compact'}
-          type={changed ? 'error' : 'no-data'}
+          density={changed ? 'default' : 'compact'}
+          variant={changed ? 'error' : 'no-data'}
           title={changed ? 'Could not load' : 'No documents yet'}
           description={changed ? 'Check your connection and try again.' : 'They show up here.'}
           action={<Button size="md">{changed ? 'Try again' : 'New document'}</Button>}

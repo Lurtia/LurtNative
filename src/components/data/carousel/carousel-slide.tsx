@@ -6,10 +6,10 @@ import { plainText } from '../../../lib/plain-text';
 import { Text } from '../../typography/text';
 
 /** One slide at a time, one with its neighbours in view, or one with thumbnails. */
-export type CarouselType = 'single' | 'peek' | 'gallery';
+export type CarouselVariant = 'single' | 'peek' | 'gallery';
 
 export const CarouselSlideContext = createContext<{
-  type: CarouselType;
+  type: CarouselVariant;
   width: number;
   current: boolean;
   label: string;

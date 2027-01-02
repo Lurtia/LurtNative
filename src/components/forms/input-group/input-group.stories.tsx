@@ -69,7 +69,7 @@ export const Examples: Story = {
         aria-label="Handle"
         size="lg"
         leadingAddon={
-          <InputAddon type="icon">
+          <InputAddon variant="icon">
             <AtSign />
           </InputAddon>
         }
@@ -80,7 +80,7 @@ export const Examples: Story = {
         aria-label="Disabled"
         disabled
         leadingAddon={
-          <InputAddon type="icon">
+          <InputAddon variant="icon">
             <Search />
           </InputAddon>
         }
