@@ -123,7 +123,7 @@ export interface PickerProps<Multiple extends boolean | undefined = false> {
    * it does not fit there.
    * @default 'bottom'
    */
-  placement?: Placement;
+  side?: Placement;
   /** `start` and `end` follow the writing direction. @default 'start' */
   align?: Align;
   /** Gap to the trigger. @default 8 */
@@ -173,7 +173,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
   createLabel = creation,
   createUnavailable,
   footnote,
-  placement = 'bottom',
+  side = 'bottom',
   align = 'start',
   sideOffset = 8,
   sheetOnPhones,
@@ -328,7 +328,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
           open={open}
           onClose={() => setOpen(false)}
           anchor={anchor ?? (trigger ? state.anchorRef : undefined)}
-          placement={placement}
+          placement={side}
           align={align}
           sideOffset={sideOffset}
           width={248}

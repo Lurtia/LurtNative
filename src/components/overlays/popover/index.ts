@@ -4,7 +4,7 @@ export {
   PopoverContent,
   PopoverTrigger,
   type OverlayAlign,
-  type OverlayPlacement,
+  type OverlaySide,
   type PopoverContentProps,
   type PopoverProps,
 } from './popover';

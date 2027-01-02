@@ -89,7 +89,7 @@ export interface MenuContentProps extends Omit<ViewProps, 'children'> {
   /** Classes of the popup, or of the content of the sheet. */
   className?: string;
   /** Where it opens on a wide screen. @default 'bottom' */
-  placement?: Placement;
+  side?: Placement;
   /** @default 'start' */
   align?: Align;
   /** Gap to the trigger on a wide screen. @default 8 */
@@ -136,7 +136,7 @@ function SubmenuItems({
 
 function MenuPopup({
   className,
-  placement = 'bottom',
+  side = 'bottom',
   align = 'start',
   sideOffset = 8,
   alignOffset,
@@ -181,7 +181,7 @@ function MenuPopup({
       open={menu.open}
       onClose={() => setOpen(false)}
       anchor={anchor ?? menu.anchorRef}
-      placement={placement}
+      placement={side}
       align={align}
       sideOffset={sideOffset}
       alignOffset={alignOffset}
