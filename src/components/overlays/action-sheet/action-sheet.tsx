@@ -154,7 +154,7 @@ export function ActionSheetContent({
 
 export type ActionSheetItemProps = Pick<
   MenuRowProps,
-  | 'variant'
+  | 'tone'
   | 'icon'
   | 'unavailable'
   | 'disabled'

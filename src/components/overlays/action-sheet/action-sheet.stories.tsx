@@ -18,7 +18,7 @@ const meta = {
       <ActionSheetContent title="Profile photo" description="Shown to your team.">
         <ActionSheetItem>Take a photo</ActionSheetItem>
         <ActionSheetItem>Choose from the library</ActionSheetItem>
-        <ActionSheetItem variant="danger">Remove</ActionSheetItem>
+        <ActionSheetItem tone="danger">Remove</ActionSheetItem>
       </ActionSheetContent>
     </ActionSheet>
   ),

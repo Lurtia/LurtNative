@@ -38,7 +38,7 @@ import {
   Text,
   TextField,
   type DrawerSide,
-  type ModalType,
+  type ModalVariant,
 } from '@lurtia/lurt-native';
 import { Copy, FilePlus, Folder, Moon, Pencil, Settings, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -88,32 +88,32 @@ const steps = [
 
 function Dialog({
   requested,
-  type,
+  variant,
   label,
 }: {
   requested?: string;
-  type: ModalType;
+  variant: ModalVariant;
   label: string;
 }) {
-  const [open, setOpen] = useDemo(requested, type === 'info' ? 'modal' : `modal-${type}`);
+  const [open, setOpen] = useDemo(requested, variant === 'info' ? 'modal' : `modal-${variant}`);
   return (
-    <Modal type={type} open={open} onOpenChange={setOpen}>
+    <Modal variant={variant} open={open} onOpenChange={setOpen}>
       <ModalTrigger render={<Button size="md" variant="secondary" />}>{label}</ModalTrigger>
       <ModalContent
-        title={type === 'danger' ? 'Delete the report?' : 'New folder'}
+        title={variant === 'danger' ? 'Delete the report?' : 'New folder'}
         description="Everyone on the team can see it."
         actions={
           <>
             <ModalClose render={<Button size="md" variant="secondary" />}>Cancel</ModalClose>
             <ModalClose
-              render={<Button size="md" variant={type === 'danger' ? 'danger' : 'primary'} />}
+              render={<Button size="md" variant={variant === 'danger' ? 'danger' : 'primary'} />}
             >
-              {type === 'danger' ? 'Delete' : 'Create'}
+              {variant === 'danger' ? 'Delete' : 'Create'}
             </ModalClose>
           </>
         }
       >
-        {type === 'form' ? <TextField size="md" label="Name" placeholder="Reports" /> : null}
+        {variant === 'form' ? <TextField size="md" label="Name" placeholder="Reports" /> : null}
       </ModalContent>
     </Modal>
   );
@@ -166,7 +166,7 @@ function Actions({ requested }: { requested?: string }) {
             </MenuRadioGroup>
           </MenuGroup>
           <MenuSeparator />
-          <MenuItem icon={<Trash2 />} variant="danger" onPress={() => setConfirm(true)}>
+          <MenuItem icon={<Trash2 />} tone="danger" onPress={() => setConfirm(true)}>
             Delete
           </MenuItem>
         </MenuContent>
@@ -213,9 +213,9 @@ export function OverlaysShowcase({ open: requested }: { open?: string }) {
           Modal and alert dialog
         </Text>
         <View className="flex-row flex-wrap items-center gap-2">
-          <Dialog requested={requested} type="info" label="Modal" />
-          <Dialog requested={requested} type="form" label="Form" />
-          <Dialog requested={requested} type="danger" label="Danger" />
+          <Dialog requested={requested} variant="info" label="Modal" />
+          <Dialog requested={requested} variant="form" label="Form" />
+          <Dialog requested={requested} variant="danger" label="Danger" />
         </View>
         <Text size="sm" tone="muted">
           Drawer
@@ -259,7 +259,7 @@ export function OverlaysShowcase({ open: requested }: { open?: string }) {
             <ActionSheetContent title="Profile photo" description="Shown to your team.">
               <ActionSheetItem>Take a photo</ActionSheetItem>
               <ActionSheetItem>Choose from the library</ActionSheetItem>
-              <ActionSheetItem variant="danger">Remove</ActionSheetItem>
+              <ActionSheetItem tone="danger">Remove</ActionSheetItem>
             </ActionSheetContent>
           </ActionSheet>
           <CommandPalette

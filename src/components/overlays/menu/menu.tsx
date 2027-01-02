@@ -25,10 +25,10 @@ import { Text } from '../../typography/text';
 import { Floating } from '../popover/floating';
 import type { Align, Placement } from '../popover/place';
 import { afterClose } from '../shared/after-close';
-import { MenuRow, type MenuItemVariant, type MenuRowProps } from '../shared/menu-row';
+import { MenuRow, type MenuItemTone, type MenuRowProps } from '../shared/menu-row';
 import { createDisclosure, Toggle, useDisclosure, type TriggerProps } from '../shared/toggle';
 
-export type { MenuItemVariant };
+export type { MenuItemTone };
 
 const { Context: MenuContext, useParts: useMenu } = createDisclosure('Menu');
 
@@ -207,8 +207,8 @@ type RowProps = Pick<
 >;
 
 export interface MenuItemProps extends RowProps {
-  /** @default 'default' */
-  variant?: MenuItemVariant;
+  /** @default 'neutral' */
+  tone?: MenuItemTone;
   /**
    * Runs as the item is chosen. On a wide screen, once the menu has closed, so
    * that it can open a dialog.

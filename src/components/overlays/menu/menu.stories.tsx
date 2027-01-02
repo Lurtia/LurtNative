@@ -37,7 +37,7 @@ const meta = {
           </MenuContent>
         </MenuSubmenu>
         <MenuSeparator />
-        <MenuItem icon={<Trash2 />} variant="danger">
+        <MenuItem icon={<Trash2 />} tone="danger">
           Delete
         </MenuItem>
       </MenuContent>

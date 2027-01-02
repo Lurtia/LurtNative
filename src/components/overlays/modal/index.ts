@@ -5,5 +5,5 @@ export {
   ModalTrigger,
   type ModalContentProps,
   type ModalProps,
-  type ModalType,
+  type ModalVariant,
 } from './modal';

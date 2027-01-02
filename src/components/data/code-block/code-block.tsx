@@ -22,7 +22,7 @@ import { Text } from '../../typography/text';
 import { highlight, type TokenKind } from './highlight';
 
 /** The Figma `Type` of a code block. */
-export type CodeBlockType = 'file' | 'tabs' | 'command';
+export type CodeBlockVariant = 'file' | 'tabs' | 'command';
 
 /** One of the alternatives of a tabbed block, such as a package manager. */
 export interface CodeBlockTab {
@@ -56,7 +56,7 @@ export interface CodeBlockProps extends Omit<ViewProps, 'children'> {
    * `command` is one line with no title.
    * @default 'tabs' when `tabs` is given, else 'file'
    */
-  type?: CodeBlockType;
+  variant?: CodeBlockVariant;
   /** The alternatives of a `tabs` block. */
   tabs?: readonly CodeBlockTab[];
   /** The selected tab. */
@@ -236,7 +236,7 @@ export function CodeBlock({
   language,
   title,
   icon,
-  type: typeProp,
+  variant: typeProp,
   tabs,
   value: valueProp,
   defaultValue,

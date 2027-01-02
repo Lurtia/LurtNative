@@ -22,12 +22,12 @@ import { inkTransition } from '../internal/ink';
 import { paginationRange } from './pagination-range';
 
 /** What a pager item is: a page number or one of the arrows. */
-export type PaginationItemType = 'number' | 'previous' | 'next';
+export type PaginationItemVariant = 'number' | 'previous' | 'next';
 
 export interface PaginationItemProps extends Omit<PressableProps, 'children' | 'style'> {
   className?: string;
   /** The Figma `Type` property. @default 'number' */
-  type?: PaginationItemType;
+  variant?: PaginationItemVariant;
   /** Marks the page being shown. @default false */
   current?: boolean;
   /** Width and height. @default 36 */
@@ -40,7 +40,7 @@ export interface PaginationItemProps extends Omit<PressableProps, 'children' | '
 /** One round item of a pager: a page number or an arrow. */
 export function PaginationItem({
   className,
-  type = 'number',
+  variant = 'number',
   current = false,
   size = 36,
   disabled,
@@ -50,12 +50,14 @@ export function PaginationItem({
   const color = useColor(disabled ? 'disabled-text' : 'text');
   const reduced = useReducedMotion();
   const { pressed, hovered, handlers } = usePressState(props);
-  const Arrow = type === 'previous' ? ChevronLeft : type === 'next' ? ChevronRight : null;
+  const Arrow = variant === 'previous' ? ChevronLeft : variant === 'next' ? ChevronRight : null;
 
   return (
     <AnimatedPressable
       role="button"
-      aria-label={type === 'previous' ? 'Previous page' : type === 'next' ? 'Next page' : undefined}
+      aria-label={
+        variant === 'previous' ? 'Previous page' : variant === 'next' ? 'Next page' : undefined
+      }
       hitSlop={4}
       {...props}
       {...handlers}
@@ -255,7 +257,7 @@ export function Pagination({
     >
       <View className="flex-row items-center" style={{ gap: gapSize }}>
         <PaginationItem
-          type="previous"
+          variant="previous"
           aria-label={previousLabel}
           size={size}
           disabled={disabled || current === 1}
@@ -335,7 +337,7 @@ export function Pagination({
           </LayoutAnimationConfig>
         </View>
         <PaginationItem
-          type="next"
+          variant="next"
           aria-label={nextLabel}
           size={size}
           disabled={disabled || current === total}

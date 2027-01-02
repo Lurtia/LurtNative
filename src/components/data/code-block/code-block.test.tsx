@@ -56,7 +56,7 @@ test('copies with the clipboard of the provider and says so', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
   await render(
     <ClipboardProvider writeText={writeText}>
-      <CodeBlock code="pnpm test" type="command" onCopy={onCopy} />
+      <CodeBlock code="pnpm test" variant="command" onCopy={onCopy} />
     </ClipboardProvider>,
   );
 

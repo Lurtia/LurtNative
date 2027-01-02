@@ -33,7 +33,7 @@ test('starts on a minute of the wheel while nothing is picked', async () => {
 
 test('takes a typed time and a preset', async () => {
   const onValueChange = jest.fn();
-  await render(<TimePicker type="typed" hourCycle="h23" onValueChange={onValueChange} />);
+  await render(<TimePicker mode="typed" hourCycle="h23" onValueChange={onValueChange} />);
 
   await fireEvent.changeText(screen.getByLabelText('Hour'), '14');
   await fireEvent.changeText(screen.getByLabelText('Minute'), '45');
@@ -47,7 +47,7 @@ test('offers slots and refuses the taken ones', async () => {
   const onValueChange = jest.fn();
   await render(
     <TimePicker
-      type="slots"
+      mode="slots"
       hourCycle="h23"
       slots={['09:00', { value: '09:30', disabled: true }]}
       onValueChange={onValueChange}
@@ -61,7 +61,7 @@ test('offers slots and refuses the taken ones', async () => {
 });
 
 test('writes the picked slot in the field and closes', async () => {
-  await render(<TimeField label="Pick-up" type="slots" hourCycle="h12" slots={['14:30']} />);
+  await render(<TimeField label="Pick-up" mode="slots" hourCycle="h12" slots={['14:30']} />);
   const field = () => screen.getByRole('button', { name: 'Pick-up', ...hidden });
 
   await fireEvent.press(field());
@@ -77,7 +77,7 @@ const type = (name: string, text: string) =>
 
 test('goes on after a digit that no hour or minute starts with', async () => {
   const onValueChange = jest.fn();
-  await render(<TimePicker type="typed" hourCycle="h12" onValueChange={onValueChange} />);
+  await render(<TimePicker mode="typed" hourCycle="h12" onValueChange={onValueChange} />);
   const focus = jest.spyOn(TextInput.prototype, 'focus');
   focus.mockClear();
 
@@ -94,7 +94,7 @@ test('goes on after a digit that no hour or minute starts with', async () => {
 
 test('starts a box afresh when the digits in it arrived with the focus', async () => {
   const onValueChange = jest.fn();
-  await render(<TimePicker type="typed" hourCycle="h12" onValueChange={onValueChange} />);
+  await render(<TimePicker mode="typed" hourCycle="h12" onValueChange={onValueChange} />);
   await type('Hour', '9');
 
   // The 00 of the new time was not selected: the view adds the digit to it.
@@ -109,7 +109,7 @@ test('takes the closest time in place of a typed one outside its limits', async 
   const onValueChange = jest.fn();
   await render(
     <TimePicker
-      type="typed"
+      mode="typed"
       hourCycle="h23"
       min="09:15"
       max="17:30"
@@ -130,7 +130,7 @@ test('does not take a typed time that is refused', async () => {
   const onValueChange = jest.fn();
   await render(
     <TimePicker
-      type="typed"
+      mode="typed"
       hourCycle="h23"
       isTimeDisabled={(time) => time === '12:00'}
       defaultValue="10:00"
@@ -148,7 +148,7 @@ test('reads an hour of a 12-hour clock in the half of the day that has it', asyn
   const onValueChange = jest.fn();
   await render(
     <TimePicker
-      type="typed"
+      mode="typed"
       hourCycle="h12"
       min="09:00"
       max="17:00"
@@ -166,7 +166,7 @@ test('keeps AM and PM inside the limits', async () => {
   const onValueChange = jest.fn();
   await render(
     <TimePicker
-      type="typed"
+      mode="typed"
       hourCycle="h12"
       min="09:00"
       max="17:00"
@@ -180,7 +180,7 @@ test('keeps AM and PM inside the limits', async () => {
 });
 
 test('has no PM where the afternoon is closed', async () => {
-  await render(<TimePicker type="typed" hourCycle="h12" max="11:00" defaultValue="10:00" />);
+  await render(<TimePicker mode="typed" hourCycle="h12" max="11:00" defaultValue="10:00" />);
 
   expect(screen.getByRole('togglebutton', { name: 'PM' })).toBeDisabled();
 });

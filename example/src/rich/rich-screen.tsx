@@ -210,7 +210,7 @@ function Code() {
     <View className="gap-4">
       <CodeBlock code={code} language="tsx" title="save.tsx" />
       <CodeBlock tabs={managers} language="bash" tabsLabel="Package manager" />
-      <CodeBlock code="npx expo run:ios" type="command" />
+      <CodeBlock code="npx expo run:ios" variant="command" />
     </View>
   );
 }

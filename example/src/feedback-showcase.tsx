@@ -95,8 +95,8 @@ export function FeedbackShowcase({ open: requested }: { open?: string }) {
         </SkeletonContent>
         <Label>Empty state</Label>
         <EmptyState
-          size={changed ? 'default' : 'compact'}
-          type={changed ? 'error' : 'no-data'}
+          density={changed ? 'default' : 'compact'}
+          variant={changed ? 'error' : 'no-data'}
           title={changed ? 'Could not load' : 'No documents yet'}
           description={changed ? 'Check your connection and try again.' : 'They show up here.'}
           action={<Button size="md">{changed ? 'Try again' : 'New document'}</Button>}

@@ -13,8 +13,8 @@ import { useColor } from '../../../theme/use-theme';
 import { Heading, Text } from '../../typography/text';
 import { Crossfade, textKey } from '../shared/crossfade';
 
-export type EmptyStateSize = 'default' | 'compact';
-export type EmptyStateType = 'no-data' | 'no-results' | 'error';
+export type EmptyStateDensity = 'default' | 'compact';
+export type EmptyStateVariant = 'no-data' | 'no-results' | 'error';
 export type EmptyStateTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
 const icons = { 'no-data': Folder, 'no-results': Search, error: TriangleAlert };
@@ -37,9 +37,9 @@ const sizes = {
 
 export interface EmptyStateProps extends Omit<ViewProps, 'children'> {
   /** @default 'default' */
-  size?: EmptyStateSize;
+  density?: EmptyStateDensity;
   /** What there is nothing of. It picks the icon. @default 'no-data' */
-  type?: EmptyStateType;
+  variant?: EmptyStateVariant;
   /** The colour of the icon. @default 'neutral', or 'danger' for an `error` */
   tone?: EmptyStateTone;
   /** Instead of the colour of the `tone`; its circle gets a tint of it. */
@@ -60,23 +60,23 @@ export interface EmptyStateProps extends Omit<ViewProps, 'children'> {
 
 /** What shows where there is nothing to show. */
 export function EmptyState({
-  size = 'default',
-  type = 'no-data',
-  tone = type === 'error' ? 'danger' : 'neutral',
+  density = 'default',
+  variant = 'no-data',
+  tone = variant === 'error' ? 'danger' : 'neutral',
   iconColor,
   icon,
   title,
   description,
   children,
   action,
-  swapKey = type,
+  swapKey = variant,
   className,
   ...props
 }: EmptyStateProps) {
-  const style = sizes[size];
+  const style = sizes[density];
   const { circle, ink } = tones[tone];
   const toned = useColor(ink);
-  const Icon = icons[type];
+  const Icon = icons[variant];
   const glyph = icon === undefined ? <Icon size={style.icon} /> : icon;
 
   return (
@@ -107,7 +107,7 @@ export function EmptyState({
           </Collapse>
           <Collapse open={present(title)} gap={style.gap} boxClassName="self-stretch">
             <Crossfade swapKey={textKey(title)}>
-              {size === 'compact' ? (
+              {density === 'compact' ? (
                 <Text
                   size="md"
                   weight="semibold"
@@ -125,7 +125,7 @@ export function EmptyState({
           </Collapse>
           <Collapse open={present(description)} gap={style.gap} boxClassName="self-stretch">
             <Crossfade swapKey={textKey(description)}>
-              <Text size={size === 'compact' ? 'xs' : 'md'} tone="muted" className="text-center">
+              <Text size={density === 'compact' ? 'xs' : 'md'} tone="muted" className="text-center">
                 {description}
               </Text>
             </Crossfade>

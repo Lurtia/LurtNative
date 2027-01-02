@@ -18,10 +18,10 @@ import { useColor } from '../../../theme/use-theme';
 import { Text } from '../../typography/text';
 
 /** `danger` marks a destructive action. */
-export type MenuItemVariant = 'default' | 'danger';
+export type MenuItemTone = 'neutral' | 'danger';
 
 export interface MenuRowProps {
-  variant?: MenuItemVariant;
+  tone?: MenuItemTone;
   /** A 16px icon before the label. */
   icon?: ReactNode;
   /** A key hint at the end. It only shows the shortcut: listen for the keys yourself. */
@@ -48,7 +48,7 @@ export interface MenuRowProps {
 }
 
 export function MenuRow({
-  variant = 'default',
+  tone = 'neutral',
   icon,
   shortcut,
   unavailable,
@@ -66,7 +66,7 @@ export function MenuRow({
 }: MenuRowProps) {
   const [pressed, setPressed] = useState(false);
   const off = disabled || Boolean(unavailable);
-  const danger = variant === 'danger';
+  const danger = tone === 'danger';
   const ink = off ? 'disabled-text' : danger ? 'danger' : 'text';
   const iconColor = useColor(ink);
   const muted = useColor(off ? 'disabled-text' : 'text-muted');

@@ -42,7 +42,7 @@ export const Examples: Story = {
         <Toggle value="week">Week</Toggle>
         <Toggle value="month">Month</Toggle>
       </ToggleGroup>
-      <ToggleGroup aria-label="Style" type="separate" multiple>
+      <ToggleGroup aria-label="Style" variant="separate" multiple>
         <Toggle value="bold" icon={<Bold />}>
           Bold
         </Toggle>

@@ -17,7 +17,7 @@ export {
   type MenuGroupProps,
   type MenuHeaderProps,
   type MenuItemProps,
-  type MenuItemVariant,
+  type MenuItemTone,
   type MenuLinkItemProps,
   type MenuProps,
   type MenuRadioGroupProps,

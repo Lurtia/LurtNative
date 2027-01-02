@@ -14,11 +14,6 @@ export interface TimeFieldProps extends TimeOptions, PickerFieldProps {
   /** @default false */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /**
-   * `sheet` comes up from the bottom edge on a phone. Wins over `sheetOnPhones`.
-   * @default 'popover', or what a `SheetOnPhonesProvider` around it says
-   */
-  popup?: 'popover' | 'sheet';
   /** @default 'Select a time' */
   placeholder?: string;
 }
@@ -31,9 +26,8 @@ export function TimeField({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  popup,
   placeholder = 'Select a time',
-  type = 'wheel',
+  mode = 'wheel',
   min,
   max,
   isTimeDisabled,
@@ -63,18 +57,17 @@ export function TimeField({
       text={minutes === null ? '' : formatTime(minutes, cycle)}
       placeholder={placeholder}
       // A wheel of 240px or three slots of 84px, and 16px on either side.
-      popupWidth={type === 'slots' ? 300 : type === 'wheel' && cycle === 'h12' ? 292 : 272}
+      popupWidth={mode === 'slots' ? 300 : mode === 'wheel' && cycle === 'h12' ? 292 : 272}
       popupHeight={400}
-      {...(popup !== undefined && { sheetOnPhones: popup === 'sheet' })}
     >
       <TimePicker
         variant="plain"
-        type={type}
+        mode={mode}
         value={value}
         onValueChange={(next) => {
           setValue(next);
           // A slot is the whole answer.
-          if (type === 'slots') setOpen(false);
+          if (mode === 'slots') setOpen(false);
         }}
         readOnly={field.readOnly}
         hourCycle={cycle}

@@ -24,10 +24,10 @@ import { SheetOnPhonesContext, useSheetOnPhones } from '../sheet/sheet-on-phones
 import { DialogSurface } from './dialog-surface';
 
 /** The Figma "Type" property. */
-export type ModalType = 'info' | 'confirm' | 'danger' | 'form';
+export type ModalVariant = 'info' | 'confirm' | 'danger' | 'form';
 
 interface ModalState extends Disclosure {
-  type: ModalType;
+  type: ModalVariant;
   disablePointerDismissal: boolean;
 }
 
@@ -44,7 +44,7 @@ export interface ModalProps {
    * `autoFocus` prop.
    * @default 'info'
    */
-  type?: ModalType;
+  variant?: ModalVariant;
   /**
    * A press outside, and a swipe of the sheet, leave it open.
    * @default true for `danger`, else false
@@ -58,7 +58,7 @@ export function Modal({
   open,
   defaultOpen = false,
   onOpenChange,
-  type = 'info',
+  variant = 'info',
   disablePointerDismissal,
   children,
 }: ModalProps) {
@@ -67,8 +67,8 @@ export function Modal({
     <ModalContext
       value={{
         ...state,
-        type,
-        disablePointerDismissal: disablePointerDismissal ?? type === 'danger',
+        type: variant,
+        disablePointerDismissal: disablePointerDismissal ?? variant === 'danger',
       }}
     >
       {children}
