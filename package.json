@@ -1,6 +1,6 @@
 {
   "name": "@lurtia/lurt-native",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Lurt for React Native: the Lurt UI library on iOS and Android, built on Uniwind and Reanimated.",
   "keywords": [
     "react-native",

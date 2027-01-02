@@ -2,6 +2,46 @@
 
 All notable changes to Lurt Native are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## [0.2.0](https://github.com/Lurtia/LurtNative/compare/v0.1.1...v0.2.0) (2027-01-02)
+
+
+### Features
+
+* add DataTable and EventCalendar ([b8f0a53](https://github.com/Lurtia/LurtNative/commit/b8f0a535fc24d05c925301f74b184f9ccfad1b01))
+* **data-table:** add DataTable with search, filters, sorting, pages and selection ([76045c1](https://github.com/Lurtia/LurtNative/commit/76045c15f234b03b8156d45d9e668ce375615d74))
+* **event-calendar:** add EventCalendar with month and week views ([6d03ac3](https://github.com/Lurtia/LurtNative/commit/6d03ac3d190f53ab58060c1b65a7fa8d60f50474))
+
+
+### Bug Fixes
+
+* **a11y:** bring reactions, pagination and task boxes to 44pt ([2fd9f8a](https://github.com/Lurtia/LurtNative/commit/2fd9f8ab465e8f34457d64877d6f4f3334da4101))
+* **a11y:** offer the actions of a swipeable row that is not pressed ([2edf148](https://github.com/Lurtia/LurtNative/commit/2edf148fb1351c206973a751391a9389e75ddc33))
+* **a11y:** say errors and the calendar's month on iOS ([3308b3d](https://github.com/Lurtia/LurtNative/commit/3308b3d24b88d0d495e4dad2a3d35593a5478495))
+* **a11y:** show choices as buttons on iOS ([d14f61c](https://github.com/Lurtia/LurtNative/commit/d14f61c8f916705937f8e53750dcea88cdd76195))
+* **breadcrumbs:** do not say the current page is dimmed ([9e0f90e](https://github.com/Lurtia/LurtNative/commit/9e0f90e173e1f2d809b82ddffb2dc89558973cd0))
+* **carousel:** follow a screen reader's scroll, and space dots 24pt apart ([dba4c60](https://github.com/Lurtia/LurtNative/commit/dba4c60477836f70017f169923d4e4bd0e012a22))
+* **combobox:** tell of a picked name after the render, and search anew over it ([459b467](https://github.com/Lurtia/LurtNative/commit/459b46799024e417b9c38e7693bb53dbfb2776af))
+* **command-palette:** focus the field again when reopened on its way out ([f89b17f](https://github.com/Lurtia/LurtNative/commit/f89b17fa705a2982612672c82511a0ca73dc07c0))
+* **event-calendar:** fade the old period out before the next one comes in ([7080b23](https://github.com/Lurtia/LurtNative/commit/7080b23949a3315be18b2a4f8e96482316172ac6))
+* **event-calendar:** keep the gap while the day list closes and wrap long titles in the week grid ([b5c71de](https://github.com/Lurtia/LurtNative/commit/b5c71de7c1ee0186af012bd934fd9fa1ee9b4b39))
+* export the types that props are made of, ToastTone among them ([0849f0c](https://github.com/Lurtia/LurtNative/commit/0849f0c51571af4a5b91d02f4efc32bf24f19a25))
+* **file-upload:** animate in a button a row gets later ([e548c6e](https://github.com/Lurtia/LurtNative/commit/e548c6e75c0d26ba8275a4346964c05f431ae7ac))
+* **icon:** let an app keep the look of its own leading components ([96f9877](https://github.com/Lurtia/LurtNative/commit/96f9877bc79d7fbfcbbe8d125ca4367fa4958565))
+* **overlays:** follow the window again once a popup has closed ([b6699c1](https://github.com/Lurtia/LurtNative/commit/b6699c18daa251ca294db72cff5c3e6aad3f11b7))
+* **overlays:** keep an open popup a sheet or not while the window turns ([bf5ff9a](https://github.com/Lurtia/LurtNative/commit/bf5ff9a75d1de3351e426d2f82496b6faec32f60))
+* **pagination:** keep still under reduced motion as the size changes ([c43c9b6](https://github.com/Lurtia/LurtNative/commit/c43c9b60bcee9f877b84f3a913751c8d16e831a6))
+* **popup:** close a typed list with the escape gesture ([dd79b93](https://github.com/Lurtia/LurtNative/commit/dd79b930fc3047d86f57a287818830d0930df210))
+* **pull-to-refresh:** give TalkBack a button that refreshes ([c811058](https://github.com/Lurtia/LurtNative/commit/c81105856db288ece474c0aa302cd0ba7527cd68))
+* **sheet:** ease in and out what changes in an open sheet ([ea3a9c8](https://github.com/Lurtia/LurtNative/commit/ea3a9c89bf4daabab9516f62425a039a70e0bba2))
+* **sheet:** keep the gaps between the parts of a sheet ([5c41d63](https://github.com/Lurtia/LurtNative/commit/5c41d63082687fefe4c2d3916a338312559a4a2e))
+* **sidebar:** leave the drawer closed after a window was wide ([5b6cd16](https://github.com/Lurtia/LurtNative/commit/5b6cd166d24571c85f9b01f8d49102065e851338))
+* **sortable-list:** say the text of an item, not its key ([8f1f59f](https://github.com/Lurtia/LurtNative/commit/8f1f59f7786d3e3796d4e746aa4d84ac2dddb05a))
+* **tag:** give the X of a tag a 44pt target ([cb9d5ed](https://github.com/Lurtia/LurtNative/commit/cb9d5ed27ff3ba2d4b4f10747596cbcc0336f8b9))
+* **tags-input:** offer suggestions as buttons, not unchecked checkboxes ([79632f1](https://github.com/Lurtia/LurtNative/commit/79632f19b0c7e8f2fd9d341950a54a2060ae884b))
+* the findings of the third review round ([3e27692](https://github.com/Lurtia/LurtNative/commit/3e276921558c1cd6143332cb0c78021eb968714f))
+* **time-field:** take sheetOnPhones as the other fields do ([a550d55](https://github.com/Lurtia/LurtNative/commit/a550d55b0c3667e56d017d915fa0dba3ea2e2ee2))
+* **toast:** wait for a screen reader where a toast can be acted on ([09114a3](https://github.com/Lurtia/LurtNative/commit/09114a371385c794691ce2a420f7fe5ced3ec3f8))
+
 ## [0.1.1](https://github.com/Lurtia/LurtNative/compare/v0.1.0...v0.1.1) (2026-12-31)
 
 
