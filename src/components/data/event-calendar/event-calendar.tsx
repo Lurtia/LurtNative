@@ -3,7 +3,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useMemo, useState, type ComponentRef, type Ref } from 'react';
 import { I18nManager, Pressable, useWindowDimensions, View, type ViewProps } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { AutoHeight } from '../../../lib/auto-height';
@@ -24,7 +24,6 @@ import {
   toDay,
   weeksOf,
 } from '../../forms/date-picker/dates';
-import { arriving, leaving, slide } from '../../forms/date-picker/period-motion';
 import type { Weekday } from '../../forms/date-picker/types';
 import { Segment, SegmentedControl } from '../../navigation/segmented-control';
 import { Heading, Text } from '../../typography/text';
@@ -35,6 +34,7 @@ import {
   type CalendarEvent,
   type Placed,
 } from './event-calendar-model';
+import { Swap } from './swap';
 
 export type EventCalendarView = 'month' | 'week';
 
@@ -331,7 +331,7 @@ function Month({
                     format={format}
                   />
                 </View>
-                <LayoutAnimationConfig skipEntering>
+                <LayoutAnimationConfig skipEntering skipExiting>
                   {wide ? (
                     <View className="gap-0.5">
                       {events.slice(0, shownInCell).map((event) => (
@@ -527,7 +527,7 @@ function Week({
           </View>
           {week.map((day, at) => (
             <View key={day} className="min-w-0 flex-1 gap-0.5">
-              <LayoutAnimationConfig skipEntering>
+              <LayoutAnimationConfig skipEntering skipExiting>
                 {allDay[at]!.map((event) => (
                   <AnimatedView
                     key={event.id}
@@ -585,7 +585,7 @@ function Week({
                 style={{ height: hourHeight }}
               />
             ))}
-            <LayoutAnimationConfig skipEntering>
+            <LayoutAnimationConfig skipEntering skipExiting>
               {placed[at]!.map((item) => (
                 <Block
                   key={item.event.id}
@@ -631,7 +631,6 @@ export function EventCalendar({
 }: EventCalendarProps) {
   const labels = { ...words, ...ownLabels };
   const format = useMemo(() => formats(locale), [locale]);
-  const reduced = useReducedMotion();
   const today = toDay(todayProp) ?? toDay(new Date())!;
   const [view, setView] = useControllableState<EventCalendarView>(
     viewProp,
@@ -722,11 +721,11 @@ export function EventCalendar({
       >
         <View className="flex-row flex-wrap items-center gap-2 ps-2 pt-1">
           <View className="min-w-40 flex-1 flex-row items-center gap-2">
-            <AnimatedView key={title} entering={appear.entering} className="shrink">
+            <Swap id={title} className="shrink">
               <Heading level="h4" accessibilityLiveRegion="polite">
                 {title}
               </Heading>
-            </AnimatedView>
+            </Swap>
             {loading ? (
               <AnimatedView entering={appear.entering} exiting={appear.exiting}>
                 <Spinner label={null} />
@@ -758,25 +757,19 @@ export function EventCalendar({
           <View collapsable={false}>
             {/* As high as what it shows, and it eases from one to the next. */}
             <AutoHeight>
-              <LayoutAnimationConfig skipEntering>
-                <AnimatedView
-                  key={period}
-                  entering={seen.direction === 0 || reduced ? arriving : slide(seen.direction)}
-                  exiting={leaving}
-                >
-                  {view === 'month' ? (
-                    <Month {...shared} weeks={weeks} month={month} wide={width >= titlesFrom} />
-                  ) : (
-                    <Week
-                      {...shared}
-                      week={weeks[0]!}
-                      grid={width >= gridFrom}
-                      startHour={startHour}
-                      endHour={endHour}
-                    />
-                  )}
-                </AnimatedView>
-              </LayoutAnimationConfig>
+              <Swap id={period} from={seen.direction}>
+                {view === 'month' ? (
+                  <Month {...shared} weeks={weeks} month={month} wide={width >= titlesFrom} />
+                ) : (
+                  <Week
+                    {...shared}
+                    week={weeks[0]!}
+                    grid={width >= gridFrom}
+                    startHour={startHour}
+                    endHour={endHour}
+                  />
+                )}
+              </Swap>
             </AutoHeight>
           </View>
         </GestureDetector>
@@ -793,16 +786,14 @@ export function EventCalendar({
             </Text>
             {/* Another day is another list: it fades in whole. */}
             <AutoHeight>
-              <LayoutAnimationConfig skipEntering>
-                <AnimatedView key={selected} entering={arriving} exiting={leaving}>
-                  <EventList
-                    events={byDay.get(selected) ?? []}
-                    format={format}
-                    labels={labels}
-                    onEventPress={onEventPress}
-                  />
-                </AnimatedView>
-              </LayoutAnimationConfig>
+              <Swap id={String(selected)}>
+                <EventList
+                  events={byDay.get(selected) ?? []}
+                  format={format}
+                  labels={labels}
+                  onEventPress={onEventPress}
+                />
+              </Swap>
             </AutoHeight>
           </View>
         </Collapse>

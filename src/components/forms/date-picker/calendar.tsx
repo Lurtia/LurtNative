@@ -3,19 +3,19 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useState, type ComponentRef, type Ref } from 'react';
 import { I18nManager, View, type ViewProps } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
+import { Keyframe, LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedPressable, AnimatedView } from '../../../lib/animated';
 import { cn } from '../../../lib/cn';
-import { moveTransition, stateTransition } from '../../../lib/motion';
+import { bezier, fade, moveTransition, stateTransition } from '../../../lib/motion';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { durations } from '../../../theme/tokens';
 import { useLiveRegion } from '../../../lib/use-announcement';
 import { Text } from '../../typography/text';
 import { Button } from '../button/button';
 import { IconButton } from '../button/icon-button';
 import { usePressState } from '../button/use-press-state';
 import { firstOfMonth, fromDay, monthOf, runsOver, toDay, weeksOf } from './dates';
-import { arriving, leaving, slide } from './period-motion';
 import {
   withDefaults,
   type DatePickerLabels,
@@ -104,6 +104,21 @@ function picked(value: Date | DateRangeSelection | null | undefined): Picked {
   }
   const day = toDay(value);
   return { start: day, end: null };
+}
+
+/** The new month comes once the old one is gone: two are not read over each other. */
+const leaving = fade('quick', 'instant').exiting;
+const arriving = fade('quick').entering.delay(durations.instant);
+
+/** The new month comes from the side it was on. */
+function slide(direction: number) {
+  const from = (I18nManager.isRTL ? -1 : 1) * direction * 32;
+  return new Keyframe({
+    0: { opacity: 0, transform: [{ translateX: from }] },
+    100: { opacity: 1, transform: [{ translateX: 0 }], easing: bezier('emphasized') },
+  })
+    .duration(durations.base)
+    .delay(durations.instant);
 }
 
 function Day({
