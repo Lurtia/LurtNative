@@ -93,7 +93,7 @@ function Loadings() {
           <Button variant={variant} size="md" loading={loading}>
             Save changes
           </Button>
-          <Button variant={variant} size="md" leftIcon={<Plus />} loading={loading}>
+          <Button variant={variant} size="md" leadingIcon={<Plus />} loading={loading}>
             New
           </Button>
         </View>
@@ -119,10 +119,10 @@ export const Examples: Story = {
       <Button size="md" variant="secondary">
         Cancel
       </Button>
-      <Button size="md" leftIcon={<Plus />}>
+      <Button size="md" leadingIcon={<Plus />}>
         New project
       </Button>
-      <Button size="md" variant="outline" rightIcon={<ArrowRight />}>
+      <Button size="md" variant="outline" trailingIcon={<ArrowRight />}>
         Continue
       </Button>
       <Button size="md" variant="danger">

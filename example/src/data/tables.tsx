@@ -141,7 +141,7 @@ export function Tables() {
       </View>
       <TableContainer>
         <TableToolbar title="Members" description="People with access to this workspace.">
-          <Button size="md" leftIcon={<Plus />} onPress={() => setList(members)}>
+          <Button size="md" leadingIcon={<Plus />} onPress={() => setList(members)}>
             Restore
           </Button>
         </TableToolbar>

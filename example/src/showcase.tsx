@@ -155,8 +155,8 @@ export function Showcase({
         </Button>
       </Row>
       <Row>
-        <Button leftIcon={<Plus />}>New</Button>
-        <Button variant="outline" rightIcon={<ArrowRight />}>
+        <Button leadingIcon={<Plus />}>New</Button>
+        <Button variant="outline" trailingIcon={<ArrowRight />}>
           Continue
         </Button>
         <Button
@@ -400,7 +400,7 @@ export function Showcase({
             <Button variant="secondary" onPress={onForms}>
               Forms
             </Button>
-            <Button variant="secondary" leftIcon={<BookOpen />} onPress={onStorybook}>
+            <Button variant="secondary" leadingIcon={<BookOpen />} onPress={onStorybook}>
               Storybook
             </Button>
           </Row>

@@ -338,7 +338,7 @@ function SortBar() {
               variant={direction === 'none' ? 'ghost' : 'secondary'}
               accessibilityLabel={sortLabels.sortBy(column.text ?? column.column!)}
               accessibilityValue={{ text: sortLabels.state[direction] }}
-              rightIcon={<SortArrow direction={direction} />}
+              trailingIcon={<SortArrow direction={direction} />}
               onPress={() => setSort(nextSort(sort, column.column!))}
             >
               {column.text ?? column.column!}

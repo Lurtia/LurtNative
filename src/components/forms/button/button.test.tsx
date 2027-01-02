@@ -38,7 +38,7 @@ test('ignores presses while disabled', async () => {
 test('is busy and shows a spinner while loading', async () => {
   const onPress = jest.fn();
   await render(
-    <Button loading leftIcon={<Plus />} onPress={onPress}>
+    <Button loading leadingIcon={<Plus />} onPress={onPress}>
       Save
     </Button>,
   );
@@ -98,18 +98,18 @@ test.each(['2xs', 'xs', 'sm', 'md', 'lg'] as const)(
 );
 
 test('keeps the place of the left icon while the spinner takes its turn', async () => {
-  const view = await render(<Button leftIcon={<Plus testID="plus" />}>New</Button>);
+  const view = await render(<Button leadingIcon={<Plus testID="plus" />}>New</Button>);
   const plus = () => screen.queryByTestId('plus', { includeHiddenElements: true });
 
   await view.rerender(
-    <Button leftIcon={<Plus testID="plus" />} loading>
+    <Button leadingIcon={<Plus testID="plus" />} loading>
       New
     </Button>,
   );
   expect(slots()).toHaveLength(1);
   expect(plus()).not.toBeOnTheScreen();
 
-  await view.rerender(<Button leftIcon={<Plus testID="plus" />}>New</Button>);
+  await view.rerender(<Button leadingIcon={<Plus testID="plus" />}>New</Button>);
   expect(plus()).toBeOnTheScreen();
   expect(spinner()).not.toBeOnTheScreen();
 });

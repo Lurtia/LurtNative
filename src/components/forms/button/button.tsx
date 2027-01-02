@@ -38,9 +38,9 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'disabled
    */
   size?: ButtonSize;
   /** Icon before the label. It takes the size and colour of the label. */
-  leftIcon?: ReactNode;
+  leadingIcon?: ReactNode;
   /** Icon after the label. */
-  rightIcon?: ReactNode;
+  trailingIcon?: ReactNode;
   /** @default false */
   disabled?: boolean;
   /**
@@ -66,8 +66,8 @@ export function Button({
   className,
   variant: variantProp,
   size: sizeProp,
-  leftIcon,
-  rightIcon,
+  leadingIcon,
+  trailingIcon,
   disabled: disabledProp = false,
   loading = false,
   loadingLabel = 'Loading',
@@ -112,8 +112,8 @@ export function Button({
   const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
   const label = isText ? parts.join('') : '';
   const hasLabel = !isText || label !== '';
-  const hasLeft = present(leftIcon);
-  const hasRight = present(rightIcon);
+  const hasLeft = present(leadingIcon);
+  const hasRight = present(trailingIcon);
 
   return (
     <AnimatedPressable
@@ -145,7 +145,7 @@ export function Button({
         gap={hasLabel || hasRight ? sizing.gap : 0}
       >
         <Swap shown={hasLeft && !loading} size={sizing.icon}>
-          {renderIcon(leftIcon, { size: sizing.icon, color: ink })}
+          {renderIcon(leadingIcon, { size: sizing.icon, color: ink })}
         </Swap>
         <Swap shown={loading} size={sizing.icon}>
           <Spinner size={sizing.icon} color={ink} />
@@ -175,7 +175,7 @@ export function Button({
         gap={hasLabel || loading || hasLeft ? sizing.gap : 0}
       >
         <Swap shown={hasRight} size={sizing.icon}>
-          {renderIcon(rightIcon, { size: sizing.icon, color: ink })}
+          {renderIcon(trailingIcon, { size: sizing.icon, color: ink })}
         </Swap>
       </Collapse>
     </AnimatedPressable>

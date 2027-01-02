@@ -14,7 +14,7 @@ test('draws an avatar in a place for an icon, wrapped or not', async () => {
       <ListSection>
         <ListItem title="Ada" leading={<Member />} />
       </ListSection>
-      <Button leftIcon={<Avatar initials="CD" />}>Assign</Button>
+      <Button leadingIcon={<Avatar initials="CD" />}>Assign</Button>
       <Avatar testID="odd" initials="EF" {...({ size: 16, color: '#ff0000' } as object)} />
       <Avatar testID="plain" initials="GH" />
     </>,

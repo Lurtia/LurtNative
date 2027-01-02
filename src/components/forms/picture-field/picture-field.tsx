@@ -218,7 +218,7 @@ export function PictureField({
               <LayoutAnimationConfig skipEntering>
                 <Button
                   variant={value === null ? 'primary' : 'secondary'}
-                  {...(value === null && { leftIcon: <Upload /> })}
+                  {...(value === null && { leadingIcon: <Upload /> })}
                   disabled={disabled}
                   onPress={start}
                   accessibilityHint={control.label}
